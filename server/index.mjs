@@ -2,6 +2,7 @@ import {existsSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import * as investment from '../src/investment/contract.mjs'
 import {databaseOptions, workspacePool} from './db-config.mjs'
 import {listen} from './listen.mjs'
 import {staticSite} from './static.mjs'
@@ -9,14 +10,12 @@ import {trustedOrigin, workspaceHttp, workspacePath} from './workspace-http.mjs'
 import {WORKSPACE_SCHEMA, workspaceStore} from './workspace-store.mjs'
 
 const root = new URL('../dist/',import.meta.url)
-const investmentModule = new URL('../src/investment/contract.mjs',import.meta.url)
 const releaseInfo = new URL('../release.json',import.meta.url)
 
-async function scenarioOptions() {
-  if (!existsSync(investmentModule)) return {}
-  const {initialInvestment,decodeInvestment} = await import(investmentModule.href)
-  return {investment:{initial:initialInvestment,decode:decodeInvestment}}
-}
+const scenarioOptions = {investment:{
+  initial:investment.initialInvestment, decode:investment.decodeInvestment,
+  acceptRack:investment.acceptRack, validatePair:investment.validatePair
+}}
 
 export async function startProduction({env = process.env, clock, assets = root} = {}) {
   const release = existsSync(releaseInfo)
@@ -27,7 +26,7 @@ export async function startProduction({env = process.env, clock, assets = root} 
   const store = pool && workspaceStore(pool,{clock})
   const origin = trustedOrigin(env.APP_ORIGIN)
   const workspace = workspaceHttp({
-    origin,store,scenarioOptions:await scenarioOptions(),
+    origin,store,scenarioOptions,
     onDatabaseError:code => console.error('Workspace storage:',code)
   })
   try {
