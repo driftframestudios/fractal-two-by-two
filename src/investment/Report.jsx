@@ -29,7 +29,10 @@ function Matrix({report}) {
   const axes=report.context.axes??[]
   if(!cols.length || !rows.length)return <p className="iw-note">Select a cube face to include its intersections.</p>
   return <Table caption={'Accepted matrix · '+(axes[1]?.label??'Row')+' by '+(axes[0]?.label??'column')} headers={[axes[1]?.label??'Row condition',...cols]}
-    rows={rows.map(r=>[r,...cols.map(c=>report.matrix.find(x=>x.row===r&&x.column===c)?.outcome??'Open')])}/>
+    rows={rows.map(r=>[r,...cols.map(c=>{
+      const cell=report.matrix.find(x=>x.row===r&&x.column===c)
+      return cell?.selected?<strong>Selected · {cell.outcome}</strong>:cell?.outcome??'Open'
+    })])}/>
 }
 export function Report({s,store}) {
   const [mode,setMode]=React.useState('current'),[format,setFormat]=React.useState('briefing'),[section,setSection]=React.useState('decision')
@@ -49,15 +52,16 @@ export function Report({s,store}) {
     <p className="iw-note">{saved?'Frozen for this visit':'Current accepted scenario'} · Revision {report.revision}. {s.preview?'The pending preview is separate. ':''}{saved && s.revision!==report.revision?'Live edits belong to revision '+s.revision+'.':''}</p>
     {!saved && <><Table caption="Scenario summary · accepted" headers={['Setting','Current value','Baseline or evidence']} rows={rowTable(summaryRows(report))}/>{report.engineeringPlan && <Group title="Selected engineering plan"><PlanReading report={report}/></Group>}<Group title="Read the accepted matrix"><Matrix report={report}/></Group></>}
     <div className="iw-report-title"><small>{saved?'Frozen handoff':'Handoff preview'} · Accepted revision {report.revision}</small><h4>{report.title}</h4><p>{report.headline}</p></div>
+    {report.reading && <a href={report.reading.href} target="_blank" rel="noopener noreferrer">Read {report.reading.label}</a>}
     <Table caption={report.comparison.basis} headers={['Monthly comparison','Baseline','Accepted']} numeric={[1,2]} rows={[
-      ['Time checking replies',paidHours(report.comparison.baseline.hours),paidHours(report.comparison.accepted.hours)],
-      ['Reply checking labor',money(report.comparison.baseline.cost),money(report.comparison.accepted.cost)]]}/>
+      ['Time for checks',paidHours(report.comparison.baseline.hours),paidHours(report.comparison.accepted.hours)],
+      ['Checking labor',money(report.comparison.baseline.cost),money(report.comparison.accepted.cost)]]}/>
     <Segment label="Reading format" value={format} options={Object.entries(formats)} onChange={setFormat}/>
     <div className="iw-field"><label htmlFor="iw-report-section">Reading section</label><select id="iw-report-section" value={section} onChange={e=>setSection(e.target.value)}>
       {Object.entries(sectionNames).map(([id,l])=><option value={id} key={id}>{l}</option>)}</select></div>
     <Table caption={formats[format]+' · '+sectionNames[section]} headers={['Setting','Current value',format==='evidence'?'Evidence and standing':'Baseline or evidence']} rows={rowTable(sectionRows(report,format,section),format==='evidence')}/>
     {format==='report' && section==='decision' && <Matrix report={report}/>}
-    {section==='evidence' && report.sources.map(src=><p key={src.url} className="iw-note"><a href={src.url} target="_blank" rel="noreferrer">{src.label}</a> · {src.note}</p>)}
+    {section==='evidence' && report.sources.filter(src=>!report.reading||src.label!==report.reading.label).map(src=><p key={src.url} className="iw-note"><a href={src.url} target="_blank" rel="noreferrer">{src.label}</a> · {src.note}</p>)}
     <Group title="Handoff files and print" open>
       <p>{saved?'These files carry the frozen revision.':'These files capture the current accepted revision.'} JSON keeps editable assumptions alongside their rounded readings. The standalone HTML works offline.</p>
       <div className="iw-actions"><button type="button" onClick={()=>exportFile('json')}>Download JSON</button><button type="button" onClick={()=>exportFile('html')}>Download {formats[format]} HTML</button><button type="button" onClick={()=>printReport(report,format)}>Print {formats[format]}</button></div>

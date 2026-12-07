@@ -1,11 +1,12 @@
 import {catalog,cellFor} from '../decision/catalog'
-import {fromRack,writeScenario,type StoreOptions} from '../decision/exchange'
+import {fromRack,initialWithOptions,writeScenario,type StoreOptions} from '../decision/exchange'
 import type {DecisionStore} from '../decision/store'
 import type {SceneSnapshot} from '../decision/scene'
 import {failure,type Scenario,type Step} from '../decision/types'
 
 export function adoptGuide(store:DecisionStore,snapshot:SceneSnapshot,options:StoreOptions) {
-  const previous=store.getSnapshot()
+  const accepted=store.getSnapshot()
+  const previous=accepted.setup?{...initialWithOptions(options),revision:accepted.revision}:accepted
   const finances=fromRack(previous,snapshot.work,options)
   if (!finances.ok) return finances
   const paths:Record<string,Step[]>={}

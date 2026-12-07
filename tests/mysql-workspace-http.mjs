@@ -4,7 +4,8 @@ import {once} from 'node:events'
 import {request as httpRequest} from 'node:http'
 import test from 'node:test'
 import {createDecisionStore} from '../src/decision/store.ts'
-import {initialInvestment} from '../src/investment/contract.mjs'
+import {initialInvestment,decodeInvestment,acceptRack,validatePair} from '../src/investment/contract.mjs'
+import {setups} from '../study/engineering/setups.mjs'
 import {databaseOptions, workspacePool} from '../server/db-config.mjs'
 import {startProduction} from '../server/index.mjs'
 import {installWorkspaceSchema} from '../server/setup-schema.mjs'
@@ -115,7 +116,10 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
     assert.equal((await send(server,'Status',{cookie})).workspace.revision,1)
     const recovered = (await send(server,'Save',{cookie,variables:first})).workspace
     assert.deepEqual([recovered.kind,recovered.receiptRevision,recovered.revision],['replayed',1,1])
-    const next = {commandId:'proof-next-saved-00002',expectedRevision:1,scenario:scenario(18)}
+    const pilot=createDecisionStore({investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}})
+    const setup={version:1,example:'receipts',variant:1,topic:'recall'}
+    assert.ok(pilot.dispatch({type:'apply-setup',setup,inputs:{...setups.receipts.a,pace:18}}).ok)
+    const next = {commandId:'proof-next-saved-00002',expectedRevision:1,scenario:pilot.exportScenario()}
     const updated = (await send(server,'Save',{cookie,variables:next})).workspace
     assert.deepEqual([updated.kind,updated.revision],['saved',2])
     const late = (await send(server,'Save',{cookie,variables:first})).workspace
@@ -133,7 +137,10 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
     server = await start()
     const reopened = (await send(server,'Load',{cookie})).workspace
     assert.equal(reopened.revision,2)
-    assert.equal(JSON.parse(reopened.scenario).assumptions.work.pace,18)
+    const restored=pilot.openScenario(reopened.scenario).value
+    assert.deepEqual(restored.setup,setup)
+    assert.deepEqual(restored.selections,{data:'combine',retrieval:'filter',access:'approve'})
+    assert.equal(restored.work.pace,18)
 
     const separate = 'https://alternate.test'
     alternate = await start({APP_ORIGIN:separate})

@@ -5,7 +5,7 @@ import './field.css'
 
 type Selection={topic:Topic;example:Example}
 interface Props extends Selection {
-  area:string;outcome?:string;method?:string
+  area:string;outcome?:string;method?:string;preview:()=>void
   change:(selection:Partial<Selection>)=>void
   selected?:EngineeringPlan|null
   select:(plan:EngineeringPlan|null)=>void
@@ -61,7 +61,7 @@ function ScenarioPicker({example,change}:Pick<Props,'example'|'change'>) {
   </>
 }
 
-export function FieldGuide({topic,example,method,area,outcome,change,selected,select}:Props) {
+export function FieldGuide({topic,example,method,area,outcome,change,selected,select,preview}:Props) {
   const uid=useId()
   const guide=useRef<HTMLElement>(null)
   const reading=guideReading(example,topic)
@@ -86,7 +86,10 @@ export function FieldGuide({topic,example,method,area,outcome,change,selected,se
     </div>
     <div className="engineering-intro">
       <h3 id={uid}>{scenario.question}</h3><p>{scenario.context}</p>
-      <span>Decision owner · {scenario.owner}</span>
+      <div className="engineering-actions">
+        <span>Decision owner · {scenario.owner}</span>
+        <button type="button" onClick={preview}>Preview on cube</button>
+      </div>
     </div>
     <div className="engineering-layout">
       <nav aria-label="Engineering topic">{topicIds.map(id=><button type="button" data-topic={id} key={id}

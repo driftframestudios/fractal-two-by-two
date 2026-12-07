@@ -1,4 +1,6 @@
 import type {Rule} from './rules.ts'
+import type {Example,Topic} from '../../study/field-location.mjs'
+import type {SetupInputs} from '../../study/engineering/setups.mjs'
 // IDs are scoped to their author. "high" alone cannot identify an endpoint.
 export interface Endpoint {dimension: string; value: string}
 export interface Axis {id: string; label: string; endpoints: readonly (readonly [string, string])[]}
@@ -21,7 +23,9 @@ export interface Step {edge: string; from: Frame}
 export interface Work {rate: number | null; pace: number | null; monthly: number | null}
 export type Role = 'business' | 'engineering'
 export type JsonValue = string | number | boolean | null | JsonValue[] | {[key: string]: JsonValue}
+export interface SetupRef {version:1; example:Example; variant:0|1; topic:Topic}
 export interface Scenario {
+  setup?: SetupRef; exampleFigures?: true
   revision: number; area: string; comparison: string; role: Role; work: Work
   selections: Record<string, string>; layouts: Record<string, Layout>; paths: Record<string, Step[]>
   investment?: JsonValue; rules?: Record<string,Rule>
@@ -35,7 +39,7 @@ export type SceneCommand =
   | {type: 'work'; work: Work}
   | {type: 'role'; role: Role}
 export type CoreCommand = SceneCommand
-export type Command = CoreCommand | {type: 'reset-example'} | {type: 'financials'; work: Work; investment: unknown} | {type: 'rule'; rule: unknown}
+export type Command = CoreCommand | {type:'apply-setup'; setup:SetupRef; inputs:SetupInputs} | {type: 'reset-example'} | {type: 'financials'; work: Work; investment: unknown} | {type: 'rule'; rule: unknown}
 export type RecoveryCode = 'catalog' | 'destination' | 'mapping' | 'cycle' | 'pair' | 'outcome' | 'path' | 'work' | 'role' | 'format' | 'limit' | 'version' | 'rule' | 'investment'
 export interface Recovery {code: RecoveryCode; area: string; field: string; message: string; next: string}
 export type Result<T> = {ok: true; value: T} | {ok: false; error: Recovery}

@@ -49,7 +49,7 @@ export function mountDials({ host, precision, label, minimum, increments, captio
       id: `${instance}-${size}`,
     })
     knob.dataset.rateStep = String(units)
-    knob.setAttribute('aria-label', `${caption.textContent} · ${label}`)
+    knob.setAttribute('aria-label', `${caption.textContent} · ${typeof label === 'function' ? label() : label}`)
     knob.setAttribute('aria-controls', precision.id)
     caption.htmlFor = knob.id
     dial.append(ticks, face, knob)
@@ -108,9 +108,10 @@ export function mountDials({ host, precision, label, minimum, increments, captio
           ? '1'
           : '0'
       knob.value = '0'
+      knob.setAttribute('aria-label', `${caption.textContent} · ${typeof label === 'function' ? label() : label}`)
       knob.setAttribute(
         'aria-valuetext',
-        view ? valueText(view.amount) : label,
+        view ? valueText(view.amount) : (typeof label === 'function' ? label() : label),
       )
       paintAngle()
     }

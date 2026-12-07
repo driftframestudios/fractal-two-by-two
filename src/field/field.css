@@ -81,3 +81,6 @@
 @media(forced-colors:active) {
   #production-tools .field-guide button[aria-pressed=true] {border:2px solid Highlight}
 }
+.engineering-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--s12);margin-top:var(--s12)}
+.engineering-actions span {margin:0}
+#production-tools .field-guide .engineering-actions button {background:var(--ink);color:var(--stage);font-weight:650}

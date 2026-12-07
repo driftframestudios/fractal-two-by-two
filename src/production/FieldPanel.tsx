@@ -11,6 +11,7 @@ export default function FieldPanel() {
   if(route.view!=='engineering'||!route.topic||!route.example)return null
   const {area,outcomeId}=decisionScene.describe()
   return <FieldGuide topic={route.topic} example={route.example} method={route.method} area={area} outcome={outcomeId}
+    preview={()=>requestView({...route,setup:context.setup?.example===route.example && context.setup?.variant===1?'alternative':'primary'})}
     change={selection=>requestView({...route,...selection})}
     selected={context.engineeringPlan} select={engineeringPlan=>store.setContext({engineeringPlan})}/>
 }

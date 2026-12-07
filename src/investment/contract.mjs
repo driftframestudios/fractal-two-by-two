@@ -1,5 +1,11 @@
 // Visitor-owned assumptions. USD amounts carry their period in their field definition.
 // Small receiving adapter for the Apache-2.0 Studio contract, source and differences in REUSE.md.
+import {setups} from '../../study/engineering/setups.mjs'
+
+const guideExamples=new Map(Object.values(setups).flatMap(s=>s.variants.map((choice,variant)=>
+  ['guide/'+s.id+'/'+variant+'/v1',{...s,choice,variant}])))
+export const setupFor=investment=>guideExamples.get(investment.example)
+
 export const VERSION = 1
 export const initialWork = () => ({rate:100, pace:20, monthly:10000})
 export const initialInvestment = () => ({
@@ -29,7 +35,7 @@ export const initialInvestment = () => ({
 })
 
 const choices = {
-  example:['review-queue/v1','staged-patching/v1'],
+  example:['review-queue/v1','staged-patching/v1',...guideExamples.keys()],
   lens:['reliability/v1','finance/v1','evidence/v1','adoption/v1'],
   'human.basis':['paid','productive'], 'human.unit':['perHour','minutes'],
   'human.standing':['estimate','sample'], 'risk.incidentBasis':['coverage','scenario','records'],
@@ -71,7 +77,12 @@ function admit(template,raw,path='') {
   } else if (typeof raw !== typeof template) throw new TypeError('Check '+path)
   return raw
 }
-export const decodeInvestment = raw => admit(initialInvestment(),raw)
+export function decodeInvestment(raw) {
+  const i=admit(initialInvestment(),raw),setup=setupFor(i)
+  if (setup?.choice.all && i.operating.reviewShare!==100)
+    throw new TypeError('This policy requires a check for every '+setup.singular+'. Change the policy on the cube to adjust the share.')
+  return i
+}
 export function decodeWork(raw) {
   if (!record(raw)) throw new TypeError('Missing rack values')
   const work={}
@@ -114,7 +125,7 @@ export function validatePair(work,investment) {
   const rack=decodeWork(work),i=decodeInvestment(investment)
   const equivalent=(a,b)=>a===b || (a!==null && b!==null && Math.abs(a-b)<=Number.EPSILON*8*Math.max(1,Math.abs(a),Math.abs(b)))
   if(!equivalent(rack.monthly,reviews(i.operating)))
-    throw new TypeError('Replies checked per month differ from incoming requests times the share checked. Reopen matching workload assumptions.')
+    throw new TypeError(setupFor(i)?'Monthly checks must match the incoming volume and the share checked.':'Replies checked per month differ from incoming requests times the share checked. Reopen matching workload assumptions.')
   if(!equivalent(rack.pace,effectivePace(i.human,rack)))
     throw new TypeError('The paid-hour pace differs from the entered time basis. Reopen the matching Human work assumptions.')
 }

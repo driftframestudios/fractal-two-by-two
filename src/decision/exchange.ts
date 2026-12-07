@@ -1,3 +1,5 @@
+import {setupBudget} from '../investment/setup-budget.mjs'
+import {isSetup,matchesSetup,setupTurns} from './setup.ts'
 import {admitRule, mapRule, ruleForFrame} from './rules.ts'
 import {admitScenarioRules} from './rule-commands.ts'
 import {catalog, cellFor, projectFrame} from './catalog.ts'
@@ -66,7 +68,8 @@ export function writeScenario(s: Scenario, opts: StoreOptions = {}, out: ExportO
     rateCard, ...(!jsonEqual(s.work,defaultWork) ? {work:s.work} : {}),
     ...(s.investment !== undefined && !jsonEqual(s.investment,opts.investment?.initial()) ? {investment:s.investment} : {})
   }
-  const memory = out.includeMemory && {
+  // A setup can include three independent comparisons. The active trail alone cannot reproduce them.
+  const memory = (out.includeMemory || s.setup) && {
     comparison:s.comparison,
     faces:[...new Set([...Object.keys(s.selections),...Object.keys(s.layouts)])].map(pair => packFrame({
       area:catalog.pairs.get(pair)!.area,pair,layout:s.layouts[pair] ?? {},outcome:s.selections[pair]
@@ -74,6 +77,7 @@ export function writeScenario(s: Scenario, opts: StoreOptions = {}, out: ExportO
     routes:Object.entries(s.paths).map(([area,trail]) => ({area, trail:packPath(trail)}))
   }
   return JSON.stringify({schema,version:1,catalog:catalog.version,revision:s.revision,face:packFrame(f),
+    ...(s.setup?{setup:s.setup}:{}), ...(out.includeMemory && s.exampleFigures?{exampleFigures:true}:{}),
     ...(path.length ? {trail:packPath(path)} : {}), ...(s.role !== 'business' ? {role:s.role} : {}),
     ...(assumptions ? {assumptions} : {}), ...(rules && Object.keys(rules).length ? {rules} : {}), ...(memory ? {memory} : {})})
 }
@@ -131,6 +135,18 @@ function admit(raw: Record<string, unknown>, opts: StoreOptions): Result<Scenari
   const s = initialWithOptions(opts), face=unpackFrame(raw.face)
   if (!face.ok) return face
   const f = face.value
+  if(raw.setup!==undefined){
+    if(!isSetup(raw.setup) || raw.memory===undefined)return bad('setup','This setup needs a supported scenario, policy and technical topic.',f.area)
+    s.setup=raw.setup
+    s.selections={}
+    if(raw.assumptions===undefined){
+      const defaults=setupBudget(s.setup.example,s.setup.variant)
+      const budget=acceptFinancials(defaults.work,defaults.investment,opts,f.area)
+      if(!budget.ok)return budget
+      Object.assign(s,budget.value)
+      s.exampleFigures=true
+    }else if(raw.exampleFigures===true)s.exampleFigures=true
+  }
   const trail=unpackPath(raw.trail,f.area)
   if (!trail.ok) return trail
   if (raw.role !== undefined && raw.role !== 'business' && raw.role !== 'engineering') return bad('role','The saved audience is unavailable.',f.area)
@@ -156,7 +172,7 @@ function admit(raw: Record<string, unknown>, opts: StoreOptions): Result<Scenari
   s.area = f.area
   if (f.area === 'use') s.comparison = f.pair
   putFrame(s,f)
-  s.paths[f.area] = trail.value.length ? trail.value : canonicalPath(s,f.area)
+  s.paths[f.area] = trail.value.length ? trail.value : s.paths[f.area] ?? canonicalPath(s,f.area)
   if (raw.assumptions !== undefined) {
     const a = raw.assumptions
     if (!isRecord(a) || !isRecord(a.rateCard) || a.rateCard.id !== rateCard.id || a.rateCard.version !== rateCard.version) return bad('assumptions.rateCard','These assumptions use an unavailable rate card.',f.area)
@@ -171,7 +187,11 @@ function admit(raw: Record<string, unknown>, opts: StoreOptions): Result<Scenari
       Object.assign(s,financials.value)
     } else if (a.work !== undefined) {const w=readWork(a.work,f.area); if (!w.ok) return w; s.work=w.value}
   }
-  return admitScenarioRules(raw.rules,s)
+  if(!matchesSetup(s.setup,s.investment))return bad('setup','The decision and cost assumptions refer to different scenarios.',f.area)
+  const result=admitScenarioRules(raw.rules,s)
+  if(result.ok && s.setup && setupTurns(s.setup).some(t=>!result.value.selections[t.pair] && !result.value.rules?.[t.pair]))
+    return bad('setup','This scenario is missing a decision. Reopen a complete link or file.',f.area)
+  return result
 }
 export function readScenario(text: string, opts: StoreOptions = {}): Admission {
   const parsed = parseBoundedJson(text, MAX_FILE)

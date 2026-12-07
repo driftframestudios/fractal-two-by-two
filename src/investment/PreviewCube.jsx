@@ -1,6 +1,6 @@
 import React from 'react'
 import {previewFace} from './preview-face.mjs'
-import {number,paidHours} from './model.mjs'
+import {number,paidHours,workUnits} from './model.mjs'
 
 const colors=['#56d8c9','#2855f3','#f2c94c','#ff7a66']
 const cubelets=Array.from({length:8},(_,i)=>({x:i&1,y:(i>>1)&1,z:(i>>2)&1})).sort((a,b)=>
@@ -26,7 +26,7 @@ export function PreviewCube({s}) {
       {cubelets.map(({x,y,z})=><Cubelet key={x+'-'+y+'-'+z} x={x} y={y} z={z} selected={face.cells[(1-z)*2+x]?.selected}/>)}
     </svg><figcaption><small>Cube preview · {p.stale?'earlier revision':'not yet applied'}</small><strong>{face.title}</strong>
       <span>{face.conditions||'Select a cube cell to include its conditions.'}</span>
-      <span>{face.target?'Proposed cube choice.':'The cube choice stays in place.'} {number(p.rack.pace)} replies checked per paid hour · {paidHours(p.receipt.human.totalHours)} a month.</span>
+      <span>{face.target?'Proposed cube choice.':'The cube choice stays in place.'} {number(p.rack.pace)} {workUnits(p.investment).checked} per paid hour · {paidHours(p.receipt.human.totalHours)} a month.</span>
     </figcaption>
   </figure>
 }

@@ -4,7 +4,15 @@ Open **Engineering guide** from a cube activity or the Workspace controls. Compa
 
 On a phone, use the arrows to change scenario or open **Scenario** to choose one directly. The engineering topic stays selected. **Technical details** explains how the method works and what a team should verify. The Registry entry, skill and repository example connect that work to a public precedent. [Research and sources](research/field-tools.md) explain the choices and their limits.
 
-Choose **Add plan to report**, then open **Cost and funding → Scenario summary**. The plan belongs to this visit. Changing readings leaves that plan in place until you replace or remove it. A frozen report keeps its copy. The scenario in the Engineering guide supplies a proposed approach. Your work estimates and accepted cube settings remain separate.
+Choose **Add plan to report**, then open **Cost and funding → Scenario summary**. The plan belongs to this visit. Changing readings leaves that plan in place until you replace or remove it. A frozen report keeps its copy. The scenario in the Engineering guide supplies a proposed approach. Reading it or adding its plan does not change your accepted cube choices or work estimate. Choose **Preview on cube** to try a setup. Choose **Use this setup** to accept the choices and assumptions together.
+
+## Compare a setup
+
+Each of the nine scenarios offers two policies for a changed circumstance. In Freight operations, for example, **Update dispatch** routes uncertain receipt matches for checking. **Release payment** calls for a person to check and authorize every match. The preview shows the three decision turns and the assumptions behind the estimate. Switch policies to compare the consequences before choosing one.
+
+Volume, share checked, checking pace, loaded hourly cost and funded hours are illustrative inputs. The pilot also includes implementation, training and monthly service costs. The operating estimate values all checking time. The pilot budget includes added staffing costs for the hours beyond funded time. The baseline uses the scenario’s opening policy with the current volume, hourly cost and funded hours. Enter rollout costs when they are known. Use measured volumes and times to test the estimate.
+
+**Use this setup** applies the three choices and budget as one change. **Change setup** reopens the comparison from the working cube, and **Undo setup** can return to the previous accepted setup. Finish or cancel pending Human work and Cost and funding edits first. A preview is not an accepted change.
 
 ## A path through the study
 
@@ -20,7 +28,7 @@ A second path starts in **Software delivery and change control**. Select **Revie
 
 ## What each surface needs
 
-The study exercises the first path. The table gives the delivery contract for the full experience, including the views still to build.
+The table describes what each surface should make possible, including work that may still need further development.
 
 | Surface | What a person can learn immediately | What opens with the example |
 | --- | --- | --- |
@@ -41,6 +49,6 @@ The study exercises the first path. The table gives the delivery contract for th
 
 Use an area ID, comparison ID and outcome ID to locate the parent. Keep a stable example ID for the activity and technology pair. Store references to methods, checks, evidence, roles, source scope, affected assumptions and optional child destinations. Resolve words and positions from those records. A gesture, search result or change of vocabulary should never rewrite the estimate.
 
-The [study catalog](../study/methods.mjs) associates a leading example with related checks. In the product, promote a recurring example to its own record when more than one task uses the same method within one outcome. Keep measured coordinates separate from the order of the tiles. For assessments with limited evidence, expose the missing fact and ask the question it would settle.
+The [setup catalog](../study/engineering/setups.mjs) owns scenario policies, choices and illustrative assumptions. The [study catalog](../study/methods.mjs) associates a leading example with related checks. In the product, promote a recurring example to its own record when more than one task uses the same method within one outcome. Keep measured coordinates separate from the order of the tiles. For assessments with limited evidence, expose the missing fact and ask the question it would settle.
 
 The [coverage map](research/technical-coverage.md) follows the nine areas into technical choices. The [exemplar review](research/exemplar-map.md) identifies the source behavior behind the recommendations. Use the [maintainer runbook](maintainer-runbook.md) when changing them.

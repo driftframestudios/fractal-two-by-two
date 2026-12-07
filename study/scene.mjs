@@ -5,7 +5,7 @@ import {examplesFor,methodText, shelfWords, outcomeReading} from './methods.mjs'
 import {guideTopic} from './field-location.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
-import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
+import {areas, comparisons, swatches, estimate, reviewChange, words as w} from './copy.mjs'
 import {applyDesign} from './design.mjs'
 import {markOffsiteLinks} from './offsite.mjs'
 import {mountEdges} from './edges.mjs'
@@ -15,7 +15,6 @@ const root = document.getElementById('decision-stage')
 const get = selector => root.querySelector(selector)
 const all = selector => [...root.querySelectorAll(selector)]
 const homes = ['use', 'model', 'scale', 'data', 'eval', 'access']
-const swatches = ['tiffany', 'cobalt', 'gold', 'coral']
 const fieldKeys = ['rate', 'pace', 'monthly']
 const initial = {
   area:'use', comparison:'task', selections:{task:'review'}, layouts:{}, mode:'dark', projection:'cube',flat:false, role:'business',
@@ -32,6 +31,20 @@ function accept(command) {
 }
 let draft = {...state.work}
 let allReviews
+let walkthrough, guideLoading, guideOpener, guideAttempt = 0, requestedQuestion = ''
+let workUnit, setupIdentity
+const localEdits = new Map()
+const unitKey = snapshot => snapshot.setup ? snapshot.setup.example+'/'+snapshot.setup.variant : 'workspace'
+const activeUnit = () => walkthrough?.sample() ? undefined : workUnit
+const workLabels = new Proxy(w,{get(target,key) {
+  const unit=activeUnit()
+  if (!unit) return target[key]
+  const labels={pace:unit.work+' per paid hour',monthly:unit.work+' per month',rack:'Time and cost to check '+unit.unit,
+    fader:'Adjust monthly checks', needPace:'Enter how many '+unit.unit+' a person can check in a paid hour. Use a number above zero.',
+    hourlyPace:n => n.toLocaleString('en-US')+' '+(n===1?unit.singular:unit.unit)+' checked per paid hour',
+    monthlyReviews:n => n.toLocaleString('en-US')+' '+(n===1?unit.singular:unit.unit)+' checked per month'}
+  return labels[key] ?? target[key]
+}})
 let prior, inspecting, drag
 let panel = '', presenting = false
 const areaIds = Object.keys(areas)
@@ -41,6 +54,7 @@ const keyOf = () => state.area === 'use' ? state.comparison : state.area
 const current = () => state.area === 'use' ? comparisons[state.comparison] : areas[state.area]
 const position = () => homes.indexOf(current().parent || state.area)
 const selection = () => state.selections[keyOf()]
+const setupTurn = id => activeUnit()?.turns.find(t=>t.pair===keyOf() && t.outcome===id)
 const choice = () => current().choices[inspecting ?? selection()]
 const matrix = () => project(current(), state.layouts[keyOf()])
 const activeTile = () => get('.rig .tile[aria-pressed=true]') || get('.rig .tile')
@@ -149,7 +163,8 @@ root.innerHTML = `
 get('[data-do=present]').setAttribute('aria-description',w.showcaseHint)
 get('.handle').setAttribute('aria-expanded','false')
 get('.handle').setAttribute('aria-controls','decision-drawer')
-const rack = mountRack(get('form'), w)
+const rack = mountRack(get('form'), workLabels)
+const originalCostBasis=get('.rack-notes').innerHTML
 // Browsing changes the visible area. Only following a decision replaces its return path.
 let paths = {}
 function syncPaths(next) {
@@ -181,7 +196,7 @@ const audienceViews=all('.audience-reading').map(host=>mountAudience(host,choose
 function refreshReadings() {
   const example=walkthrough?.sample() && panel==='work'
   for (const update of audienceViews) update({area:state.area,face:current(),id:inspecting ?? selection(),role:state.role,
-    work:example ? draft:state.work,combined:walkthrough?.sample()?undefined:allReviews?.reading})
+    work:example ? draft:state.work,workUnit:activeUnit(),planned:setupTurn(inspecting ?? selection()),combined:walkthrough?.sample()?undefined:allReviews?.reading})
 }
 pairs.querySelector('div').innerHTML = Object.entries(w.compareLabels).map(([id, label]) =>
   '<button type="button" data-pair="' + id + '">' + label + '</button>').join('')
@@ -346,7 +361,7 @@ function inspect(id) {
   get('aside h3').textContent = title
   const active=id ?? selection(), side=labelTurns[keyOf()]?.[active]?.[0]
   const reading=side && outcomeReading(current(),active,side)
-  get('aside p').textContent = reading ? reading.title+' · '+reading.context : description
+  get('aside p').textContent = reading ? reading.title+' · '+reading.context : setupTurn(active)?.why ?? description
   const actions = (presenting && selection() ? action('open-selected',w.deeper,'primary') : '') + (next ? action('child', w.open(areas[next].short)) : '') +
     (parent ? action('parent',w.home(areas[parent].short)) : '') +
     (id !== undefined && id !== selection() ? action('select', w.use) : '')
@@ -430,28 +445,40 @@ function turn(key,offset=0) {
 }
 
 function updateEstimate() {
+  const descriptor=activeUnit()
+  for (const key of fieldKeys) get('label[for=review-'+key+']').textContent=workLabels[key]
+  get('#human-work > p').textContent=descriptor ? 'Estimate the paid time needed to check '+descriptor.unit+'.' : 'In this example, a person checks a sample of AI replies before customers see them.'
+  const notes=get('.rack-notes')
+  if (Boolean(descriptor)!==Boolean(notes.dataset.scenario)) {
+    if (descriptor) {
+      notes.dataset.scenario='true'
+      notes.innerHTML='<summary></summary><p></p>'
+      notes.querySelector('summary').textContent=shelfWords.costBasis
+      notes.querySelector('p').textContent='Divide monthly checks by checks per paid hour, then multiply the hours by the loaded hourly cost. Include escalation and rework separately. Compare required hours with funded time.'
+    } else { delete notes.dataset.scenario; notes.innerHTML=originalCostBasis }
+  }
   rack.refresh()
-  const result = estimate(draft)
+  const result = estimate(draft,descriptor)
   for (const name of fieldKeys) {
     const input = get('[name=' + name + ']')
     const n=draft[name]
     const invalid = !Number.isFinite(n) || n>Number.MAX_SAFE_INTEGER || (name==='pace' ? n<=0 : n<0)
     input.setAttribute('aria-invalid',String(invalid))
-    get('#error-' + name).textContent = invalid ? (name === 'pace' ? w.needPace : w.needAmount) : ''
+    get('#error-' + name).textContent = invalid ? (name === 'pace' ? workLabels.needPace : w.needAmount) : ''
   }
   const preview = !result.invalid && panel === 'work' && fieldKeys.some(k => draft[k] !== state.work[k])
-  const {unit, total, reading} = preview ? result : estimate(state.work)
+  const {unit, total, reading} = preview ? result : estimate(state.work,descriptor)
   const combined=walkthrough?.sample()?undefined:allReviews
   const leading = (preview ? w.preview + ' · ' : '')+(combined?'First check · ':'')
   const line = get('.result')
   if (result.invalid) {
     line.textContent = result.time ? w.costPending(result.time) :
       fieldKeys.filter(k => get('[name=' + k + ']').getAttribute('aria-invalid') === 'true')
-        .map(k => w[k] + ' · ' + get('#error-' + k).textContent).join(' ')
+        .map(k => workLabels[k] + ' · ' + get('#error-' + k).textContent).join(' ')
   } else line.textContent = leading + unit + ' · ' + reading
   if (preview) {
     const change = document.createElement('strong')
-    change.textContent = reviewChange(state.work, draft)
+    change.textContent = reviewChange(state.work, draft, descriptor)
     line.prepend(change)
   }
   if (combined) {
@@ -521,7 +548,8 @@ async function saveImage() {
   const include = get('[name=include-axes]').checked
   const view = matrix()
   const axes = [view.x,view.y].map(a=>a.label + ' · ' + a.endpoints.map(pair=>pair[1]).join(' → ')).join('     /     ')
-  const question = zoom ? current().prompt + ' · ' + get('.focus-name h2').textContent : current().prompt
+  const title = zoom ? current().prompt + ' · ' + get('.focus-name h2').textContent : current().prompt
+  const question = [activeUnit()?.name,activeUnit()?.policy,title].filter(Boolean).join(' · ')
   const context = zoom ? selectedInfo()?.conditions : axes
   const note = get('.snapshot-message')
   note.hidden=true
@@ -789,7 +817,7 @@ get('form').addEventListener('submit', e => {
   accept({type:'work',work:{...state.work}})
   refreshReadings()
   show('')
-  get('[role=status]').textContent = estimate(state.work).reading
+  get('[role=status]').textContent = estimate(state.work,activeUnit()).reading
 })
 
 const demoAreas = {openAreas:'use',models:'model',data:'data',grounding:'retrieval'}
@@ -889,7 +917,6 @@ const showGuideLoading = open => {
   guideHost.hidden = !open
   for (const button of guideButtons) button.setAttribute('aria-expanded', String(open))
 }
-let walkthrough, guideLoading, guideOpener, guideAttempt = 0, requestedQuestion = ''
 guideHost.id = 'walkthrough'
 guideHost.setAttribute('aria-label', w.guide)
 for (const button of guideButtons) button.setAttribute('aria-controls', guideHost.id)
@@ -997,7 +1024,8 @@ export const decisionScene = {
   align(snapshot) {
     syncPaths(snapshot.paths)
     const pair=snapshot.area==='use'?snapshot.comparison:snapshot.area
-    if(state.area!==snapshot.area || state.comparison!==snapshot.comparison || selection()!==snapshot.selections[pair]) this.restore(snapshot)
+    const identity=unitKey(snapshot)
+    if(state.area!==snapshot.area || state.comparison!==snapshot.comparison || selection()!==snapshot.selections[pair] || identity!==setupIdentity || fieldKeys.some(k=>!Object.is(state.work[k],snapshot.work[k]))) this.restore(snapshot)
   },
   subscribe(listener) {
     subscribers.add(listener)
@@ -1007,17 +1035,33 @@ export const decisionScene = {
   restore(snapshot) {
     const changedFace = state.area !== snapshot.area || state.comparison !== snapshot.comparison ||
       selection() !== snapshot.selections[snapshot.area==='use' ? snapshot.comparison : snapshot.area]
-    const edited = Object.fromEntries(fieldKeys.map(key=>[key,!Object.is(draft[key],state.work[key])]))
+    const identity=unitKey(snapshot)
+    const changedUnit=identity!==setupIdentity
     restoring = true
     try {
       if (walkthrough?.sample()) walkthrough.close()
+      if (changedUnit) {
+        rack.endGesture()
+        // Back and Undo can switch from receipts to invoices. Keep unfinished
+        // inputs and turned labels in this tab with the policy they describe.
+        if(setupIdentity!==undefined) {
+          const edits=fieldKeys.filter(k=>!Object.is(draft[k],state.work[k]))
+          localEdits.set(setupIdentity,{edits:Object.fromEntries(edits.map(k=>[k,draft[k]])),turns:{...labelTurns}})
+        }
+        const saved=localEdits.get(identity)
+        draft={...snapshot.work,...saved?.edits}
+        replaceTurns(saved?.turns ?? {})
+        localEdits.delete(identity)
+      }
+      workUnit=snapshot.workUnit
+      setupIdentity=identity
       if (changedFace) { detailView.close(); hideReading(); mainCube.cancel() }
-      for (const key of fieldKeys) if (!edited[key]) draft[key]=snapshot.work[key]
+      if(!changedUnit)for (const key of fieldKeys) if (Object.is(draft[key],state.work[key])) draft[key]=snapshot.work[key]
       Object.assign(state,{area:snapshot.area,comparison:snapshot.comparison,role:snapshot.role || state.role,selections:{...snapshot.selections},
         layouts:structuredClone(snapshot.layouts),work:{...snapshot.work}})
       syncPaths(snapshot.paths)
       prior=undefined
-      if (panel==='work') for (const key of fieldKeys) if (!edited[key]) get('[name='+key+']').value=draft[key] ?? ''
+      if (panel==='work') for (const key of fieldKeys) if (changedUnit || Object.is(draft[key],state.work[key])) get('[name='+key+']').value=Number.isFinite(draft[key])?draft[key]:''
       draw()
     } finally { restoring = false }
   },
@@ -1062,6 +1106,7 @@ export const decisionScene = {
     if(guide!==null && (guideHost.hidden || (walkthrough?.question()??requestedQuestion)!==guide))openGuide(guide)
     return true
   },
+  hasWorkDraft() { return !walkthrough?.sample() && fieldKeys.some(key=>!Object.is(draft[key],state.work[key])) },
   openRack() { lastTool='work'; show('work') },
   setReviewTotals(value) {allReviews=value;updateEstimate();refreshReadings()}
 }

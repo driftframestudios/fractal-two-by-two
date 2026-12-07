@@ -82,3 +82,7 @@ The initial shell is tagged `baseline-v0.0.0`. Tag an accepted milestone on the 
 | Which recovery path applies? | JavaScript disabled renders the HTML summary. Startup faults with scripts enabled and context loss follow source-owned recovery routes. |
 
 [IETF OAuth 2.1 draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) · [MCP Skills charter](https://modelcontextprotocol.io/community/working-groups/skills-over-mcp) · [HTML noscript](https://html.spec.whatwg.org/multipage/scripting.html#the-noscript-element) · [MySQL locking reads](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html) · [MySQL implicit commits](https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html) · [GoDaddy Node deployment](https://www.godaddy.com/help/deploy-a-nodejs-app-using-godaddy-hosting-43134)
+
+## Scenario setups
+
+The [setup catalog](../study/engineering/setups.mjs) is the shared source for the nine examples, their policy choices and illustrative inputs. Preserve stable scenario and outcome IDs. The [technical field guide](technical-field-guide.md#compare-a-setup) describes how to check preview, acceptance and recovery together when a policy or estimate changes.

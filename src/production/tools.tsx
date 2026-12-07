@@ -13,7 +13,7 @@ export interface ProductionTool {
 }
 
 type PanelModule = {default: ComponentType<ToolProps>}
-type PanelFile = 'DecisionPanel'|'InvestmentPanel'|'FieldPanel'
+type PanelFile = 'DecisionPanel'|'InvestmentPanel'|'FieldPanel'|'SetupPanel'
 type BundleEntry = {file:string; css?:string[]}
 
 // Browsers remember failed module imports. Retry the same build's entry with a fresh URL.
@@ -54,6 +54,7 @@ function panelLoader(name:PanelFile, first:()=>Promise<PanelModule>):ProductionT
 export const tools: readonly ProductionTool[] = [
   {id:'decision',label:'Rules and sharing',load:panelLoader('DecisionPanel',()=>import('./DecisionPanel'))},
   {id:'investment',label:'Cost and funding',load:panelLoader('InvestmentPanel',()=>import('./InvestmentPanel'))},
+  {id:'setup',label:'Scenario preview',load:panelLoader('SetupPanel',()=>import('./SetupPanel'))},
   {id:'field',label:'Engineering guide',load:panelLoader('FieldPanel',()=>import('./FieldPanel'))}
 ]
 

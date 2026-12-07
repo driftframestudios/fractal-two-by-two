@@ -19,11 +19,12 @@ function localDecisionStore() {
 export function createInvestmentStore(options={}) {
   const decision=options.decisionStore??localDecisionStore()
   const listeners=new Set(), contextDefault={path:[],axes:[],outcome:'',conditions:'',ruleStatus:'',matrixRows:[],persona:'Business leadership'}
-  let ctx=contextDefault, pending=null, panel=null, origin=null, notice='', frozenReport=null,viewLens=null,canUndo=false
-  let snapshot,disposed=false,knownAccepted=null
+  let ctx=contextDefault, pending=null, panel=null, origin=null, notice='', frozenReport=null,viewLens=null
+  let snapshot,disposed=false,knownAccepted=null,undoTarget
   function accepted() {
     const s=decision.getSnapshot()
     if(knownAccepted?.scenario===s)return knownAccepted.value
+    if(knownAccepted?.value.investment.example!==s.investment?.example)viewLens=null
     const value=freeze({revision:s.revision,work:{...s.work},investment:decodeInvestment(s.investment??initialInvestment())})
     knownAccepted={scenario:s,value}
     return value
@@ -45,7 +46,10 @@ export function createInvestmentStore(options={}) {
   function publish() {
     if(disposed)return
     const a=accepted()
-    snapshot={...project(a),context:ctx,preview:preview(),panel,notice,canUndo,frozen:frozenReport,lens:viewLens??a.investment.lens}
+    const current=decision.getSnapshot()
+    const context={...ctx,setup:current.setup,exampleFigures:current.exampleFigures,
+      setupSelections:current.setup?current.selections:undefined}
+    snapshot={...project(a),context,preview:preview(),panel,notice,canUndo:undoTarget===current,frozen:frozenReport,lens:viewLens??a.investment.lens}
     listeners.forEach(fn=>fn())
   }
   const unsub=decision.subscribe(publish)
@@ -54,7 +58,7 @@ export function createInvestmentStore(options={}) {
     if(!commands.length && same([prior.work,prior.investment],[next.work,next.investment])) return false
     const result=decision.commit([...commands,{type:'financials',work:next.work,investment:next.investment}],label)
     if(result?.ok===false)throw new Error(result.error?.message??'The decision could not accept this change.')
-    canUndo=true
+    undoTarget=decision.getSnapshot()
     return true
   }
   function begin(id,label) {
@@ -67,6 +71,7 @@ export function createInvestmentStore(options={}) {
     setContext(partial){const next={...ctx,...structuredClone(partial)};if(!same(next,ctx)){ctx=next;publish()}},
     open(id='receipt',opener){if(!panels.includes(id))return; if(!panel)origin=opener??globalThis.document?.activeElement;panel=id;publish()},
     close(){panel=null;publish();const target=origin;origin=null;if(target?.isConnected)target.focus({preventScroll:true})},
+    openSetup(){options.onOpenSetup?.()},
     openRack(){api.close();queueMicrotask(()=>options.onOpenRack?.())},
     acceptRack(changes) {
       const cur=accepted()
@@ -115,7 +120,15 @@ export function createInvestmentStore(options={}) {
       for(const [k,v] of p.operations??[])pending.ops.set(k,v)
       notice='Preview ready. The accepted scenario is unchanged.';publish();return true
     },
-    rebase(){if(!pending)return;pending.base=clone(accepted());pending.baseIdentity=decision.getSnapshot();notice='Compared with the latest accepted revision.';publish()},
+    rebase(){
+      if(!pending)return
+      if(pending.base.investment.example!==accepted().investment.example){
+        notice='This draft belongs to a different setup. Return to that setup or cancel the draft before editing this one.'
+      }else{
+        pending.base=clone(accepted());pending.baseIdentity=decision.getSnapshot();notice='Compared with the latest accepted revision.'
+      }
+      publish()
+    },
     apply() {
       const p=preview()
       if(!p || p.stale || Object.keys(p.errors).length)return false
@@ -128,7 +141,7 @@ export function createInvestmentStore(options={}) {
       publish();return true
     },
     cancel(){pending=null;notice='Preview canceled. The accepted scenario is unchanged.';publish()},
-    undo(){if(!canUndo)return;decision.undo();canUndo=false;notice='Restored the previous accepted scenario.';publish()},
+    undo(){if(undoTarget!==decision.getSnapshot())return;decision.undo();undoTarget=undefined;notice='Restored the previous accepted scenario.';publish()},
     save(report){frozenReport=freeze(clone(report));notice='Saved a frozen copy for this visit.';publish()},
     dispose(){unsub();listeners.clear();disposed=true}
   }

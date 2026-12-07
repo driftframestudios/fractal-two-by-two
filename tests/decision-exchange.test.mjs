@@ -3,6 +3,9 @@ import test from 'node:test'
 import {createDecisionStore} from '../src/decision/store.ts'
 import {readScenario} from '../src/decision/exchange.ts'
 import {frameAt} from '../src/decision/reducer.ts'
+import {initialInvestment,decodeInvestment,acceptRack,validatePair} from '../src/investment/contract.mjs'
+import {fundingComparison} from '../src/investment/funding.mjs'
+import {setups} from '../study/engineering/setups.mjs'
 
 test('A colleague reopens the child, retraces the actual originating row, and sees only the assumptions the sender included',()=>{
   const author=createDecisionStore(), colleague=createDecisionStore()
@@ -78,4 +81,35 @@ test('A rack-only link restores its workload; contradictory full work and invest
   assert.equal(receiver.openScenario(JSON.stringify(corrupt)).error.code,'investment')
   assert.equal(receiver.commit([{type:'financials',work:accepted.work,investment:{incoming:81000}}]).error.code,'investment')
   assert.equal(receiver.getSnapshot(),accepted)
+})
+
+test('A payment approval carries all three choices, shares costs by consent and undoes the entire pilot after inspection',()=>{
+  const options={investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}}
+  const author=createDecisionStore(options),receiver=createDecisionStore(options)
+  const before=author.getSnapshot()
+  const setup={version:1,example:'receipts',variant:1,topic:'recall'}
+  const inputs={...setups.receipts.a,price:75}
+  const accepted=author.dispatch({type:'apply-setup',setup,inputs}).value
+  assert.deepEqual(accepted.selections,{data:'combine',retrieval:'filter',access:'approve'})
+  assert.equal(accepted.work.monthly,12000,'An authorized person checks every payment')
+  author.dispatch({type:'browse',area:'data'})
+  const publicView=receiver.openScenario(author.shareHash().value).value
+  assert.deepEqual(publicView.selections,accepted.selections)
+  assert.equal(publicView.setup.topic,'recall')
+  assert.equal(publicView.exampleFigures,true)
+  assert.equal(publicView.work.rate,60)
+  const shared=receiver.openScenario(author.shareHash(true).value).value
+  assert.equal(shared.work.rate,75)
+  assert.equal(shared.area,'data')
+  assert.equal(shared.selections.access,'approve')
+  const comparison=fundingComparison(shared.work,shared.investment)
+  assert.equal(Math.round(comparison.pilot.extra),26400,'The pilot funds 352 additional hours each month')
+  const mismatch=JSON.parse(author.exportScenario())
+  mismatch.setup.variant=0
+  assert.equal(receiver.openScenario(JSON.stringify(mismatch)).ok,false)
+  const incomplete=JSON.parse(author.exportScenario())
+  incomplete.memory.faces=incomplete.memory.faces.filter(face=>face.pair!=='access')
+  assert.equal(receiver.openScenario(JSON.stringify(incomplete)).ok,false)
+  assert.equal(receiver.getSnapshot(),shared)
+  assert.equal(author.undo().value,before)
 })

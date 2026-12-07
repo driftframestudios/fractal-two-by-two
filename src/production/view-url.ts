@@ -11,11 +11,11 @@ export const choiceFacets=['case','implementation','alternative','check'] as con
 export interface ChoiceReading {activity?:string;level?:'implementation';facet?:typeof choiceFacets[number];labels?:'technology';technical?:'open'}
 export interface ViewRoute extends ChoiceReading {
   view:Surface; projection:Projection; stage?:'showcase'; pane?:'rule'|'share'|CostPane
-  topic?:Topic;example?:Example;method?:string;from?:'choice';question?:typeof guideQuestions[number]
+  setup?:'primary'|'alternative';topic?:Topic;example?:Example;method?:string;from?:'choice';question?:typeof guideQuestions[number]
 }
 export const workspace=():ViewRoute=>({view:'workspace',projection:'cube'})
 const inList=<T extends string>(s:unknown,list:readonly T[]):s is T=>typeof s==='string' && list.includes(s as T)
-const routeKeys=['view','case','projection','stage','pane','topic','example','method','question','from','activity','level','facet','labels','technical'] as const
+const routeKeys=['view','case','projection','stage','pane','topic','example','setup','method','question','from','activity','level','facet','labels','technical'] as const
 export function readView(url:URL):{route:ViewRoute;notice?:string} {
   const p=url.searchParams
   const fallback=()=>({route:workspace(),notice:'This view is unavailable. Workspace is open with your accepted decision.'})
@@ -34,6 +34,11 @@ export function readView(url:URL):{route:ViewRoute;notice?:string} {
   if(p.has(legacy?'topic':'case'))return fallback()
   if(item!==null){if(view!=='engineering'||!isTopic(item))return fallback();route.topic=item}
   if(example!==null){if(view!=='engineering'||!inList(example,scenarioIds))return fallback();route.example=example}
+  const setup=p.get('setup')
+  if(setup!==null) {
+    if(legacy||view!=='engineering'||!route.example||!route.topic||!inList(setup,['primary','alternative'] as const))return fallback()
+    route.setup=setup
+  }
   const method=p.get('method'),from=p.get('from')
   if(method!==null){if(view!=='engineering'||!isGuideMethod(method))return fallback();route.method=method}
   if(from!==null){if(from!=='choice'||!['engineering','rules','cost'].includes(view))return fallback();route.from=from}
@@ -52,7 +57,7 @@ export function viewAddress(base:URL,route:ViewRoute,hash:string):URL {
   const url=new URL(base.pathname,base.origin)
   if(route.view!=='workspace')url.searchParams.set('view',route.view)
   if(route.projection!=='cube')url.searchParams.set('projection',route.projection)
-  for(const k of ['stage','pane','topic','example','method','question','from','activity','level','facet','labels','technical'] as const)if(route[k])url.searchParams.set(k,route[k]!)
+  for(const k of ['stage','pane','topic','example','setup','method','question','from','activity','level','facet','labels','technical'] as const)if(route[k])url.searchParams.set(k,route[k]!)
   if(hash.startsWith('#scenario='))url.hash=hash
   return url
 }
