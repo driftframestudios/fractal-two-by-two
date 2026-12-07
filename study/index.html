@@ -44,8 +44,29 @@
     body:has([data-theme=contrast]) { background: #05090f }
     .summary { padding:2rem; color:#17345f; background:#fffaf2; font:1.15rem/1.5 system-ui }
     .summary p { max-width:60ch }
+    .opening { min-height:clamp(23rem, 58vw, 37rem); color:#f2f7ff; background:#0a1120 }
+    .opening a { color:#7ee6da }
+    #production-tools { padding:1rem max(1rem, 4vw); color:#f2f7ff; background:#14213a; font:1rem/1.5 system-ui }
+    #production-tools button { font:inherit; min-height:44px }
     .summary button { font:inherit; min-height:44px; padding:.4rem .8rem }
   </style>
+  <script>
+    (() => {
+      function recoverCube() {
+        const shell = document.getElementById('decision-stage')
+        if (!shell) return
+        const recovery = document.getElementById('startup-recovery').content.cloneNode(true)
+        recovery.querySelector('button').addEventListener('click', () => location.reload())
+        shell.replaceWith(recovery)
+      }
+      window.addEventListener('decision-startup-error', recoverCube)
+      window.addEventListener('error', event => {
+        if (!(event.target instanceof HTMLScriptElement) || event.target.type !== 'module') return
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recoverCube, {once:true})
+        else recoverCube()
+      }, true)
+    })()
+  </script>
   <noscript>
     <style>
       #decision-stage { display: none }
@@ -53,7 +74,13 @@
   </noscript>
 </head>
 <body>
-  <main id="decision-stage"></main>
+  <main id="decision-stage">
+    <div class="summary opening">
+      <h1>Adjustable 2×2</h1>
+      <h2>Who checks the work?</h2>
+      <p><a href="learn.html#matrix">Read the decision matrix</a></p>
+    </div>
+  </main>
   <noscript>
     <main class="summary">
       <h1>Adjustable 2×2</h1>
@@ -73,9 +100,7 @@
     try {
       await import('./scene.mjs')
     } catch (error) {
-      const recovery = document.getElementById('startup-recovery').content.cloneNode(true)
-      recovery.querySelector('button').addEventListener('click', () => location.reload())
-      document.getElementById('decision-stage').replaceWith(recovery)
+      window.dispatchEvent(new Event('decision-startup-error'))
       console.error(error)
     }
   </script>
