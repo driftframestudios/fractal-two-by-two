@@ -1,6 +1,6 @@
 # Working in Fractal Two-by-Two
 
-Read [the product contract](docs/decision-engine.md), then confirm the current branch, issue, nearest source owner, and relevant milestone. GitHub Issues own active work and acceptance. The backlog holds proposed work until a GitHub Issue receives it. Accepted source, fixtures, and tests own implemented behavior.
+Read [the product contract](docs/decision-engine.md), then confirm the current branch, issue, nearest source owner, and relevant milestone. GitHub Issues own active work and acceptance. The backlog holds proposed work until a GitHub Issue receives it. Accepted source, fixtures, and tests own implemented behavior. Follow the [maintainer runbook](docs/maintainer-runbook.md) from the changed owner to the appropriate proof and source precedent.
 
 ## Write for the receiving collaborator
 
