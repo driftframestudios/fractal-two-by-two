@@ -90,6 +90,11 @@ test('A saved briefing keeps the decision, its conditions and the original paid-
     matrixRows:[{row:'Low',column:'Low',outcome:'Review together'}]})
   s.stage('review-pace/v1');s.apply()
   s.setLens('finance/v1')
+  const field={id:'field-example',title:'Trial comparison',claim:'Three sample reviews were held.',
+    owner:'Review lead',assumptions:'One reviewer per case',conditions:['Window · pilot'],sourceUrl:'https://example.org/review',
+    evidenceUrl:'learn.html#field-example',standing:'Local synthetic replay',facts:[['Held cases','3 of 8']],
+    tables:[{caption:'Scoped cases',columns:['Population','Count'],rows:[['Pilot sample','8']]}],trace:['Checked the pilot queue.'],next:'Review held cases before rollout.'}
+  s.setContext({fieldEvidence:field})
   const report=captureReport(s.getSnapshot(),'2026-12-07T00:00:00Z')
   s.save(report);s.acceptRack({pace:null})
   const saved=s.getSnapshot().frozen
@@ -97,7 +102,15 @@ test('A saved briefing keeps the decision, its conditions and the original paid-
   for(const format of ['briefing','evidence','report'])
     assert.ok(sectionRows(saved,format,'work').some(row=>row.value==='$62,500 per month' && row.conditions.includes('determinism')))
   assert.equal(saved.interpretation.activeLens,'finance/v1'); assert.equal(saved.matrix[0].conditions,'Low · Low')
+  s.setContext({fieldEvidence:null});field.trace[0]='A later, different observation.'
+  assert.equal(saved.fieldEvidence.trace[0],'Checked the pilot queue.')
   assert.ok(Object.isFrozen(saved.assumptions.investment))
+  for(const format of ['briefing','evidence','report']){
+    assert.ok(sectionRows(saved,format,'evidence').some(x=>x.value==='3 of 8' && x.conditions.includes('pilot')))
+    assert.match(reportHtml(saved,format),/Checked the pilot queue\./)
+    assert.match(reportHtml(saved,format),/https:\/\/example.org\/review/)
+    assert.match(reportHtml(saved,format),/Scoped cases/)
+  }
   assert.match(reportHtml(saved),/625 paid hours/);assert.match(reportHtml(saved),/scope="col"/)
   assert.equal(captureReport(s.getSnapshot()).headline,'Comparison open')
 })

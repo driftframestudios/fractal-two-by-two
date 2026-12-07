@@ -19,6 +19,15 @@ function printReport(report,format) {
   frame.srcdoc=reportHtml(report,format);document.body.append(frame)
 }
 const rowTable=(r,evidence=false)=>r.map(x=>[x.setting,x.value,evidence?x.reference+' · '+x.standing:x.reference])
+function FieldReading({report,rows=true}) {
+  const field=report.fieldEvidence
+  if(!field)return null
+  return <div className="iw-field-reading">
+    {rows && <Table caption={field.title+' · '+field.standing} headers={['Finding','Current value','Conditions or source']}
+      rows={rowTable(report.sections.evidence.filter(r=>r.id.startsWith('field-')),true)}/>}
+    {field.tables.map((t,n)=><Table key={n} caption={t.caption} headers={t.columns} rows={t.rows}/>)}
+  </div>
+}
 function Matrix({report}) {
   const cols=[...new Set(report.matrix.map(x=>x.column))],rows=[...new Set(report.matrix.map(x=>x.row))]
   const axes=report.context.axes??[]
@@ -42,7 +51,7 @@ export function Report({s,store}) {
     <div className="iw-report-controls"><button type="button" className="iw-primary" onClick={capture}>{s.frozen?'Replace saved copy with current revision':'Freeze accepted scenario'}</button>
       {s.frozen && <button type="button" onClick={()=>setMode(saved?'current':'saved')}>{saved?'View current scenario':'Open saved briefing'}</button>}</div>
     <p className="iw-note">{saved?'Frozen for this visit':'Current accepted scenario'} · Revision {report.revision}. {s.preview?'The pending preview is separate. ':''}{saved && s.revision!==report.revision?'Live edits belong to revision '+s.revision+'.':''}</p>
-    {!saved && <><Table caption="Scenario summary · accepted" headers={['Setting','Current value','Baseline or evidence']} rows={rowTable(summaryRows(report))}/><Group title="Read the accepted matrix"><Matrix report={report}/></Group></>}
+    {!saved && <><Table caption="Scenario summary · accepted" headers={['Setting','Current value','Baseline or evidence']} rows={rowTable(summaryRows(report))}/>{report.fieldEvidence && <Group title="Selected finding and trace"><FieldReading report={report}/></Group>}<Group title="Read the accepted matrix"><Matrix report={report}/></Group></>}
     <div className="iw-report-title"><small>{saved?'Frozen handoff':'Handoff preview'} · Accepted revision {report.revision}</small><h4>{report.title}</h4><p>{report.headline}</p></div>
     <Table caption={report.comparison.basis} headers={['Monthly comparison','Baseline','Accepted']} numeric={[1,2]} rows={[
       ['Review time',paidHours(report.comparison.baseline.hours),paidHours(report.comparison.accepted.hours)],
@@ -51,6 +60,7 @@ export function Report({s,store}) {
     <div className="iw-field"><label htmlFor="iw-report-section">Reading section</label><select id="iw-report-section" value={section} onChange={e=>setSection(e.target.value)}>
       {Object.entries(sectionNames).map(([id,l])=><option value={id} key={id}>{l}</option>)}</select></div>
     <Table caption={formats[format]+' · '+sectionNames[section]} headers={['Setting','Current value',format==='evidence'?'Evidence and standing':'Baseline or evidence']} rows={rowTable(sectionRows(report,format,section),format==='evidence')}/>
+    {section==='evidence' && report.fieldEvidence && <FieldReading report={report} rows={false}/>}
     {format==='report' && section==='decision' && <Matrix report={report}/>}
     {section==='evidence' && report.sources.map(src=><p key={src.url} className="iw-note"><a href={src.url} target="_blank" rel="noreferrer">{src.label} ↗</a> · {src.note}</p>)}
     <Group title="Handoff files and print" open>
