@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
+import {checkStaticEntry} from './check-entry.mjs'
 
 const url = new URL(process.argv[2] || 'http://127.0.0.1:4173/')
 if (!['127.0.0.1','localhost'].includes(url.hostname)) throw new Error('Serve the preview on loopback first.')
@@ -105,6 +106,7 @@ try {
   await guide.tap()
   assert.equal(await guide.getAttribute('aria-expanded'),'false')
   assert.equal(await question.innerText(),'How quickly does an answer need to arrive?')
+  await checkStaticEntry(browser,url)
 } finally {
   await browser.close()
 }
