@@ -98,6 +98,11 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     for (const animation of batch) animation.cancel()
     batch = []
     rig.classList.remove('rolling','steering')
+    if (rig.dataset.buttonTurn) {
+      delete rig.dataset.buttonTurn
+      controls.querySelector('[data-turning]')?.removeAttribute('data-turning')
+      for (const el of rig.querySelectorAll('[data-turning]')) el.removeAttribute('data-turning')
+    }
     for (const p of pieces) p.el.style.removeProperty('transform')
     for (const ghost of rig.querySelectorAll('.departing')) ghost.remove()
   }
@@ -181,26 +186,37 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
   }
   // The incoming material is already on the destination face. The outgoing
   // label rides its original piece until the new face settles in front.
-  function roll(p,move,old,offset,animations) {
+  function roll(p,move,old,buttonTurn,animations) {
     const deg = (move.half ? 180 : 90) * move.sign
     const axis = move.axis
     const sideIndex = move.half || axis === 'diagonal' ? 2 :
       axis === 'y' ? (move.sign > 0 ? 1 : 3) : (move.sign > 0 ? 4 : 5)
-    const initial = rotation(axis,offset-deg)
-    const timing = {duration:move.half ? 590 : 490, easing:'cubic-bezier(.18,.73,.23,1)'}
+    const pose = angle => buttonTurn ? {'--turn-angle':angle+'deg'} : {transform:rotation(axis,angle)}
+    const timing = buttonTurn ? {duration:760} :
+      {duration:move.half ? 590 : 490, easing:'cubic-bezier(.18,.73,.23,1)'}
+    if (buttonTurn && move.band) p.el.dataset.turning = move.band
     if (old) {
       const ghost = document.createElement('div')
-      ghost.className = 'departing ' + old.tone
       ghost.setAttribute('aria-hidden','true')
-      ghost.textContent = old.title
+      if (buttonTurn) {
+        // Carry the old artwork, label and estimate without a second interactive target.
+        ghost.className = 'departing ' + old.className
+        ghost.classList.remove('tile','tracking')
+        ghost.append(...old.children)
+      } else {
+        ghost.className = 'departing ' + old.tone
+        ghost.textContent = old.title
+      }
       if (axis === 'diagonal') ghost.style.transform='rotate(90deg)'
       p.sides[sideIndex].append(ghost)
-      animations.push(ghost.animate([{opacity:1},{opacity:1,offset:.48},{opacity:0}],timing))
+      animations.push(ghost.animate([{opacity:1},{opacity:1,offset:buttonTurn ? .55 : .48},{opacity:0}],timing))
     }
+    // Let a tapped turn travel before its short rebound. A swipe already
+    // shows the movement under the finger and keeps its quick release.
     animations.push(p.el.animate([
-      {transform:initial},
-      {transform:rotation(axis,move.sign*3.3),offset:.76},
-      {transform:rotation(axis,0)}
+      {...pose((move.offset || 0)-deg),easing:buttonTurn ? 'cubic-bezier(.3,.06,.58,.96)' : 'linear'},
+      {...pose(move.sign*3.3),offset:buttonTurn ? .82 : .76,easing:buttonTurn ? 'ease-in-out' : 'linear'},
+      pose(0)
     ],timing))
   }
   function paint(items, edges={}, motion=null, custom=false) {
@@ -213,11 +229,14 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     reset.hidden = !custom
     const animations = []
     const physical = motion && !flat() && !panel() && previous.length
+    const buttonTurn = physical && motion.byButton && CSS.registerProperty &&
+      matchMedia('(max-width: 560px), (max-width: 905px) and (pointer: coarse)').matches
     const carried = new Map()
     for (const p of pieces) {
       if (physical && includesPiece(p.pos,motion.axis,motion.side)) {
         const spin = motion.opposed && p.pos[motion.axis === 'x' ? 0 : 1] === -1 ? {...motion,sign:-motion.sign} : motion
-        carried.set(p,{old:active(p) ? previous[positionOf(p.pos)] : null,spin})
+        const old = !active(p) ? null : buttonTurn ? p.sides[0].firstElementChild : previous[positionOf(p.pos)]
+        carried.set(p,{old,spin})
         p.pos = rotateBy(p.pos,spin)
       }
       locate(p)
@@ -228,7 +247,19 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
       if (rig.children[i] !== p.el) rig.insertBefore(p.el,rig.children[i])
     }
     if (physical && !withoutMotion()) {
-      for (const [piece,{old,spin}] of carried) roll(piece,spin,old,motion.offset || 0,animations)
+      if (buttonTurn) {
+        if (motion.band) controls.querySelector('[data-slice='+motion.band+']').dataset.turning = motion.band
+        // Pull the camera back as the diagonal passes the question and axis labels.
+        const scale = motion.axis === 'x' ? .81 : .9
+        rig.dataset.buttonTurn = motion.axis
+        animations.push(rig.animate([
+          {'--turn-zoom':1,easing:'ease-in-out'},
+          {'--turn-zoom':scale,offset:.31},
+          {'--turn-zoom':scale,offset:.52,easing:'ease-in-out'},
+          {'--turn-zoom':1}
+        ],{duration:620}))
+      }
+      for (const [piece,{old,spin}] of carried) roll(piece,spin,old,buttonTurn,animations)
     } else if (motion && !withoutMotion()) {
       for (const p of pieces.filter(active)) if (includesPiece(p.pos,motion.axis,motion.side)) {
         const axis = motion.axis==='x' ? 'x' : 'y'
@@ -406,7 +437,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     if(!btn) return
     if(btn===splitButton) explode(!open)
     else if(btn===reset) { onReset(); controls.querySelector('[data-slice]').focus({preventScroll:true}) }
-    else if(btn.dataset.slice) onTwist(sliceTurn(btn.dataset.slice))
+    else if(btn.dataset.slice) onTwist({...sliceTurn(btn.dataset.slice),byButton:true})
   })
   return {
     paint, burst, cancel, preview, explode,

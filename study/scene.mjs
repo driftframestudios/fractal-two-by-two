@@ -440,11 +440,11 @@ function turnTarget(key) {
   return homes[target]
 }
 
-function turn(key,offset=0) {
+function turn(key,offset=0,byButton=false) {
   const side = position() < 4 ? position() : entrySide
   const axis = key === 'left' || key === 'right' ? 'y' : 'x'
   const sign = key === 'left' || key === 'down' ? 1 : -1
-  browse(turnTarget(key),side,false,{axis,sign,offset})
+  browse(turnTarget(key),side,false,{axis,sign,offset,byButton})
 }
 
 function updateEstimate() {
@@ -638,7 +638,7 @@ function perform(key) {
   }
   if (key === 'areas') showAreas(directory.hidden)
   if (key === 'close-areas') showAreas(false)
-  if (['left','right','up','down'].includes(key)) turn(key)
+  if (['left','right','up','down'].includes(key)) turn(key,0,true)
   if (key === 'flat') { state.flat = !state.flat; state.projection=state.flat ? 'square':'cube';draw() }
   if (['rows','cols','transpose'].includes(key)) {
     state.layouts[keyOf()] = rearrange(state.layouts[keyOf()], key)

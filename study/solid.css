@@ -39,6 +39,24 @@
     transform:var(--camera) var(--offset) rotateY(90deg) translateZ(var(--half)); z-index:2;
   }
 }
+/* Apply the full camera and slice transform to each plane during phone button
+   turns. WebKit can flatten nested rotations and expose the interior instead. */
+@property --turn-angle { syntax:"<angle>"; inherits:true; initial-value:0deg }
+@property --turn-zoom { syntax:"<number>"; inherits:true; initial-value:1 }
+#decision-stage .solid[data-button-turn] {
+  transform:none;
+  .block { transform:none }
+  .plane.exterior { z-index:2 }
+  .plane.exterior.front, .plane:has(.departing) { z-index:3 }
+  .plane { transform:var(--camera) scale3d(var(--turn-zoom),var(--turn-zoom),var(--turn-zoom)) var(--turn) var(--offset) var(--side,rotateY(0deg)) translateZ(var(--half)) }
+  .back { --side:rotateY(180deg) }
+  .top { --side:rotateX(90deg) }
+  .bottom { --side:rotateX(-90deg) }
+  .left { --side:rotateY(-90deg) }
+  .right { --side:rotateY(90deg) }
+}
+#decision-stage .solid[data-button-turn=x] .cubie { --turn:rotateX(var(--turn-angle)) }
+#decision-stage .solid[data-button-turn=y] .cubie { --turn:rotateY(var(--turn-angle)) }
 #decision-stage .plane.inside {
   background:radial-gradient(circle at center,#293850 0 14%,#182437 14% 22%,#27364c 22% 24%,#111c31 25% 100%);
   box-shadow:inset 0 0 0 2px #3a4960,inset 0 0 15px #050b18;
@@ -109,6 +127,8 @@
 #decision-stage .sticker[data-slice-drag] { outline:3px dashed var(--face-ink); outline-offset:-6px }
 #decision-stage .slice-group [data-slice-drag] { outline:2px dashed var(--focus); outline-offset:1px }
 #decision-stage :is(.solid,.slice-group) [data-slice-drag=ready] { outline-style:solid }
+#decision-stage .cubie[data-turning] .sticker { outline:2px solid var(--face-ink); outline-offset:-4px }
+#decision-stage .slice-group [data-turning] { border-color:var(--link); box-shadow:inset 0 0 0 2px var(--link) }
 #decision-stage .mast { pointer-events:auto }
 #decision-stage .slice-tools { display:grid; gap:var(--s8); margin-top:var(--s32); max-width:100%; min-width:0 }
 #decision-stage .slice-label { font:600 .94rem/1.25 var(--display); color:var(--muted); text-align:left }
