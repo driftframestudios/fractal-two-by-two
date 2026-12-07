@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+
+const origin = 'https://driftframestudio.com/'
+const privateValue = 'workspace-draft-example'
+
+async function metadata(page) {
+  return page.evaluate(() => ({
+    title: document.title,
+    canonical: document.querySelector('link[rel=canonical]').href,
+    url: document.querySelector('meta[property="og:url"]').content,
+    description: document.querySelector('meta[name=description]').content,
+    image: document.querySelector('meta[property="og:image"]').content,
+    imageType: document.querySelector('meta[property="og:image:type"]').content,
+    imageAlt: document.querySelector('meta[property="og:image:alt"]').content,
+    width: +document.querySelector('meta[property="og:image:width"]').content,
+    height: +document.querySelector('meta[property="og:image:height"]').content,
+    card: document.querySelector('meta[name="twitter:card"]').content,
+    cardImage: document.querySelector('meta[name="twitter:image"]').content,
+    icons: [...document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]')]
+      .map(icon => ({href:icon.href, type:icon.type || 'image/png', size:parseInt(icon.sizes.value,10)}))
+  }))
+}
+
+async function requestAsset(page, url, mediaType) {
+  const response = await page.request.get(String(url))
+  assert.equal(response.status(),200,`Open ${url}`)
+  assert.equal(response.headers()['content-type']?.split(';')[0],mediaType)
+  return response.body()
+}
+
+function pngSize(bytes) {
+  assert.equal(bytes.toString('ascii',1,4),'PNG')
+  return [bytes.readUInt32BE(16),bytes.readUInt32BE(20)]
+}
+
+export async function checkStaticEntry(browser, url) {
+  const scriptsOff = await browser.newPage({javaScriptEnabled:false})
+  try {
+    await scriptsOff.goto(url.href)
+    await scriptsOff.getByRole('main').getByText(/10,000 reviews at 20 per paid hour/).waitFor()
+    assert.equal(await scriptsOff.locator('#decision-stage').isVisible(),false)
+    const main = await metadata(scriptsOff)
+    assert.equal(main.title,'Adjustable 2×2 for AI decisions | Driftframe Studios')
+    assert.equal(main.canonical,origin)
+    assert.equal(main.url,origin)
+
+    await scriptsOff.goto(new URL('?s=' + privateValue + '#scenario=' + privateValue,url).href)
+    const shared = await metadata(scriptsOff)
+    assert.equal(shared.canonical,main.canonical)
+    assert.equal(shared.url,main.url)
+    assert.equal(shared.image,main.image)
+    assert.ok(!(await scriptsOff.locator('head').innerHTML()).includes(privateValue))
+
+    const image = new URL(main.image)
+    assert.equal(image.origin,new URL(origin).origin)
+    assert.equal(main.imageType,'image/png')
+    assert.match(main.imageAlt,/verification effort/)
+    assert.equal(main.card,'summary_large_image')
+    assert.equal(main.cardImage,main.image)
+    const picture = await requestAsset(scriptsOff,new URL(image.pathname + image.search,url),main.imageType)
+    assert.deepEqual(pngSize(picture),[1200,630])
+    assert.deepEqual([main.width,main.height],pngSize(picture))
+    assert.equal(image.searchParams.get('v'),createHash('sha256').update(picture).digest('hex').slice(0,12))
+
+    const svg = main.icons.find(icon => icon.type === 'image/svg+xml')
+    assert.match((await requestAsset(scriptsOff,svg.href,svg.type)).toString(),/<svg\b/)
+    for (const size of [48,180]) {
+      const icon = main.icons.find(icon => icon.size === size)
+      assert.deepEqual(pngSize(await requestAsset(scriptsOff,icon.href,icon.type)),[size,size])
+    }
+    for (const file of ['robots.txt','llms.txt']) {
+      const discovery = await requestAsset(scriptsOff,new URL(file,url),'text/plain')
+      assert.ok(!discovery.includes(privateValue))
+    }
+
+    await scriptsOff.getByRole('link',{name:'learning and developer notes'}).click()
+    await scriptsOff.getByRole('heading',{name:'Terms and implementation'}).waitFor()
+    assert.match(await scriptsOff.locator('#credit').innerText(),/Created by Vikrant Varun Kudesia/)
+    const learning = await metadata(scriptsOff)
+    assert.equal(learning.canonical,new URL('learn.html',origin).href)
+    assert.equal(learning.url,learning.canonical)
+    assert.notEqual(learning.description,main.description)
+    await scriptsOff.goto(new URL('learn.html#method-memory',url).href)
+    await scriptsOff.locator('#method-memory summary').click()
+    await scriptsOff.getByRole('heading',{name:'LangGraph Store'}).waitFor()
+  } finally {
+    await scriptsOff.close()
+  }
+
+  const recovery = await browser.newPage()
+  try {
+    await recovery.route('**/assets/index-*.js',route => route.abort(),{times:1})
+    await recovery.goto(url.href)
+    const retry = recovery.getByRole('button',{name:'Try again'})
+    await recovery.getByRole('alert').filter({hasText:'The cube couldn’t open'}).waitFor()
+    await retry.click()
+    await recovery.getByRole('heading',{name:'Who checks the work?'}).waitFor()
+  } finally {
+    await recovery.close()
+  }
+}
