@@ -1,0 +1,139 @@
+/* The opening art precedes the scene's theme. Keep the four face colours available on first paint. */
+:is(turning-cube,.opening-tiles) {
+  --aqua:var(--tiffany,#56d8c9); --blue:var(--cobalt,#2855f3);
+  --red:var(--coral,#ff7a66); --yellow:var(--gold,#f2c94c);
+  pointer-events:none;
+}
+.opening {
+  min-height:100vh; min-height:100dvh; display:grid; align-content:center; justify-items:center; text-align:center;
+  padding:3rem 10vw; background:#0a1120; color:#fffdf8; font-family:var(--display);
+}
+.opening h1 { font-size:clamp(1.75rem,5vw,4rem); line-height:1; letter-spacing:-.04em; margin:.5rem 0 }
+#decision-stage .opening h2 { font-size:clamp(1.1rem,2vw,1.5rem); font-weight:500; color:#bad0e5 }
+.opening h1 small { display:block; margin:.25rem 0; color:#bad0e5; font-size:clamp(.9rem,1.6vw,1.15rem); font-weight:500; letter-spacing:.025em }
+.opening a { color:#8af4e4; display:inline-block; padding:1rem; text-underline-offset:.25em }
+.opening [role=status] { color:#8af4e4; font-size:1rem; font-weight:550 }
+
+/* Two rows, four solid pieces per row. Em units keep the silhouette intact beside a single line of text. */
+turning-cube {
+  display:inline-grid; position:relative; width:1.8em; height:1.8em; margin-inline-end:.4em;
+  font-size:1.25rem; vertical-align:middle; perspective:5em;
+  --half:.234em; animation:wait-appear 140ms step-end both;
+}
+.opening turning-cube { display:block; animation:none; font-size:clamp(4rem,19vmin,9rem); margin:0 }
+@property --wait-row { syntax:"<angle>"; inherits:true; initial-value:0deg }
+@property --wait-piece { syntax:"<angle>"; inherits:true; initial-value:0deg }
+turning-cube span { display:contents }
+turning-cube > span > span {
+  --y:-1; --paint:var(--aqua); --other:var(--blue);
+  animation:wait-turn 5.2s cubic-bezier(.55,.03,.24,1.17) infinite;
+}
+turning-cube > span > span + span {
+  --y:1; --paint:var(--yellow); --other:var(--red);
+  animation-direction:reverse; animation-delay:-.65s;
+}
+turning-cube > span > span > span { --x:-1; --z:1; color:var(--paint) }
+turning-cube span > span > span:nth-child(even) { --x:1 }
+turning-cube span > span > span:nth-child(n+3) { --z:-1 }
+turning-cube span > span > span:is(:nth-child(2),:nth-child(3)) { color:var(--other) }
+turning-cube span > span:first-child > span:first-child { animation:wait-spin 5.2s ease-in-out infinite }
+turning-cube span > span:last-child > span:nth-child(2) { animation:wait-spin 5.2s -2.6s ease-in-out infinite }
+
+/* Project each face in one transform. Software renderers flatten nested 3D layers,
+   so their paint order follows each face centre along the same camera axis. */
+turning-cube i {
+  position:absolute; inset:calc(.9em - var(--half)); backface-visibility:hidden;
+  background:currentColor; border-radius:5%; --side:0deg; --tilt:-24deg; --yaw:calc(var(--wait-row) - 32deg);
+  transform:rotateX(var(--tilt)) rotateY(var(--yaw))
+    translate3d(calc(var(--x)*.25em),calc(var(--y)*.25em),calc(var(--z)*.25em))
+    rotateX(var(--wait-piece)) var(--face,rotateY(var(--side))) translateZ(var(--half));
+  --dx:calc(-1 * cos(var(--tilt)) * sin(var(--yaw)));
+  --dy:sin(var(--tilt));
+  --dz:calc(cos(var(--tilt)) * cos(var(--yaw)));
+  --depth:calc(var(--x)*var(--dx) + var(--y)*var(--dy) + var(--z)*var(--dz));
+  --front:calc(var(--dz)*cos(var(--wait-piece)) - var(--dy)*sin(var(--wait-piece)));
+  --top:calc(-1 * (var(--dy)*cos(var(--wait-piece)) + var(--dz)*sin(var(--wait-piece))));
+  --normal:calc(var(--dx)*sin(var(--side)) + var(--front)*cos(var(--side)));
+  z-index:calc(100 + 25*var(--depth) + 23.4*var(--normal));
+}
+turning-cube i:nth-child(2) { --side:90deg; background:color-mix(in srgb,currentColor 70%,#0a1120) }
+turning-cube i:nth-child(3) { --side:180deg }
+turning-cube i:nth-child(4) { --side:-90deg; background:color-mix(in srgb,currentColor 75%,#0a1120) }
+turning-cube i:nth-child(5) { --face:rotateX(90deg); --normal:var(--top); background:color-mix(in srgb,currentColor 75%,white) }
+turning-cube i:nth-child(6) { --face:rotateX(-90deg); --normal:calc(-1 * var(--top)); background:color-mix(in srgb,currentColor 60%,#0a1120) }
+@keyframes wait-turn {
+  0% { --wait-row:0deg }
+  13%,25% { --wait-row:90deg }
+  38%,50% { --wait-row:180deg }
+  63%,75% { --wait-row:270deg }
+  88%,100% { --wait-row:360deg }
+}
+@keyframes wait-spin {
+  0%,13% { --wait-piece:0deg }
+  25%,100% { --wait-piece:360deg }
+}
+@keyframes wait-appear { from { visibility:hidden } to { visibility:visible } }
+
+/* The middle stays clear for both the reading link and the first playable face. */
+.opening-tiles {
+  position:fixed; inset:0; z-index:10; display:grid; overflow:clip; perspective:75rem;
+  grid-template-columns:9fr 13fr 17fr 21fr 16fr 15fr 9fr;
+  grid-template-rows:10fr 10fr 32fr 25fr 10fr 13fr;
+  gap:clamp(4px,.6vmin,8px);
+}
+.opening-tiles[hidden] { display:none }
+.opening-tiles[hidden] ~ main .opening turning-cube { visibility:hidden }
+.opening-tiles i { --sweep:84deg; background:#1c3151; transform-origin:top }
+.opening-tiles i:nth-child(even) { --sweep:-84deg; transform-origin:bottom }
+.opening-tiles i:nth-child(1) { grid-area:1/1/3/3; background:var(--blue); --lag:60ms }
+.opening-tiles i:nth-child(2) { grid-area:1/3/2/4; background:var(--yellow); --lag:120ms }
+.opening-tiles i:nth-child(3) { grid-area:1/4/2/7; background:#fffaf2; --lag:180ms }
+.opening-tiles i:nth-child(4) { grid-area:1/7/3/8; background:var(--red); --lag:150ms }
+.opening-tiles i:nth-child(5) { grid-area:2/6/4/7; --lag:90ms }
+.opening-tiles i:nth-child(6) { grid-area:3/7/5/8; background:#fffaf2; --lag:60ms }
+.opening-tiles i:nth-child(7) { grid-area:4/6/6/7; background:var(--aqua); --lag:30ms }
+.opening-tiles i:nth-child(8) { grid-area:5/7/7/8; background:var(--yellow) }
+.opening-tiles i:nth-child(9) { grid-area:6/4/7/7; --lag:90ms }
+.opening-tiles i:nth-child(10) { grid-area:6/3/7/4; background:var(--blue); --lag:150ms }
+.opening-tiles i:nth-child(11) { grid-area:5/1/7/3; background:#fffaf2; --lag:180ms }
+.opening-tiles i:nth-child(12) { grid-area:3/1/5/2; background:var(--aqua); --lag:120ms }
+.opening-tiles i:nth-child(13) { grid-area:3/2/4/3 }
+.opening-tiles i:nth-child(14) { grid-area:4/2/5/3; background:var(--red); --lag:90ms }
+.opening-tiles.flutter { animation:wait-exit 670ms ease-in both }
+.opening-tiles.flutter i { animation:wait-flip 480ms var(--lag,0ms) cubic-bezier(.28,.56,.32,1) both }
+@keyframes wait-flip {
+  40% { opacity:.6 }
+  to { transform:translateZ(-10rem) rotateX(var(--sweep)) scale(.84); opacity:0 }
+}
+@keyframes wait-exit { to { opacity:0 } }
+@media (max-width:50rem) {
+  .opening-tiles { grid-template-columns:4fr 5fr 20fr 38fr 20fr 5fr 4fr }
+}
+@media (max-height:32rem), (max-width:22rem) {
+  .opening-tiles { grid-template-columns:2fr 3fr 24fr 42fr 24fr 3fr 2fr; grid-template-rows:4fr 10fr 40fr 30fr 10fr 6fr }
+  .opening { padding-block:1rem }
+  .opening turning-cube { font-size:clamp(2.5rem,17vmin,5rem) }
+}
+@media (max-height:19rem) {
+  .opening-tiles { display:none }
+}
+
+/* Keep the status beside the heading when a deferred entry opens near the bottom edge. */
+#production-tools > section:has(> p > turning-cube) {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:var(--s8) var(--s16);
+}
+#production-tools > section:has(> p > turning-cube) h2 { margin:0; font-family:var(--display) }
+#production-tools > section > p:has(> turning-cube) { grid-column:1/-1; margin:0 }
+#production-tools > button, #production-tools > section:has(> p > turning-cube, > [role=alert]) > button {
+  font-weight:550; border:1px solid var(--line); border-radius:var(--s8);
+  padding:var(--s8) var(--s16); background:var(--panel); color:var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #production-tools > section, #decision-stage .guide-shell .invitation:has(nav) { animation:wait-arrive 220ms ease-out }
+  @keyframes wait-arrive { from { opacity:.65; translate:0 .4rem } }
+}
+[data-paused] turning-cube *, [data-paused] turning-cube { animation-play-state:paused !important }
+@media (prefers-reduced-motion: reduce) {
+  turning-cube, turning-cube *, .opening-tiles { animation:none !important }
+  .opening-tiles.flutter { display:none }
+}

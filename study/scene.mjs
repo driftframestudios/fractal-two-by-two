@@ -939,7 +939,7 @@ function openGuide(question = '') {
   showGuideLoading(true)
   if (guideLoading) return
   guideHost.innerHTML = `<div class="invitation">
-    <p role="status">${w.guideLoading}</p>
+    <p role="status"><turning-cube></turning-cube>${w.guideLoading}</p>
     <div class="guide-actions">${action('close-guide-loading', w.close)}</div>
   </div>`
   const url = new URL(root.dataset.guideModule || './guide.mjs', document.baseURI)
@@ -1021,6 +1021,20 @@ window.addEventListener('resize',keepFieldVisible,{passive:true})
 window.visualViewport?.addEventListener('resize',keepFieldVisible,{passive:true})
 draw()
 markOffsiteLinks(document.body)
+revealCube()
+
+function revealCube() {
+  const tiles = document.querySelector('.opening-tiles')
+  if (!tiles) return
+  if (tiles.hidden || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return tiles.remove()
+  tiles.classList.add('flutter')
+  const fallback = setTimeout(() => tiles.remove(), 850)
+  tiles.addEventListener('animationend', event => {
+    if (event.target !== tiles) return
+    clearTimeout(fallback)
+    tiles.remove()
+  })
+}
 
 // The DOM owns camera motion and unfinished input. The scenario owns accepted decisions.
 export const decisionScene = {
