@@ -12,6 +12,7 @@ export interface FieldGuideProps {
   pairId?:string
   audience?:string
   initialCase?:string
+  routedCase?:string;onCaseChange?:(id:string)=>void
   onPreviewReview?:(reviewsPerPaidHour:number)=>void
   onEvidence?:(evidence:FieldEvidence)=>void
 }
@@ -22,7 +23,7 @@ function EvidenceTable({table}:{table:FieldTable}) {
   </table></div>
 }
 const formatElapsed=(ms:number)=>ms<1?'under 1 ms':Math.round(ms)+' ms'
-export function FieldGuide({areaId,outcomeId='',pairId='',activityId,audience='business',initialCase,onPreviewReview,onEvidence}:FieldGuideProps) {
+export function FieldGuide({areaId,outcomeId='',pairId='',activityId,audience='business',initialCase,routedCase,onCaseChange,onPreviewReview,onEvidence}:FieldGuideProps) {
   const uid=useId()
   const origin=JSON.stringify([areaId,pairId,outcomeId,initialCase])
   const [choices,choose]=useState<Record<string,string>>({})
@@ -30,7 +31,7 @@ export function FieldGuide({areaId,outcomeId='',pairId='',activityId,audience='b
   const [receipt,setReceipt]=useState<{stamp:string;text:string}|null>(null)
   const [timing,time]=useState<{stamp:string;ms:number}|null>(null)
   const context=fieldContext(areaId,outcomeId,pairId,activityId)
-  const id=choices[origin] || (initialCase && Object.hasOwn(fieldCases,initialCase)?initialCase:context.id)
+  const id=(routedCase && Object.hasOwn(fieldCases,routedCase)?routedCase:undefined) || (!onCaseChange && choices[origin]) || (initialCase && Object.hasOwn(fieldCases,initialCase)?initialCase:context.id)
   const item=fieldCases[id]!
   const key=origin+'|'+id
   const values=useMemo(()=>({...fieldDefaults(id,areaId,outcomeId),...drafts[key]}),[id,areaId,outcomeId,drafts,key])
@@ -43,7 +44,7 @@ export function FieldGuide({areaId,outcomeId='',pairId='',activityId,audience='b
     <div className="field-eyebrow">{id==='workload'?'Released data':'Synthetic worked example'}</div>
     <h3 id={uid+'heading'}>{item.title}</h3>
     <p>{technical?item.technical:item.summary}</p>
-    <label className="field-topic">Explore a task<select value={id} onChange={e=>choose({...choices,[origin]:e.currentTarget.value})}>
+    <label className="field-topic">Explore a task<select value={id} onChange={e=>{const id=e.currentTarget.value;if(onCaseChange)onCaseChange(id);else choose({...choices,[origin]:id})}}>
       {Object.values(fieldCases).map(v=><option value={v.id} key={v.id}>{v.title}</option>)}
     </select></label>
     <fieldset className="field-inputs"><legend>Change the example</legend>

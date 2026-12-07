@@ -331,6 +331,27 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   new ResizeObserver(connect).observe(find('.inspection'))
   return {
     open,read,back,flip:()=>switchLayer(layer ? 0 : 1),active:()=>!scene.hidden,abort:instance.abort,
+    // A pointer preview has no shareable ID. Explicitly opening the activity cube names its parent.
+    reading() {
+      if(scene.hidden)return null
+      return {...(level ? {activity:level,level:'implementation',...(held?{facet:pinned}:{})} : held ? {activity:pinned}:{}),
+        ...(layer===1?{labels:'technology'}:{}),...(card.querySelector('details').open && (held||level)?{technical:'open'}:{})}
+    },
+    showReading(target,focus=false) {
+      const nextLevel=target.level ? target.activity:null
+      if(level!==nextLevel) {
+        if(nextLevel)dive(nextLevel,pointById(nextLevel)||grid)
+        else back()
+      }
+      const targetLayer=target.labels==='technology'?1:0
+      if(layer!==targetLayer)switchLayer(targetLayer)
+      const id=level ? target.facet||'implementation' : target.activity||entries[0][2]
+      const lock=Boolean(level?target.facet:target.activity)
+      if(held!==lock || pinned!==id)select(id,lock)
+      card.querySelector('details').open=target.technical==='open'
+      if(showing())root.classList.toggle('show-reading',Boolean(target.activity))
+      if(focus){if(lock)focusHere(pointById(id));else focusBack()}
+    },
     method:()=>scene.hidden ? undefined : level || (held ? pinned : readingId),
     escape() {
       if (!held && readingId!==pinned) explain(pinned)

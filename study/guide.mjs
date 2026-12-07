@@ -190,7 +190,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   })
   scrub.addEventListener('input',()=>go(scrub.valueAsNumber-1))
   function intervene(e) {
-    if (host.hidden || host.contains(e.target) || e.target.closest('[data-do=guide]')) return
+    if (host.hidden || host.contains(e.target) || e.target.closest('[data-do=guide],[data-copy-view]')) return
     if (e.type==='keydown' && ['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key)) return
     if (active()) take()
     else if (!origin && e.type==='click') {host.hidden=true;render()}
@@ -201,7 +201,9 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   window.addEventListener('blur',()=>{if(playing) pause()})
   motion.addEventListener('change',()=>{if(!host.hidden)pause()})
   return {
-    open, close, sample:()=>Boolean(origin),
+    open, close, pause, sample:()=>Boolean(origin),
+    question:()=>active()?currentStep().tour.id:'',
+    openQuestion(id) {const first=firstScene(id);return first<0?open():go(first,false)},
     escape() {if (host.hidden) return false;close();return true}
   }
 }

@@ -4,7 +4,8 @@ import {isRecord} from './types.ts'
 
 export function bindHistory(store: DecisionStore, browser: Window = window) {
   let includeAssumptions=false, loadedAddress='', status:'valid'|'invalid'='valid'
-  const key='adjustableDecisionV1'
+  const key='adjustableDecisionV1', shareListeners=new Set<(value:boolean)=>void>()
+  const rememberShare=(value:boolean)=>{includeAssumptions=value;for(const fn of shareListeners)fn(value)}
   function save(mode:'push'|'replace', keepAddress=false) {
     const here=new URL(browser.location.href)
     if (!keepAddress) {
@@ -26,11 +27,13 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
     loadedAddress=href
     const memory=browser.history.state?.[key]
     if (isRecord(memory) && memory.hash===hash && typeof memory.text==='string' && memory.text.length<=MAX_FILE) {
-      includeAssumptions=memory.includeAssumptions===true
+      rememberShare(memory.includeAssumptions===true)
+      // A view-only Back must preserve the accepted object, its undo stack and local editors.
+      if(!initial && status==='valid' && memory.text===store.exportScenario({includeAssumptions:true,includeMemory:true}))return
       const r=store.openScenario(memory.text,'history'); status=r.ok ? 'valid' : 'invalid'; return
     }
     if (hash.startsWith('#scenario=')) {
-      includeAssumptions=false
+      rememberShare(false)
       const r=store.openScenario(hash,'history'); status=r.ok ? 'valid' : 'invalid'
       if (r.ok) {
         // Keep the exact shared URL on first open, including its explicit assumptions.
@@ -51,8 +54,9 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
   browser.addEventListener('popstate',onPop); browser.addEventListener('hashchange',onHash)
   return {
     sharesAssumptions() {return includeAssumptions},
-    setShareAssumptions(value:boolean) {includeAssumptions=value;save('replace')},
+    onShareChoice(fn:(value:boolean)=>void) {shareListeners.add(fn);return ()=>{shareListeners.delete(fn)}},
+    setShareAssumptions(value:boolean) {rememberShare(value);save('replace')},
     keep() {store.keep();save('replace')},
-    destroy() {stop();browser.removeEventListener('popstate',onPop);browser.removeEventListener('hashchange',onHash)}
+    destroy() {shareListeners.clear();stop();browser.removeEventListener('popstate',onPop);browser.removeEventListener('hashchange',onHash)}
   }
 }

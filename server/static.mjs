@@ -12,7 +12,7 @@ const media = {
   '.json': 'application/json; charset=utf-8',
   '.woff2': 'font/woff2'
 }
-const rootFiles = new Set(['index.html', 'learn.html', 'robots.txt', 'llms.txt', 'adjustable-2x2-preview.png'])
+const rootFiles = new Set(['index.html', 'learn.html', 'robots.txt', 'llms.txt', 'adjustable-2x2-preview.png', 'bundle-manifest.json'])
 const bundled = /^assets\/[A-Za-z0-9_-]+\.(?:css|js|png|svg|txt|woff2)$/
 
 function scriptPolicy(home) {

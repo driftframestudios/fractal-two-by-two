@@ -1,3 +1,5 @@
+import {fieldCaseFor,fieldCaseForActivity} from './field-location.mjs'
+export {fieldCaseFor} from './field-location.mjs'
 import {activities} from './activities.mjs'
 import {methods,comparePeriods} from './methods.mjs'
 import {technology} from './technology.mjs'
@@ -74,12 +76,6 @@ export const fieldCases={
     ()=>['secom','secomRows','independent','projection'],'Keep the failed count, denominator and observation period attached to the same group in each view.')
 }
 
-const assignments={
-  use:{default:'methods',review:'methods',audit:'methods',lead:'methods'},
-  model:{default:'methods',group:'release',reserve:'burst',call:'sources',batch:'burst'},
-  data:{default:'sources',brief:'memory',combine:'workflow'},access:{default:'access'},retrieval:{default:'sources'},governance:{default:'access'},
-  scale:{default:'burst'},eval:{default:'benchmark',sample:'workload',stage:'release'},delivery:{default:'release',plan:'workflow'}
-}
 const selection={
   'use.review':{method:'draft'},'use.route':{method:'logit'},'use.spot':{method:'xgb'},'use.rank':{method:'xgb'},
   'data.snapshot':{mode:'lookup'},'data.lookup':{mode:'rank'},'data.combine':{pattern:'parallel'},
@@ -88,10 +84,6 @@ const selection={
   'governance.scope':{path:'rank'},'governance.isolate':{path:'cache',grant:'South'},
   'scale.share':{reuse:'cache'},'scale.coalesce':{reuse:'flight'},'scale.protect':{reuse:'none',interrupt:'deadline'},
   'delivery.reviewChange':{first:'checks'},'delivery.join':{coupling:'linked'},'delivery.plan':{pattern:'hierarchy'}
-}
-export function fieldCaseFor(areaId,outcomeId) {
-  const map=assignments[areaId]||assignments.use
-  return map[outcomeId]||map.default
 }
 export function fieldDefaults(id,areaId='',outcomeId='') {
   const c=fieldCases[id]
@@ -106,9 +98,7 @@ export function resourcesFor(id,values) {
 }
 // Uses the existing activity, method and implementation records across live and static receivers.
 export function fieldContext(areaId,outcomeId,pairId,activityId) {
-  const matching={retrieval:'sources',isolate:'access',access:'access',memory:'memory',cache:'burst',share:'burst',flow:'workflow',
-    tools:'workflow',release:'release',judge:'release',harness:'release',benchmark:'benchmark',labor:'workload'}
-  const id=matching[activityId] || fieldCaseFor(areaId,outcomeId), c=fieldCases[id]
+  const id=fieldCaseForActivity(areaId,outcomeId,activityId), c=fieldCases[id]
   const key=areaId==='use'&&outcomeId==='trace'?'traceStep':outcomeId
   const examples=(activities[key]||[]).map(([task,term,methodId,context])=>({
     id:[areaId,pairId||areaId,outcomeId,methodId].join('.'),task,term,context,methodId,

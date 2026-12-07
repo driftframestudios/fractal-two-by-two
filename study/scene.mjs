@@ -1,7 +1,8 @@
 import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, rollLabels} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
-import {methodText, shelfWords, faceLabel} from './methods.mjs'
+import {examplesFor,methodText, shelfWords, faceLabel} from './methods.mjs'
+import {fieldCaseForActivity} from './field-location.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
@@ -680,7 +681,7 @@ function perform(key) {
   }
 }
 
-function choose(id, source) {
+function choose(id, source, commit=true) {
   // Read the old geometry before hiding it. The new face and its parked peers own all interaction.
   mainCube.cancel()
   const pieces = Object.fromEntries(all('.rig .tile').map(t => [t.dataset.square,t.getBoundingClientRect()]))
@@ -690,7 +691,7 @@ function choose(id, source) {
   detailView.close()
   state.selections[keyOf()] = id
   draw()
-  accept({type:'select',outcome:id})
+  if(commit)accept({type:'select',outcome:id})
   detailView.open(current(),matrix(),id,colors,start,parked)
 }
 
@@ -873,7 +874,7 @@ const showGuideLoading = open => {
   guideHost.hidden = !open
   for (const button of guideButtons) button.setAttribute('aria-expanded', String(open))
 }
-let walkthrough, guideLoading, guideOpener, guideAttempt = 0
+let walkthrough, guideLoading, guideOpener, guideAttempt = 0, requestedQuestion = ''
 guideHost.id = 'walkthrough'
 guideHost.setAttribute('aria-label', w.guide)
 for (const button of guideButtons) button.setAttribute('aria-controls', guideHost.id)
@@ -886,8 +887,9 @@ function closeGuideLoading() {
   return true
 }
 
-function openGuide() {
-  if (walkthrough) return walkthrough.open()
+function openGuide(question = '') {
+  requestedQuestion=question
+  if (walkthrough) return question?walkthrough.openQuestion(question):walkthrough.open()
   if (guideHost.hidden) guideOpener = guideButtons.find(button => button.getClientRects().length)
   showGuideLoading(true)
   if (guideLoading) return
@@ -903,7 +905,7 @@ function openGuide() {
     const open = !guideHost.hidden
     showGuideLoading(false)
     walkthrough = mountGuide(root, {capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady,propose:proposeExample})
-    if (open) walkthrough.open()
+    if (open) requestedQuestion?walkthrough.openQuestion(requestedQuestion):walkthrough.open()
   }).catch(() => {
     guideHost.innerHTML = `<div class="invitation">
       <p role="alert">${w.guideUnavailable}</p>
@@ -1009,6 +1011,39 @@ export const decisionScene = {
       path:[...incoming().map(step=>areas[step.area].label),current().label],
       axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
       matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title,selected:c.id===selection()}))}
+  },
+  labReading(method) {
+    const outcome=selection()
+    if(method && (!outcome || !examplesFor(current(),outcome)?.some(row=>row[2]===method)))return null
+    return {case:fieldCaseForActivity(state.area,outcome,method),...(method?{method}:{})}
+  },
+  visibleView() {
+    return {presenting,projection:state.projection,matrix:get('.comparison').open,choice:detailView.reading(),
+      guide:guideHost.hidden?null:(walkthrough?.question()??requestedQuestion)}
+  },
+  revealView({presenting:stage,projection,matrix,guide,choice:reading,closeChoice=false,manual=false}) {
+    if(guide===null && !guideHost.hidden) {if(walkthrough)walkthrough.close();else closeGuideLoading()}
+    if(presenting!==stage)perform(stage?'present':'exit')
+    if(state.projection!==projection) {state.projection=projection;state.flat=projection==='square';draw()}
+    if(reading) {
+      const selected=selection()
+      if(!selected || !Object.hasOwn(current().choices,selected) ||
+        (reading.activity && !examplesFor(current(),selected)?.some(row=>row[2]===reading.activity)))return false
+      // The accepted snapshot already owns the outcome. Restoring a view must not commit another selection.
+      const priorReading=detailView.reading()
+      if(!priorReading)choose(selected,undefined,false)
+      const same=priorReading && ['activity','level','facet','labels','technical'].every(key=>priorReading[key]===reading[key])
+      if(manual || !same)detailView.showReading(reading,manual)
+    } else if(closeChoice && detailView.active()) {
+      detailView.close();hideReading();draw()
+      if(manual)focusChoice()
+    }
+    const table=get('.comparison')
+    if(table.open!==matrix)table.open=matrix
+    if(matrix){table.querySelector('summary').focus({preventScroll:true});table.scrollIntoView({block:'nearest'})}
+    if(guide!==null && manual)walkthrough?.pause()
+    if(guide!==null && (guideHost.hidden || (walkthrough?.question()??requestedQuestion)!==guide))openGuide(guide)
+    return true
   },
   openRack() { lastTool='work'; show('work') },
   setReviewTotals(value) {allReviews=value;updateEstimate();refreshReadings()}

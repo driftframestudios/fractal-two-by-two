@@ -1,3 +1,4 @@
+import type {ChoiceReading} from '../src/production/view-url.ts'
 import type {DecisionScene} from '../src/decision/scene.ts'
 import type {InvestmentContext} from '../src/investment/store.mjs'
 import type {Role,Work} from '../src/decision/types.ts'
@@ -5,6 +6,9 @@ export const decisionScene:DecisionScene & {
   describe(): Omit<InvestmentContext,'ruleStatus'> & {
     area:string;comparison:string;outcomeId?:string;activityId?:string;role:Role;question:string;work:Work;presenting:boolean
   }
+  labReading(method?:string):{case:import('./field-location.mjs').LabCase;method?:string}|null
+  visibleView():{presenting:boolean;projection:import('../src/production/view-url.ts').Projection;matrix:boolean;guide:string|null;choice:ChoiceReading|null}
+  revealView(view:{manual?:boolean;presenting:boolean;projection:import('../src/production/view-url.ts').Projection;matrix:boolean;guide:string|null;choice?:ChoiceReading;closeChoice?:boolean}):boolean
   openRack():void
   setReviewTotals(value?:{reading:string;amount:string}):void
 }

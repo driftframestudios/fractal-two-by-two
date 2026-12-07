@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
+import {checkViewLinks} from './view-browser.mjs'
 const address=new URL(process.argv[2] || 'http://127.0.0.1:4173/')
 if (!['localhost','127.0.0.1'].includes(address.hostname)) throw new Error('Use a local application preview.')
 const browser=await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
@@ -32,6 +33,8 @@ try {
   await colleague.goto(shared);await ready(colleague)
   const selected=page=>page.locator('.rig [aria-pressed=true][data-square]').first().getAttribute('data-square')
   assert.equal(await selected(colleague),'join')
+  await colleague.locator('.in-focus .focus-name h2').filter({hasText:'Test the join'}).waitFor()
+  await click(colleague,'[data-return]')
   assert.match(await colleague.locator('.rails [data-do=rows]').innerText(),/Checks.*Person/s)
   await click(colleague,'[data-do=right]');await click(colleague,'[data-do=left]')
   // The catalog directory is the direct way back to a nested face after browsing a home.
@@ -83,10 +86,29 @@ try {
   await rule('apply').click()
   assert.equal(await selected(editor),'specialist','Applying the edited rule switches the actual comparison and square.')
   await click(editor,'[data-square=route]');await click(editor,'[data-return]')
+  if(!await rule('saved').isVisible())await openRules(editor)
   assert.match(await rule('saved').innerText(),/Daily request volume = High AND Verification effort = High/)
   await rule('file').setInputFiles(savedPath)
   await rule('status').filter({hasText:'Accepted rule reopened'}).waitFor()
   assert.match(await rule('saved').innerText(),/OR Approval status = Granted/)
   assert.equal(await editor.locator('.rig').evaluate(el=>el.querySelector('[data-square][aria-pressed=true]')?.dataset.square??null),null)
   assert.deepEqual(errors,[])
+  const retryTab=await browser.newPage({reducedMotion:'reduce'})
+  retryTab.setDefaultTimeout(8000)
+  let available=false
+  const labAsset=url=>/^\/assets\/FieldPanel-[\w-]+\.js$/.test(url.pathname)
+  // Keep the lab unavailable through module preloading and the subsequent import.
+  await retryTab.context().route(labAsset,route=>available ? route.continue() :
+    route.fulfill({status:503,contentType:'text/javascript',headers:{'Cache-Control':'no-store'},body:''}))
+  const offline=retryTab.waitForResponse(r=>labAsset(new URL(r.url())) && r.status()===503)
+  await retryTab.goto(new URL('?view=lab&case=access',address).href)
+  await offline
+  const again=retryTab.getByRole('button',{name:'Try again',exact:true})
+  await again.waitFor()
+  available=true
+  await again.click()
+  await retryTab.locator('[data-field-case=access]').waitFor()
+  assert.equal(new URL(retryTab.url()).search,'?view=lab&case=access')
+  await retryTab.close()
+  await checkViewLinks(browser,address)
 } finally {await browser.close()}

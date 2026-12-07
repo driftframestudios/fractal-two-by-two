@@ -11,6 +11,8 @@ Start with a square on **AI use cases**. Turn the cube or open **All areas** to 
 - Open **Cost and funding** to compare an operating estimate, funded capacity and proposed assumptions. A preview shows the accepted and proposed values before you apply it. Undo restores the previous edit.
 - Open **Technical lab** to explore a worked case and its evidence. **Showcase** enlarges the cube or matrix for a shared screen and can save an image.
 
+Copy the address of a view to open the same tool, Guide question or Showcase on another screen. To share the accepted decision and choose which assumptions to include, use **Rules and sharing**. See [how view links work](docs/view-links.md).
+
 The examples use rounded estimates. Change the assumptions to see what would affect your team.
 
 ## Run the site
@@ -54,4 +56,4 @@ The [maintainer runbook](docs/maintainer-runbook.md#check-the-build) explains th
 - [How the cube turns and opens](docs/cube-experience.md) · [How to read an estimate](docs/decision-brief.md)
 - [Learning and glossary](docs/learning-and-glossary.md) · [Renderer and code choices](docs/research/architecture.md)
 - [Type and writing](docs/research/typography.md) · [Color and controls](docs/research/visual-direction.md)
-- [Planned work](docs/backlog.md) · [Working guidance](AGENTS.md) · [Maintainer runbook](docs/maintainer-runbook.md)
+- [Implementation and verification](docs/backlog.md) · [Working guidance](AGENTS.md) · [Maintainer runbook](docs/maintainer-runbook.md)
