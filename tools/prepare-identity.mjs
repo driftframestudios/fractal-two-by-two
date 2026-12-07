@@ -1,7 +1,7 @@
 // Run from the repository root after changing the site record. Crawlers receive complete HTML.
 import {readFile, writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {credit} from '../study/copy.mjs'
+import {words} from '../study/copy.mjs'
 import {methods, methodText} from '../study/methods.mjs'
 import {site} from '../study/identity.mjs'
 import {isOffsite} from '../study/offsite.mjs'
@@ -41,10 +41,14 @@ for (const [file, page] of Object.entries(site.pages)) {
   const section = /<!-- Site identity -->[\s\S]*?<!-- End site identity -->/
   if (!section.test(html)) throw new Error('Restore the site identity markers in ' + file)
   let output = html.replace(section,()=>head)
+  const footer = /<footer id="credit">.*?<\/footer>/
+  if (!footer.test(output)) throw new Error('Restore the footer in ' + file)
+  const credits = [site.creator,site.collaboration,site.copyright].map(line=>'<span>' + attr(line) + '</span>')
+  if (file === 'index.html') credits.push('<a href="learn.html">' + attr(words.learn) + '</a>')
+  output = output.replace(footer,()=>'<footer id="credit">' + credits.join(' ') + '</footer>')
+    .replace(/<h1 data-site-name>.*?<\/h1>/g,()=>'<h1 data-site-name><small>' + attr(site.studio) + '</small> ' + attr(site.product) + '</h1>')
+    .replace(/<a href="\.\/" data-site-name>.*?<\/a>/,()=>'<a href="./" data-site-name>' + attr(site.title) + '</a>')
   if (file === 'learn.html') {
-    const footer = /<footer id="credit">.*?<\/footer>/
-    if (!footer.test(output)) throw new Error('Restore the learning page credit.')
-    output = output.replace(footer,()=>'<footer id="credit">' + attr(credit) + '</footer>')
     const readings = /<!-- Method readings -->[\s\S]*?<!-- End method readings -->/
     if (!readings.test(output)) throw new Error('Restore the method reading markers in ' + file)
     const content = Object.keys(methods).map(id => {
@@ -63,5 +67,5 @@ for (const [file, page] of Object.entries(site.pages)) {
   await writeFile(target,output)
 }
 await writeFile(new URL('../study/llms.txt',import.meta.url),
-  '# ' + site.title + ' for AI decisions\n\n> ' + site.description + '\n\n- [Explore a decision](' + site.origin +
+  '# ' + site.title + '\n\n> ' + site.description + '\n\n- [Explore a decision](' + site.origin +
   ')\n- [Engineering guide, decision matrix and glossary](' + asset(site.pages['learn.html'].path) + ')\n')

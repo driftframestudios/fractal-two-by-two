@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import * as investment from '../src/investment/contract.mjs'
+import {site} from '../study/identity.mjs'
 import {databaseOptions, workspacePool} from './db-config.mjs'
 import {listen} from './listen.mjs'
 import {staticSite} from './static.mjs'
@@ -50,5 +51,5 @@ export async function startProduction({env = process.env, clock, assets = root} 
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const server = await startProduction()
-  console.log('Adjustable 2×2 listening on port ' + server.address().port)
+  console.log(site.title + ' listening on port ' + server.address().port)
 }

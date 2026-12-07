@@ -1,7 +1,4 @@
-import {site} from './identity.mjs'
 // Stable area keys keep a saved decision independent of its wording.
-export const credit = 'Created by Vikrant Varun Kudesia · Driftframe Studios. Developed with Codex.'
-
 const axis = (id, label, first, last) => ({id, label, endpoints:[first, last]})
 const high = ['high', 'High'], low = ['low', 'Low']
 const volume = axis('volume', 'Daily request volume', low, high)
@@ -170,7 +167,7 @@ export const words = {
   costChange: (amount, direction) => amount + (direction > 0 ? ' more' : ' less') + ' a month',
   moreTime: (hours, direction) => hours + (direction > 0 ? ' more' : ' fewer') + (hours === '1' ? ' paid hour' : ' paid hours') + ' a month',
   jump: 'Jump to an area', source: 'Kindlight practitioner examples',
-  product: site.title, area: 'Decision area', select: 'Selected', look: 'Inspecting',
+  area: 'Decision area', select: 'Selected', look: 'Inspecting',
   turn: ['Show the face on the left', 'Show the face on the right', 'Show the top face', 'Show the bottom face'],
   guide: 'Guide', guideLoading: 'Opening the Guide…',
   guideUnavailable: 'The Guide couldn’t open. Your current choice is still available.', retry: 'Try again', present:'Showcase', exit:'Workspace', controls:'Controls',
@@ -184,7 +181,7 @@ export const words = {
   rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
   modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
   guideBody: 'Choose a square to open its activity cube. Turn a row for the method, example tool and check. Turn a column for evidence and an owner. Four turns bring the same side back. Choose an activity to keep its explanation in view. Select a different tile to change the reading. Choose See implementation and checks to open the final panel. Each tile changes the reading in place. Back returns to your activity. In Showcase, swipe to turn the cube or use Controls.',
-  learn: 'Learning & developer docs',
+  learn: 'Learning and developer notes',
   work: 'Human work', sample: 'Checking AI replies', apply: 'Apply', cancel: 'Cancel',
   rack:'Time and cost to check AI replies', previousControl:'Previous control', nextControl:'Next control',
   rateStep:n => '$' + n + ' steps', paceStep:n => n === 1 ? '1 at a time' : 'Steps of ' + n,

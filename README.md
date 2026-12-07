@@ -1,4 +1,4 @@
-# Adjustable 2×2
+# Driftframe Studios Adjustable 2×2
 
 **Where would AI help, and who would check its work?** Turn the cube to explore a decision, open a choice and see how a change affects the people doing the work.
 

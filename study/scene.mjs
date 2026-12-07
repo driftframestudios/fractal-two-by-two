@@ -6,12 +6,14 @@ import {guideTopic} from './field-location.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, swatches, estimate, reviewChange, words as w} from './copy.mjs'
+import {site} from './identity.mjs'
 import {applyDesign} from './design.mjs'
 import {markOffsiteLinks} from './offsite.mjs'
 import {mountEdges} from './edges.mjs'
 import {audiences,mountAudience} from './audiences.mjs'
 
 const root = document.getElementById('decision-stage')
+const footer = document.getElementById('credit')
 const get = selector => root.querySelector(selector)
 const all = selector => [...root.querySelectorAll(selector)]
 const homes = ['use', 'model', 'scale', 'data', 'eval', 'access']
@@ -70,10 +72,10 @@ const pick = (id, name, options) =>
   Object.entries(options).map(([key, value]) => '<option value="' + key + '">' + value + '</option>').join('') + '</select></label>'
 
 root.innerHTML = `
-  <h1 class="visually showcase-title">${w.product} · ${w.present}</h1>
+  <h1 class="visually showcase-title">${site.title} · ${w.present}</h1>
   <h2 class="visually showcase-title"></h2>
   <header>
-    <h1 class="brand"><b aria-hidden="true"></b>${w.product}</h1>
+    <h1 class="brand"><b aria-hidden="true"></b><span><small>${site.studio}</small> ${site.product}</span></h1>
     <div class="tools">${action('guide', w.guide)}${action('present', w.present, 'primary')}</div>
   </header>
   <section class="guide-shell" hidden></section>
@@ -325,6 +327,7 @@ function readMatrix({x,y,cells}) {
 function draw(move) {
   const view = matrix()
   applyDesign(root, state.mode)
+  if (footer && footer.dataset.theme !== state.mode) applyDesign(footer, state.mode)
   root.classList.toggle('flat', state.flat)
   root.dataset.projection = state.projection
   edgeChoices.update(state.area,state.comparison,state.layouts[keyOf()])
