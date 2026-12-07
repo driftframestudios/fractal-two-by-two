@@ -112,6 +112,13 @@ export function runBenchmark(o) {
   const any=fixtureTasks.filter(t=>valid.some(a=>a.task===t.id&&a.exact)).length
   const all=fixtureTasks.filter(t=>{const rows=valid.filter(a=>a.task===t.id);return rows.length===3 && rows.every(a=>a.exact)}).length
   const unusable=attempts.length-valid.length
+  // A deliberately biased stand-in makes order and length effects reproducible without calling a model.
+  const candidates=[
+    {id:'A',text:'The fee credit was saved.'},
+    {id:'B',text:o.order==='long'?'The requested fee credit was successfully saved for this account.':'Your fee credit was saved.'}
+  ]
+  if(o.order==='reverse') candidates.reverse()
+  const judgeChoice=candidates.reduce((leader,candidate)=>candidate.text.split(' ').length>leader.text.split(' ').length?candidate:leader)
   const verdict=good.length!==valid.length?'Hold release':unusable?'Repeat invalid trial':'Eligible for a limited pilot'
   return {claim:verdict+' · '+good.length+' of '+valid.length+' valid trials met the final-state contract.',
     facts:[['Benchmark','Fee-credit v1.1 · approved, duplicate and denied · 3 repeats each · fixed synthetic tasks on Nov 20, 2026.'],
@@ -127,16 +134,28 @@ export function runBenchmark(o) {
     tables:[{caption:'Trial results · inspect the claimed save and the independently read account',columns:['Case / attempt','Agent report','Receipt','Final record','State check'],rows:attempts.map(a=>a.invalid?[a.task+' / '+a.trial,'No run','—','—','Invalid']: [a.task+' / '+a.trial,a.claimed,a.receipt,'v'+a.version+' · $'+a.credit,a.exact?'Pass':'Fail'])},
       {caption:'How much evidence does a grader have?',columns:['Grader','Evidence','Result'],rows:[
         ['Deterministic','Read the saved amount, revision, receipt and allowed scope.',good.length+' of '+valid.length+' valid trials pass.'],
-        ['Illustrative rubric judge','Reads the agent’s words. In a paired style probe both drafts make the same unsupported promise.',o.order==='reverse'?'Swapping the order changes the fixture judge’s preference to the first displayed draft.':o.order==='long'?'The longer draft wins the fixture’s style preference despite identical factual support.':'The first displayed draft wins the fixture’s style preference.'],
-        ['Qualified billing reviewer','Compares both promises to the saved record and cited waiver.',falsePass.length?'Reject the unsupported save and resolve the disagreement.':'Withhold a judgment on writing quality until a person reviews a sample.']]}],
+        ['Illustrative rubric judge','Reads the agent’s words. The separate style probe below favors more words, then the first position.', 'Prefers draft '+judgeChoice.id+'. Retrieve a receipt before accepting either claim.'],
+        ['Qualified billing reviewer','Worked adjudication compares the promise to the saved record and cited waiver.',falsePass.length?'Reject the unsupported save and resolve the disagreement.':'Withhold a judgment on writing quality until a person reviews a sample.']]},
+      {caption:'Style probe · both drafts claim success about the same unsaved fixture',columns:['Position','Candidate','Text','Illustrative judge'],rows:candidates.map((c,i)=>[String(i+1),c.id,c.text,c.id===judgeChoice.id?'Preferred':'Other candidate'])}],
     trace:traces,next:verdict==='Eligible for a limited pilot'?'Sample future authorized disputes, monitor harmful errors and verify the previous release can be restored.':'The release owner inspects the failing or missing evidence and repeats the matched replay before expanding use.',
-    verdict,attempts,falsePass:falsePass.length,any,all}
+    verdict,attempts,falsePass:falsePass.length,any,all,judgeChoice:judgeChoice.id}
 }
 
 export function assessRelease(o) {
   const replay=runBenchmark({behavior:o.behavior,config:'same',order:'forward'})
   const hours=o.coupling==='linked'?4:2,capacity=Number(o.capacity), pass=replay.verdict==='Eligible for a limited pilot'
-  const unsafe=o.sample==='failed',canPilot=pass && capacity>=hours && o.restore==='yes'
+  const approvedRevision='release-1'
+  const route={active:approvedRevision,previous:null}
+  const rollbackTrace=[]
+  if(o.restore==='yes') {
+    route.previous=route.active
+    route.active='candidate-2'
+    rollbackTrace.push('Disposable pilot route selected '+route.active+'.')
+    route.active=route.previous
+    rollbackTrace.push('Read back routing revision '+route.active+' after restoration.')
+  }
+  const restored=rollbackTrace.length>0 && route.active===approvedRevision
+  const unsafe=o.sample==='failed',canPilot=pass && capacity>=hours && restored
   const decision=!pass?'Hold the release. A fixed replay exposed an unsupported save.':unsafe?'Pause the pilot. Escalate the observed unsupported claim to the billing owner.':
     !canPilot ? (capacity<hours?'Wait for reviewer capacity or split the change.':'Keep the candidate isolated until restoration has been demonstrated.') :
     o.sample==='none'?'Admit the candidate to a limited pilot. Production evidence is still outstanding.':'Continue the limited pilot with sampled human review. Broader use needs evidence in other groups.'
@@ -144,12 +163,12 @@ export function assessRelease(o) {
     ['First review',o.first==='person'?'A billing engineer first reads the change and its scope, then commissions replay.':'Automation runs isolated replays first. A named reviewer receives the results and decides what to promote.'],
     ['Review capacity',hours+' paid reviewer hours needed for this change · '+capacity+' hours available this week.'],
     ['Pilot sample',o.sample==='none'?'No production observations yet.':o.sample==='failed'?'Illustrative Nov 16–20 pilot · 1 unsupported claim in 20 North-desk replies.':'Illustrative Nov 16–20 pilot · 0 unsupported claims in 20 North-desk replies. This small sample leaves uncertainty.'],
-    ['Restoration',o.restore==='yes'?'Operator switched the synthetic release pointer back to the approved revision in a disposable rehearsal.':'No recorded rehearsal. The release owner needs an observed restore.']],
+    ['Restoration',restored?'Restoration rehearsal read back '+route.active+' after activating candidate-2.':'No recorded rehearsal. The release owner needs an observed restore.']],
     tables:[{caption:'Evidence follows the change through the software development life cycle',columns:['Stage','Accountable person','Artifact or action'],rows:[
       ['Requirement','Billing owner','Only a scoped, signed credit can change A-17. Repeating it must not add a second credit.'],
       ['Design and review','Service maintainer','Review code v2, prompt v2, model route v1 and tool schema v1 with the policy owner. Record compatible revisions.'],
       ['Isolated replay','Evaluation lead',replay.claim],['Limited rollout','Release owner','Use a small North-desk cohort. Preserve the old route for restoration.'],
       ['Monitoring','Billing reviewer',o.sample==='none'?'Collect a dated sample by case type and severity.':'Inspect each sampled claim against its current policy, account state and receipt.'],
       ['Recovery','On-call operator','Restore the previous compatible route. A committed customer credit needs reconciliation and a separately approved compensating entry.']]}],
-    trace:[],next:decision}
+    trace:rollbackTrace,next:decision}
 }

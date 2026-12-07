@@ -1,0 +1,30 @@
+.field-guide { min-inline-size: 0; color: inherit; line-height: 1.5; }
+.field-guide h3 { margin: .2rem 0 .45rem; font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.14; }
+.field-guide h4,.field-guide p { margin: .4rem 0 .7rem; }
+.field-eyebrow { font-size: .76rem; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
+.field-guide label { display: grid; gap: .25rem; font-size: .87rem; font-weight: 650; }
+.field-guide select { min-inline-size: 0; max-inline-size: 100%; inline-size: 100%; min-block-size: 2.65rem; padding: .4rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .3rem; }
+.field-guide select option { color: CanvasText; background: Canvas; }
+.field-topic { max-inline-size: 40rem; margin-block: .8rem; }
+.field-inputs { min-inline-size: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem),1fr)); gap: .65rem; margin: .75rem 0 1rem; padding: .6rem .75rem .8rem; border: 1px solid currentColor; border-radius: .35rem; }
+.field-inputs legend { font-weight: 650; padding-inline: .25rem; }
+.field-finding { padding-inline-start: .8rem; border-inline-start: .22rem solid currentColor; margin-block: 1rem; }
+.field-guide .field-claim { font-weight: 650; }
+.field-guide :is(details,summary) { min-inline-size: 0; }
+.field-guide > details { padding-block: .55rem; border-block-start: 1px solid color-mix(in srgb,currentColor 32%,transparent); }
+.field-guide summary { cursor: pointer; font-weight: 650; }
+.field-guide :is(a,summary,button,select,.field-table):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.field-guide dl { display:grid; gap:.65rem; margin-block:1rem; }
+.field-guide dt { font-weight:650; }
+.field-guide dd { margin:0; }
+.field-table { max-inline-size: 100%; overflow: auto; scrollbar-width: thin; margin-block: 1rem; }
+.field-table table { border-collapse: collapse; text-align: start; font-variant-numeric: tabular-nums; font-size: .9rem; inline-size:100%; }
+.field-table caption { font-weight: 700; text-align: start; margin-block-end:.4rem; }
+.field-table :is(th,td) { vertical-align: top; text-align: start; padding: .4rem .5rem; border-block-end:1px solid currentColor; }
+.field-guide .field-trace li { padding:.25rem 0; overflow-wrap: anywhere; }
+.field-refs ul { padding-inline-start:1.3rem; }
+.field-refs li { padding-block:.25rem; }
+.field-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-block:.8rem; }
+.field-actions span { font-size:.9rem; }
+.field-guide button { min-block-size:2.5rem; cursor:pointer; }
+.field-permalink { display:inline-block; margin-block:.6rem; }
