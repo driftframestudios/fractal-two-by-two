@@ -33,6 +33,8 @@ try {
   await colleague.goto(shared);await ready(colleague)
   const selected=page=>page.locator('.rig [aria-pressed=true][data-square]').first().getAttribute('data-square')
   assert.equal(await selected(colleague),'join')
+  await colleague.locator('.in-focus .focus-name h2').filter({hasText:'Test the join'}).waitFor()
+  await click(colleague,'[data-return]')
   assert.match(await colleague.locator('.rails [data-do=rows]').innerText(),/Checks.*Person/s)
   await click(colleague,'[data-do=right]');await click(colleague,'[data-do=left]')
   // The catalog directory is the direct way back to a nested face after browsing a home.
@@ -84,6 +86,7 @@ try {
   await rule('apply').click()
   assert.equal(await selected(editor),'specialist','Applying the edited rule switches the actual comparison and square.')
   await click(editor,'[data-square=route]');await click(editor,'[data-return]')
+  if(!await rule('saved').isVisible())await openRules(editor)
   assert.match(await rule('saved').innerText(),/Daily request volume = High AND Verification effort = High/)
   await rule('file').setInputFiles(savedPath)
   await rule('status').filter({hasText:'Accepted rule reopened'}).waitFor()

@@ -28,5 +28,8 @@ test('A presentation link carries its square and projection without copying priv
   assert.equal(store.undo().value.work.pace,20)
   assert.ok(readView(new URL('https://example.org/?view=cost&pane=https://other.org')).notice)
   assert.equal(readView(new URL('https://example.org/?view=cost&pane=https://other.org')).route.view,'workspace')
+  const choice=readView(new URL('https://example.org/?view=choice&activity=harness&level=implementation&facet=alternative&stage=showcase'))
+  assert.equal(choice.route.facet,'alternative')
+  assert.ok(readView(new URL('https://example.org/?view=choice&facet=check')).notice)
   history.destroy()
 })

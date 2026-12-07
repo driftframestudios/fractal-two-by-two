@@ -1,7 +1,7 @@
 import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, rollLabels} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
-import {methodText, shelfWords, faceLabel} from './methods.mjs'
+import {examplesFor,methodText, shelfWords, faceLabel} from './methods.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
@@ -680,7 +680,7 @@ function perform(key) {
   }
 }
 
-function choose(id, source) {
+function choose(id, source, commit=true) {
   // Read the old geometry before hiding it. The new face and its parked peers own all interaction.
   mainCube.cancel()
   const pieces = Object.fromEntries(all('.rig .tile').map(t => [t.dataset.square,t.getBoundingClientRect()]))
@@ -690,7 +690,7 @@ function choose(id, source) {
   detailView.close()
   state.selections[keyOf()] = id
   draw()
-  accept({type:'select',outcome:id})
+  if(commit)accept({type:'select',outcome:id})
   detailView.open(current(),matrix(),id,colors,start,parked)
 }
 
@@ -1012,18 +1012,32 @@ export const decisionScene = {
       matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title,selected:c.id===selection()}))}
   },
   visibleView() {
-    return {presenting,projection:state.projection,matrix:get('.comparison').open,
+    return {presenting,projection:state.projection,matrix:get('.comparison').open,choice:detailView.reading(),
       guide:guideHost.hidden?null:(walkthrough?.question()??requestedQuestion)}
   },
-  revealView({presenting:stage,projection,matrix,guide,manual=false}) {
+  revealView({presenting:stage,projection,matrix,guide,choice:reading,closeChoice=false,manual=false}) {
     if(guide===null && !guideHost.hidden) {if(walkthrough)walkthrough.close();else closeGuideLoading()}
     if(presenting!==stage)perform(stage?'present':'exit')
     if(state.projection!==projection) {state.projection=projection;state.flat=projection==='square';draw()}
+    if(reading) {
+      const selected=selection()
+      if(!selected || !Object.hasOwn(current().choices,selected) ||
+        (reading.activity && !examplesFor(current(),selected)?.some(row=>row[2]===reading.activity)))return false
+      // The accepted snapshot already owns the outcome. Restoring a view must not commit another selection.
+      const priorReading=detailView.reading()
+      if(!priorReading)choose(selected,undefined,false)
+      const same=priorReading && ['activity','level','facet','labels','technical'].every(key=>priorReading[key]===reading[key])
+      if(manual || !same)detailView.showReading(reading,manual)
+    } else if(closeChoice && detailView.active()) {
+      detailView.close();hideReading();draw()
+      if(manual)focusChoice()
+    }
     const table=get('.comparison')
     if(table.open!==matrix)table.open=matrix
     if(matrix){table.querySelector('summary').focus({preventScroll:true});table.scrollIntoView({block:'nearest'})}
     if(guide!==null && manual)walkthrough?.pause()
     if(guide!==null && (guideHost.hidden || (walkthrough?.question()??requestedQuestion)!==guide))openGuide(guide)
+    return true
   },
   openRack() { lastTool='work'; show('work') },
   setReviewTotals(value) {allReviews=value;updateEstimate();refreshReadings()}

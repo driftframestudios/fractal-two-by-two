@@ -20,7 +20,15 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     try {
       if(opener)previousOpener=opener
       displayView(route)
-      scene.revealView({manual,presenting:baseView(route).view==='showcase',projection:route.projection,matrix:route.view==='matrix',guide:route.view==='guide'?(route.question??''):null})
+      const show=(r:ViewRoute)=>scene.revealView({manual,presenting:baseView(r).view==='showcase',projection:r.projection,matrix:r.view==='matrix',
+        guide:r.view==='guide'?(r.question??''):null,choice:r.view==='choice'?r:undefined,closeChoice:['workspace','showcase','matrix'].includes(r.view)})
+      if(!show(route)) {
+        // The method may still exist elsewhere. Only choices authored for this exact quadrant are eligible.
+        route=baseView(route);displayView(route);show(route)
+        const here=location()
+        try{win.history.replaceState(win.history.state,'',viewAddress(here,route,here.hash).href)}catch {/* The decision remains available. */}
+        note('This close-up is unavailable for the accepted choice. Choose a square and one of its activities.')
+      }
       const tool=route.view==='rules'||route.view==='lab'||route.view==='cost'?toolFor[route.view]:null
       if(tool!==previousTool || (tool && opener)){
         const target=tool?(opener??root.querySelector<HTMLElement>('.lab-tools [data-tool='+tool+']')??root):undefined
@@ -38,6 +46,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     const here=location(), url=viewAddress(here,route,here.hash)
     const current=viewAddress(here,currentView(),here.hash)
     if(current.search===url.search)return
+    note()
     try {win.history[replace?'replaceState':'pushState'](win.history.state,'',url.href)}catch {note('The address could not be updated. Copy view link to share this reading.')}
     apply(route,opener)
   }
@@ -73,29 +82,47 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     const fallback=root.querySelector<HTMLElement>(currentView().view==='showcase'?'.showcase-strip .handle':'.lab-tools button')
     const focusTarget=old?.getClientRects().length?old:fallback;focusTarget?.focus({preventScroll:true})
   })
+  const choiceRoute=(shown:ReturnType<typeof scene.visibleView>):ViewRoute=>({view:'choice',projection:shown.projection,...(shown.presenting?{stage:'showcase' as const}:{}),...shown.choice})
+  // Selecting a different square may already have written the accepted scenario. Finish that entry with the view.
+  const beforeAction=new WeakMap<Event,ReturnType<Session['store']['getSnapshot']>>()
+  for(const type of ['click','change','keydown'])root.addEventListener(type,e=>{beforeAction.set(e,session.store.getSnapshot())},true)
   const sceneIntent=(event:Event)=>{
     if(applying || !(event.target instanceof Element))return
     const el=event.target, native=el.closest<HTMLElement>('[data-do],[data-guide],[data-pick],.guide-seek input')??undefined
     const action=native?.dataset.do, current=currentView(), beforeGuide=current.view==='guide'
     if(el.closest('[data-copy-view]'))return
     const projection=action==='flat'||(event.type==='change' && native?.dataset.pick==='projection')
+    const choice=Boolean(el.closest('[data-square],[data-point],[data-hold],[data-dive],[data-inside],[data-sibling],[data-layer],[data-return],[data-root]')) ||
+      ['select','open-selected','up-level','toggle-layer'].includes(action??'') || (event.type==='keydown' && current.view==='choice')
     const guide=action==='guide'||action==='close-guide-loading'||native?.hasAttribute('data-guide')||el.matches('.guide-seek input')||beforeGuide
-    if (!projection&&!guide&&action!=='present'&&action!=='exit')return
+    if (!projection&&!guide&&!choice&&current.view!=='choice'&&action!=='present'&&action!=='exit')return
     queueMicrotask(()=>{
       if(applying)return
       const v=scene.visibleView(), now=currentView()
+      const committed=beforeAction.has(event) && beforeAction.get(event)!==session.store.getSnapshot()
       if(v.guide!==null && guide) {
         const question=guideQuestions.find(q=>q===v.guide)
         const r=readingView(now,'guide')
         navigate({...r,...(question?{question}:{})},native);return
       }
-      if(beforeGuide && now.view==='guide' && v.guide===null) {navigate(baseView(now));return}
-      if(action==='present'||action==='exit') {navigate({view:v.presenting?'showcase':'workspace',projection:v.projection},native);return}
+      if(beforeGuide && now.view==='guide' && v.guide===null) {navigate(v.choice?choiceRoute(v):baseView(now));return}
+      if(action==='present'||action==='exit') {navigate(v.choice?choiceRoute(v):{view:v.presenting?'showcase':'workspace',projection:v.projection},native);return}
+      if(choice && v.choice) {navigate(choiceRoute(v),native,committed);return}
+      if(now.view==='choice' && !v.choice) {navigate(baseView(now),native,committed);return}
       if(projection)navigate({...now,projection:v.projection},native)
     })
   }
   root.addEventListener('click',sceneIntent);root.addEventListener('change',sceneIntent)
-  root.addEventListener('keydown',e=>{if(e.key==='Escape' && currentView().view==='guide')sceneIntent(e)})
+  root.addEventListener('keydown',e=>{if(e.key==='Escape' && ['guide','choice'].includes(currentView().view))sceneIntent(e)})
+  const technical=root.querySelector<HTMLDetailsElement>('.point-card > details')!
+  let technicalIntent=false
+  technical.querySelector('summary')!.addEventListener('click',()=>{technicalIntent=true})
+  technical.addEventListener('toggle',()=>{
+    if(!technicalIntent)return
+    technicalIntent=false
+    const v=scene.visibleView()
+    if(!applying && v.choice && v.guide===null)navigate(choiceRoute(v))
+  })
   const table=root.querySelector<HTMLDetailsElement>('.comparison')!
   const summary=table.querySelector('summary')!
   let tableIntent=false
@@ -122,7 +149,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     if(!parent || parent.querySelector(':scope > [data-copy-view]'))return
     const b=doc.createElement('button');b.type='button';b.dataset.copyView='';b.textContent='Copy view link';parent.append(b)
   }
-  addCopy(root.querySelector('.lab-tools'));addCopy(root.querySelector('.showcase-strip'))
+  addCopy(root.querySelector('.lab-tools'));addCopy(root.querySelector('.showcase-strip'));addCopy(root.querySelector('.close-top .return-tools'))
   const guide=root.querySelector('.guide-shell')!
   const addGuideCopy=()=>{addCopy(guide.querySelector('.invitation .guide-actions'));addCopy(guide.querySelector('.guide-player .guide-actions'))}
   new MutationObserver(addGuideCopy).observe(guide,{childList:true,subtree:true})
