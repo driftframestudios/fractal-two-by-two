@@ -126,13 +126,6 @@ root.innerHTML = `
   <div class="snapshot-message" role="alert" hidden></div>
   <section class="drawer" id="decision-drawer" hidden>
     <div class="drawer-head"><h3></h3>${action('close', w.close)}</div>
-    <div class="showcase-rotation">
-      <span>${w.rotate}</span>
-      ${['left','right','up','down'].map((key,i)=>'<button type="button" aria-label="' + w.turn[i] + '" data-do="' + key + '">' + ['←','→','↑','↓'][i] + '</button>').join('')}
-      ${action('toggle-layer',w.ideas)}
-    </div>
-    <div class="presentation-tools"></div>
-    <label class="snapshot-options"><input type="checkbox" name="include-axes"> ${w.labeled}</label>
     <form id="human-work" hidden>
       <div class="inputs">${fieldKeys.map(key => `<div><label for="review-${key}">${w[key]}</label>
         <input id="review-${key}" type="number" min="0" step="any"
@@ -143,6 +136,13 @@ root.innerHTML = `
         <button type="submit" class="primary">${w.apply}</button></div>
       <details class="rack-notes"><summary>${shelfWords.costBasis}</summary>${methodText('labor')}</details>
     </form>
+    <div class="showcase-rotation">
+      <span>${w.rotate}</span>
+      ${['left','right','up','down'].map((key,i)=>'<button type="button" aria-label="' + w.turn[i] + '" data-do="' + key + '">' + ['←','→','↑','↓'][i] + '</button>').join('')}
+      ${action('toggle-layer',w.ideas)}
+    </div>
+    <div class="presentation-tools"></div>
+    <label class="snapshot-options"><input type="checkbox" name="include-axes"> ${w.labeled}</label>
   </section>
   <div class="visually" role="status"></div>`
 
@@ -476,9 +476,14 @@ function show(key,quiet=false) {
   refreshReadings()
   if (quiet) return
   if (key) {
+    const drawer = get('.drawer')
     get('[data-do=close]').focus({preventScroll:true})
-    if (get('.drawer').getBoundingClientRect().bottom > window.innerHeight)
-      get('.drawer').scrollIntoView({block:'nearest'})
+    if (key === 'work') {
+      drawer.scrollTop = 0
+      const cube = get(detailView.active() ? '.point-grid' : '.rig').getBoundingClientRect()
+      window.scrollBy({top:cube.top + (cube.height - drawer.getBoundingClientRect().top) / 2})
+    } else if (drawer.getBoundingClientRect().bottom > window.innerHeight)
+      drawer.scrollIntoView({block:'nearest'})
   }
   else get(presenting ? '.handle' : '[data-do=' + (lastTool === 'work' ? 'work' : 'guide') + ']').focus()
   requestAnimationFrame(thread)
@@ -667,7 +672,7 @@ function perform(key) {
     lastTool = key
     if (panel === 'work' && presenting) {
       show('controls',true)
-      get('.presentation-tools [data-do=work]').focus({preventScroll:true})
+      get('.presentation-tools [data-do=work]').focus()
     } else show(panel === 'work' ? '' : key)
   }
   if (key === 'drawer') show(panel ? '' : 'controls')
@@ -966,7 +971,9 @@ function keepFieldVisible() {
     const field=document.activeElement
     if (panel==='work' && field?.matches('#human-work input') && field.getClientRects().length) {
       const rect=field.getBoundingClientRect(),height=window.visualViewport?.height || window.innerHeight
-      if (rect.top<0 || rect.bottom>height) field.scrollIntoView({block:'nearest',inline:'nearest'})
+      const strip=get('.inputs').getBoundingClientRect()
+      if (rect.top<get('.drawer-head').getBoundingClientRect().bottom || rect.bottom>height ||
+          rect.left<strip.left || rect.right>strip.right) field.scrollIntoView({block:'nearest',inline:'center'})
     }
   })
 }

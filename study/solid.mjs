@@ -62,6 +62,8 @@ function makePiece(pos,index) {
 
 export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, onOrbit}) {
   const root = rig.closest('#decision-stage')
+  // The projected sides and the gaps between pieces can fall outside the unrotated rig.
+  const picture = rig.closest('.world,.zoom-box') || rig
   const flat = () => root.classList.contains('flat') || root.clientWidth <= 19 * parseFloat(getComputedStyle(document.documentElement).fontSize)
   const pieces = spaces.map(makePiece)
   const splitButton = controls.querySelector('[data-split]')
@@ -150,6 +152,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
         '<strong>' + item.title + '</strong><span class="amount"></span><i aria-hidden="true" class="wire-origin"></i>'
       if (item.title.length > 15) btn.classList.add('long')
       if (item.title.length > 21) btn.classList.add('longer')
+      if (/[^\s-]{12}/u.test(item.title)) btn.classList.add('wide-word')
       plane.append(btn)
     } else {
       const side = neighbors[dir]
@@ -260,16 +263,56 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     }
     rig.classList.toggle('steering',Boolean(angle))
   }
+  function sliceOrigin(e) {
+    if (!e.target.closest('.map,.zoom-box')) return
+    // The next face is already in the model. A fresh press may arrive while its labels are still moving.
+    if (batch.length) { cancel(); onSettle() }
+    const hit=(dx,dy)=>{
+      const plane=rig.ownerDocument.elementFromPoint(e.clientX+dx,e.clientY+dy)?.closest('[data-slot],.plane[data-edge]')
+      return plane && rig.contains(plane) ? plane : null
+    }
+    const direct=hit(0,0)
+    // Sample just across a joint, including the rounded four-way seam. Preserve a gap's native click target.
+    const face=direct || hit(-5,0) || hit(5,0) || hit(0,-5) || hit(0,5) || hit(-6,-6) || hit(6,6)
+    if (!face) return
+    const block=face.closest('.cubie')
+    const [x,y]=pieces.find(p=>p.el===block).pos
+    return {capture:direct || e.target,slot:positionOf([x,y,1])}
+  }
+  function cueSlice(g,move) {
+    const state=move && (Math.abs(g.travel)>=g.threshold ? 'ready':'preview')
+    if (g.cue?.band===move?.band && g.cue?.state===state) return
+    for (const el of g.cue?.targets || []) delete el.dataset.sliceDrag
+    if (!move) return
+    const tiles=[...rig.querySelectorAll('[data-slot]')].filter(el=>includesPiece(spaces[el.dataset.slot],move.axis,move.side))
+    const targets=[controls.querySelector('[data-slice='+move.band+']'),...tiles]
+    for (const el of targets) el.dataset.sliceDrag=state
+    g.cue={band:move.band,state,targets}
+  }
+  function escapeGesture(e) {
+    // A press on a seam or a side can leave focus on the document instead of a cube button.
+    if (e.key!=='Escape') return
+    e.preventDefault()
+    e.stopPropagation()
+    endGesture()
+  }
   function endGesture(commit=false) {
     if (!gesture) return
     const g = gesture
     gesture = null
-    if (rig.hasPointerCapture(g.id)) rig.releasePointerCapture(g.id)
+    rig.ownerDocument.removeEventListener('keydown',escapeGesture,true)
+    if (g.capture.hasPointerCapture(g.id)) g.capture.releasePointerCapture(g.id)
     preview('y',0,0)
-    if (!g.move) return
-    suppress = g.id
-    setTimeout(()=>{if (suppress === g.id) suppress=null},350)
-    if (commit && Math.abs(g.travel) >= 28) {
+    cueSlice(g)
+    if (!g.move && commit && !g.tap) return
+    suppress = g
+    setTimeout(()=>{if (suppress === g) suppress=null},350)
+    if (!g.move) {
+      // Touch browsers can omit the click immediately after a swipe. Activate once on release.
+      if (commit && g.tap.isConnected) g.tap.click()
+      return
+    }
+    if (commit && Math.abs(g.travel) >= g.threshold) {
       const finish = g.orbit ? onOrbit : onTwist
       finish({...g.move,offset:g.angle})
     } else if (!withoutMotion() && !flat()) {
@@ -279,40 +322,66 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
       ],{duration:260,easing:'cubic-bezier(.19,.82,.37,1.16)'})))
     }
   }
-  rig.addEventListener('pointerdown',e=>{
-    const tile = e.target.closest('[data-slot]')
+  picture.addEventListener('pointerdown',e=>{
     if (!e.isPrimary) { endGesture(); return }
-    if (batch.length || flat() || !tile || e.button!==0) return
+    const tile = e.target.closest('[data-slot]')
+    const orbit = root.classList.contains('presenting')
+    if (flat() || e.button!==0) return
+    if (!tile && e.target.closest('button,select,input,a,summary')) return
+    const origin=orbit ? {capture:tile || e.target} : sliceOrigin(e)
+    if (!origin) return
     suppress = null
-    tile.setPointerCapture(e.pointerId)
-    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY, slot:Number(tile.dataset.slot)}
+    // Keep the original click target until the pointer actually drags.
+    origin.capture.setPointerCapture(e.pointerId)
+    const threshold=!orbit && e.pointerType==='mouse' ? 18 : 28
+    const tap=orbit && e.pointerType==='touch' ? tile : null
+    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY, orbit, threshold, tap, ...origin}
+    rig.ownerDocument.addEventListener('keydown',escapeGesture,true)
   })
-  rig.addEventListener('pointermove',e=>{
+  function steer(e) {
     if (!gesture || gesture.id !== e.pointerId) return
     const g = gesture
     const dx=e.clientX-g.x, dy=e.clientY-g.y
-    if (!g.move && Math.hypot(dx,dy)<8) return
-    if (!g.move) {
-      const row = Math.abs(dx)>Math.abs(dy)
-      g.move = sliceTurn(row ? (g.slot<2?'top':'bottom') : (g.slot%2?'right':'left'))
-      g.orbit = root.classList.contains('presenting')
-      if (g.orbit) g.move.side=0
+    if (!g.move && Math.hypot(dx,dy)<(g.orbit ? 8 : 6)) return
+    if (!g.move && e.type==='pointermove') {
+      g.capture = rig
       rig.setPointerCapture(g.id)
+    }
+    if (g.orbit) {
+      if (!g.move) {
+        // A new swipe starts at the face already accepted by the preceding turn.
+        if (batch.length) cancel()
+        g.move = {axis:Math.abs(dx)>Math.abs(dy)?'y':'x',side:0}
+      }
+    } else {
+      // Correct an initial wobble once the other axis clearly leads. Hold steady near the diagonal.
+      const lead=Math.abs(dx)-Math.abs(dy)
+      const clear=Math.abs(lead)>Math.max(4,Math.max(Math.abs(dx),Math.abs(dy))*.2)
+      const row=!g.move || clear ? lead>=0 : g.move.axis==='y'
+      g.move = sliceTurn(row ? (g.slot<2?'top':'bottom') : (g.slot%2?'right':'left'))
     }
     g.travel = g.move.axis==='y' ? dx : -dy
     g.move.sign = g.travel<0 ? -1 : 1
     g.angle = 79*Math.tanh(g.travel/108)
+    if (!g.orbit) cueSlice(g,g.move)
     preview(g.move.axis,g.move.side,g.angle)
+  }
+  picture.addEventListener('pointermove',steer)
+  picture.addEventListener('pointerup',e=>{
+    if (e.pointerId!==gesture?.id) return
+    // A quick flick may reach the threshold only at release.
+    steer(e)
+    endGesture(true)
   })
-  rig.addEventListener('pointerup',e=>{if(e.pointerId===gesture?.id)endGesture(true)})
   for (const name of ['pointercancel','lostpointercapture']) {
-    rig.addEventListener(name,e=>{
-      if (name==='lostpointercapture' && e.target!==rig && gesture?.move) return
+    picture.addEventListener(name,e=>{
+      if (name==='lostpointercapture' && e.target!==gesture?.capture) return
       if(e.pointerId===gesture?.id) endGesture()
     })
   }
-  rig.addEventListener('click',event=>{
-    if ((suppress != null && event.detail && (event.pointerId===suppress || !event.pointerId)) || (batch.length && event.detail)) {
+  picture.addEventListener('click',event=>{
+    if (!rig.contains(event.target) && !root.classList.contains('presenting')) return
+    if ((suppress != null && event.detail && (event.pointerId===suppress.id || !event.pointerId)) || (batch.length && event.detail)) {
       event.preventDefault()
       event.stopImmediatePropagation()
       return

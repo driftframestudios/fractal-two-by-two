@@ -105,8 +105,8 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
       instance.announce(move,drawPoints(move))
     },
     onReset() { switchLayer(0) },
-    onEdge:key=>{clearReading();switchLayer(Number(key))},
-    onOrbit:move=>{clearReading();switchLayer(layer ? 0 : 1,move)},
+    onEdge:key=>turnLayer(Number(key)),
+    onOrbit:move=>turnLayer(layer ? 0 : 1,move),
     onSettle:()=>requestAnimationFrame(connect)
   })
   function connect() {
@@ -174,6 +174,12 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     instance.paint(items,edges,move,items.some(e=>stated(e.id)!==0))
     explain(held ? pinned : (rowFor(readingId) ? readingId : pinned),true)
     return items
+  }
+  function turnLayer(next,move) {
+    clearReading()
+    switchLayer(next,move)
+    // Only a committed turn changes the reading. Preview and history restoration stay local.
+    root.dispatchEvent(new Event('decision-label-change'))
   }
   function switchLayer(next,move) {
     rotations = {}

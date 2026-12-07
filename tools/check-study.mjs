@@ -8,13 +8,46 @@ const url = new URL(process.argv[2] || 'http://127.0.0.1:4173/')
 if (!['127.0.0.1','localhost'].includes(url.hostname)) throw new Error('Serve the preview on loopback first.')
 const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
 try {
-  const page = await browser.newPage({reducedMotion:'reduce'})
+  const page = await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:900}})
   page.setDefaultTimeout(8000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(url.href)
   const click = selector => page.locator(selector + ':visible').click()
   const command = name => click('[data-do=' + name + ']')
+
+  const center=async selector=>{
+    const b=await page.locator(selector).first().boundingBox()
+    return [b.x+b.width/2,b.y+b.height/2]
+  }
+  const drag=async(x,y,dx,{dy=0,wobble,cancel=false}={})=>{
+    await page.mouse.move(x,y);await page.mouse.down()
+    if(wobble)await page.mouse.move(x+wobble[0],y+wobble[1])
+    await page.mouse.move(x+dx,y+dy,{steps:5})
+    if(cancel)await page.keyboard.press('Escape')
+    await page.mouse.up()
+  }
+  // A short row pull at the joint can start diagonally. Turn again while the labels settle.
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  const beforeSlices=page.url(),labels=()=>page.locator('.rig .tile strong').allTextContents()
+  const audit=await center('[data-square=audit]'),lead=await center('[data-square=lead]')
+  const seam=audit.map((value,i)=>(value+lead[i])/2)
+  const top=await center('.rig [data-edge=up]'),review=await center('[data-square=review]')
+  await drag(...seam,23,{dy:5,wobble:[7,10]})
+  assert.deepEqual(await labels(),['Audit a bill','Set terms','Use rules','Review together'])
+  await drag(...seam,52)
+  assert.deepEqual(await labels(),['Decision log','Approval queue','Use rules','Review together'])
+  await drag(...top,10,{dy:-65,wobble:[10,-7]})
+  assert.deepEqual((await labels()).slice(1),['Approval queue','Apply a fee','Review together'])
+  assert.equal(await page.locator('.rig [data-square=review]').getAttribute('aria-pressed'),'true')
+  const beforeEscape=await labels()
+  await drag(...seam,-62,{cancel:true})
+  assert.deepEqual(await labels(),beforeEscape)
+  assert.equal(page.url(),beforeSlices,'A slice only changes the displayed labels')
+  await page.mouse.click(...review)
+  await page.locator('.in-focus .focus-name h2').filter({hasText:'Review together'}).waitFor()
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await click('[data-return]');await click('.mast [data-reset-faces]')
 
   // Delivery also belongs to Evaluation. The route through Models must win on return.
   await command('child')
@@ -33,6 +66,9 @@ try {
 
   const work = page.locator('.bar [data-do=work]')
   await work.click()
+  const drawer=await page.locator('.drawer').boundingBox()
+  const cube=await page.locator('.rig').boundingBox()
+  assert.ok(drawer.y>=cube.y+cube.height-1 && drawer.x<=cube.x,'Human work opens below the cube with the decision still in view')
   const pace = page.getByLabel('Reviews per paid hour',{exact:true})
   await pace.fill('16')
   assert.equal(await work.getAttribute('aria-expanded'),'true')
@@ -48,9 +84,33 @@ try {
   assert.ok(await probes.evaluate(a=>a.hasAttribute('data-offsite') && getComputedStyle(a,'::after').maskImage !== 'none'))
   await click('[data-guide=close]')
 
-  // Start a second turn before the first caption and picture can be captured together.
+  // Drag an exposed side, then pull back from the empty stage before the first turn settles.
   await page.emulateMedia({reducedMotion:'no-preference'})
   await command('present')
+  const face=page.locator('h2.showcase-title'),startOfTurn=page.url()
+  const edge=await page.locator('.rig [data-edge=right]').first().boundingBox()
+  await drag(edge.x+edge.width/2,edge.y+edge.height/2,-85)
+  assert.equal(await face.textContent(),'What happens when demand spikes?')
+  const spikeView=page.url()
+  const picture=await page.locator('.map').boundingBox()
+  await drag(picture.x+9,picture.y+11,85)
+  assert.equal(await face.textContent(),'How quickly does an answer need to arrive?')
+  await page.locator('.rig:not(.rolling)').waitFor()
+  const beforeCancel=page.url()
+  await drag(picture.x+9,picture.y+11,85,{cancel:true})
+  assert.equal(page.url(),beforeCancel,'Escape cancels a background drag even when focus leaves the cube')
+  await drag(picture.x+9,picture.y+11,15)
+  await page.goBack()
+  assert.equal(page.url(),spikeView,'A small canceled drag leaves the prior face one Back away')
+  assert.equal(await face.textContent(),'What happens when demand spikes?')
+  await page.goBack();assert.equal(page.url(),startOfTurn)
+  assert.equal(await face.textContent(),'How quickly does an answer need to arrive?')
+  assert.equal(await group.getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('.field > aside').isVisible(),false,'A drag must not select a new block or open a reading')
+  await group.press('Enter');await page.locator('aside h3').filter({hasText:'Group batches'}).waitFor()
+  await page.keyboard.press('Escape')
+
+  // Start a second turn before the first caption and picture can be captured together.
   await command('drawer')
   const showWork = page.locator('.presentation-tools [data-do=work]')
   await showWork.press('Space')
@@ -76,6 +136,14 @@ try {
   const png = await readFile(await image.path())
   assert.equal(png.toString('ascii',1,4),'PNG')
   assert.ok(png.readUInt32BE(20) > png.readUInt32BE(16),'The labeled picture needs room above the square for the question and axes')
+  await page.goto(url.href)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await command('areas');await click('[data-destination=data]');await command('close-areas')
+  for (let turn=0;turn<3;turn++) await click('.mast [data-slice=bottom]')
+  const name=page.locator('.rig [data-square=lookup] strong')
+  assert.equal(await name.innerText(),'Elasticsearch')
+  assert.ok(await name.evaluate(el=>el.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+    el.scrollWidth<=el.clientWidth),'The full tool name fits on one line inside its face')
   assert.deepEqual(errors,[])
 
   const phone = await browser.newPage({
@@ -92,6 +160,28 @@ try {
   await phone.goto(url.href)
   const guide = phone.getByRole('button',{name:'Guide',exact:true}).first()
   const question = phone.locator('#decision-question')
+  await phone.locator('[data-do=present]').tap()
+  // Browser touch input exercises pointer capture and whether page panning cancels a swipe.
+  const touch=await phone.context().newCDPSession(phone)
+  const swipe=async(x,y,dy)=>{
+    const point=y=>[{x,y,id:1}]
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:point(y)})
+    for(const part of [.25,.6,1])await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:point(y+dy*part)})
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  }
+  const mat=await phone.locator('.map').boundingBox()
+  await swipe(mat.x+9,mat.y+11,76)
+  assert.equal(await question.textContent(),'How will the team catch a problem?')
+  const block=await phone.locator('.rig [data-slot="3"]').boundingBox()
+  await swipe(block.x+block.width/2,block.y+block.height/2,-76)
+  assert.equal(await question.textContent(),'Who checks the work?')
+  await phone.locator('.rig [data-square=review]').tap()
+  const reading=phone.locator('.field aside h3').filter({hasText:'Review together'})
+  await reading.waitFor()
+  await phone.locator('.rig [data-square=review]').tap()
+  await reading.waitFor({state:'hidden'})
+  await phone.locator('.showcase-strip [data-do=exit]').tap()
+  await touch.detach()
   assert.equal(await guide.getAttribute('aria-expanded'),'false')
   assert.equal(guideRequested,false,'The opening face can appear before the Guide is requested')
   await guide.tap()
