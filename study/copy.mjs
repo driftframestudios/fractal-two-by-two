@@ -181,7 +181,7 @@ export const words = {
   close: 'Close', undo: 'Undo',
   rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
   modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
-  guideBody: 'Choose a square to bring its examples forward. Drag a row or column to turn its pieces. Press a named block to hold the explanation, then choose Open cube to see its implementation and checks. Back returns to your choice. Showcase keeps the view clear until you select a block. Swipe to turn the cube or use Controls for the same moves.',
+  guideBody: 'Choose a square to open its activity cube. Drag a row or column to turn its pieces. Select an activity to pin its explanation. Choose See implementation and checks to open the final panel. Each tile changes the reading in place. Back returns to your activity. In Showcase, swipe to turn the cube or use Controls.',
   learn: 'Learning & developer docs',
   work: 'Human work', sample: 'Monthly review estimate', apply: 'Apply', cancel: 'Cancel',
   rack:'Review controls', previousControl:'Previous control', nextControl:'Next control',

@@ -4,7 +4,7 @@
 
 ## Try a decision
 
-Start with a square on **AI use cases**. Turn the cube or open **All areas** to compare other questions. Choose a square to read the decision, then open a nested example and use Back to return. **Read the matrix** presents the same choices as a table.
+On [AI use cases](https://driftframestudios.com/), choose **Review together**, then **Find sources**. Select **See implementation and checks**. The shallow panel is the last level. Compare a search index with an exact lookup, then use **Back** to return to the activity. **All areas** opens other questions. **Read the matrix** presents the choices as a table.
 
 - Open **Guide** to explore a question step by step or watch a walkthrough. **Return to my setup** restores your earlier choice and unfinished edits.
 - Use **Rules and sharing** to read the decision for a business or engineering audience, inspect its rule, and copy a decision link or save a scenario file. Include assumptions only when they are suitable to share.

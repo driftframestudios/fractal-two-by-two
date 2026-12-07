@@ -4,7 +4,7 @@ const description = 'Turn the cube to explore where AI fits, who checks the work
 export const site = {
   title, studio, description,
   question:'Where would AI help, and who would check its work?',
-  origin:'https://driftframestudio.com/',
+  origin:'https://driftframestudios.com/',
   image:'adjustable-2x2-preview.png',
   imageAlt:'Adjustable 2×2 shows how task determinism and verification effort shape a decision about human review.',
   pages:{

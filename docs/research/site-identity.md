@@ -1,6 +1,6 @@
 # Adjustable 2×2 on the web
 
-Use **Adjustable 2×2** on the cube. The tab title **Adjustable 2×2 for AI decisions | Driftframe Studios** adds the subject and studio. Lead the social card with the question “Where would AI help, and who would check its work?” The site lives at the singular domain `driftframestudio.com`. Keep the plural studio credit.
+Use **Adjustable 2×2** on the cube. The tab title **Adjustable 2×2 for AI decisions | Driftframe Studios** adds the subject and studio. Lead the social card with the question “Where would AI help, and who would check its work?” Use `https://driftframestudios.com/` for the canonical address and social previews.
 
 **Flexible 2×2** suggests a range of uses. **AI Decision Cube** identifies the subject and object first. **AI Choices** fits a smaller display but gives less help predicting what moves. Try asking a first-time visitor what they expect to adjust and how they would explain the use of the cube to a colleague. See the [other naming directions](registry-and-language.md#display-names).
 

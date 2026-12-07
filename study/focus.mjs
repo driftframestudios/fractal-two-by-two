@@ -84,7 +84,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
         <div class="implementation"></div>
         <div class="point-cost"></div>
         <div class="point-path">
-          <button type="button" data-dive class="primary">${labels.openCube}</button>
+          <button type="button" data-dive class="primary">${labels.openExample}</button>
           <button type="button" data-inside></button>
         </div>
         <details><summary>${labels.detail}</summary><div></div></details>
@@ -170,7 +170,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     for (const btn of scene.querySelectorAll('[data-layer]')) {
       btn.setAttribute('aria-pressed',String(items.every(e=>stated(e.id)===Number(btn.dataset.layer))))
     }
-    const edges = {right:{label:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
+    const edges = level ? {} : {right:{label:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
     instance.paint(items,edges,move,items.some(e=>stated(e.id)!==0))
     explain(held ? pinned : (rowFor(readingId) ? readingId : pinned),true)
     return items
@@ -184,6 +184,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   function switchLayer(next,move) {
     rotations = {}
     layer = next
+    if (level) showChoices()
     drawPoints(move || {axis:'y',sign:next ? -1 : 1})
     root.querySelector('[role=status]').textContent = textFor(readingId) + '. ' + rowFor(readingId)[3]
   }
@@ -210,16 +211,21 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   }
   function showChoices() {
     const heading = area.choices[selected][0]
+    const related = level ? labels.relatedActivities : labels.related
+    grid.classList.toggle('method-panel',Boolean(level))
+    grid.setAttribute('aria-label',level ? labels.panelHelp : labels.pointHelp)
+    find('.slice-tools').hidden=Boolean(level)
     const peers = level ? examplesFor(area,selected).map((r,i)=>({
       id:r[2],title:r[layer],tone:['gold','coral','tiffany','cobalt'][i]
     })).filter(c=>c.id!==level)
       : view.cells.filter(c=>c.id!==selected).map(c=>({...c,tone:colors[c.id]}))
     find('.focus-name small').textContent = level ? heading : area.label
-    find('.parent-question').textContent = area.prompt
+    find('.parent-question').textContent = level ? labels.panelHelp : area.prompt
     find('.focus-name h2').textContent = level ? examplesFor(area,selected).find(r=>r[2]===level)[0] : heading
     find('[data-return]').textContent = '← ' + (level ? words.home(heading) : labels.back)
     find('[data-root]').hidden = !level
-    find('.parked').innerHTML = '<small>' + labels.related + '</small>' + peers.map(c =>
+    find('.parked').setAttribute('aria-label',related)
+    find('.parked').innerHTML = '<small>' + related + '</small>' + peers.map(c =>
       '<button type="button" data-sibling="' + c.id + '" class="' + c.tone + '"><i aria-hidden="true"></i>' +
         '<span>' + c.title + '</span></button>').join('')
   }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 
-const origin = 'https://driftframestudio.com/'
+const origin = 'https://driftframestudios.com/'
 const privateValue = 'workspace-draft-example'
 
 async function metadata(page) {

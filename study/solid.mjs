@@ -64,6 +64,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
   const root = rig.closest('#decision-stage')
   // The projected sides and the gaps between pieces can fall outside the unrotated rig.
   const picture = rig.closest('.world,.zoom-box') || rig
+  const panel = () => rig.classList.contains('method-panel')
   const flat = () => root.classList.contains('flat') || root.clientWidth <= 19 * parseFloat(getComputedStyle(document.documentElement).fontSize)
   const pieces = spaces.map(makePiece)
   const splitButton = controls.querySelector('[data-split]')
@@ -200,7 +201,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     model = items
     reset.hidden = !custom
     const animations = []
-    const physical = motion && !flat() && previous.length
+    const physical = motion && !flat() && !panel() && previous.length
     const carried = new Map()
     for (const p of pieces) {
       if (physical && includesPiece(p.pos,motion.axis,motion.side)) {
@@ -217,10 +218,10 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     }
     if (physical && !withoutMotion()) {
       for (const [piece,{old,spin}] of carried) roll(piece,spin,old,motion.offset || 0,animations)
-    } else if (motion && !withoutMotion() && flat()) {
+    } else if (motion && !withoutMotion()) {
       for (const p of pieces.filter(active)) if (includesPiece(p.pos,motion.axis,motion.side)) {
         const axis = motion.axis==='x' ? 'x' : 'y'
-        animations.push(p.el.animate([{transform:rotation(axis,-74)},{transform:'none'}],{duration:310,easing:'ease-out'}))
+        animations.push(p.el.animate([{transform:rotation(axis,-74 * motion.sign)},{transform:'none'}],{duration:310,easing:'ease-out'}))
       }
     }
     play(animations)
@@ -325,7 +326,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
   picture.addEventListener('pointerdown',e=>{
     if (!e.isPrimary) { endGesture(); return }
     const tile = e.target.closest('[data-slot]')
-    const orbit = root.classList.contains('presenting')
+    const orbit = root.classList.contains('presenting') || panel()
     if (flat() || e.button!==0) return
     if (!tile && e.target.closest('button,select,input,a,summary')) return
     const origin=orbit ? {capture:tile || e.target} : sliceOrigin(e)
