@@ -12,7 +12,7 @@ export default function FieldPanel() {
   return <FieldGuide routedCase={route.case} onCaseChange={id=>{
     const item=labCases.find(c=>c===id)
     if(item&&currentView().view==='lab')requestView({...currentView(),case:item})
-  }} areaId={d.area} pairId={d.comparison} outcomeId={d.outcomeId} activityId={d.activityId} audience={scenario.role}
+  }} areaId={d.area} pairId={d.comparison} outcomeId={d.outcomeId} activityId={route.method} audience={scenario.role}
     onPreviewReview={pace=>moneyTools().edit('work.pace',pace,{label:'Preview review staffing'})}
     onEvidence={fieldEvidence=>moneyTools().setContext({fieldEvidence})}/>
 }

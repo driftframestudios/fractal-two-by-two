@@ -2,6 +2,7 @@ import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, rollLabels} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
 import {examplesFor,methodText, shelfWords, faceLabel} from './methods.mjs'
+import {fieldCaseForActivity} from './field-location.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
@@ -1010,6 +1011,11 @@ export const decisionScene = {
       path:[...incoming().map(step=>areas[step.area].label),current().label],
       axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
       matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title,selected:c.id===selection()}))}
+  },
+  labReading(method) {
+    const outcome=selection()
+    if(method && (!outcome || !examplesFor(current(),outcome)?.some(row=>row[2]===method)))return null
+    return {case:fieldCaseForActivity(state.area,outcome,method),...(method?{method}:{})}
   },
   visibleView() {
     return {presenting,projection:state.projection,matrix:get('.comparison').open,choice:detailView.reading(),
