@@ -1,6 +1,6 @@
 # A Guide visitors can interrupt
 
-Someone sharing the cube on a call wants to answer a question, pause on the evidence and get back to an unfinished decision. Offer **Guide** beside the working cube. Opening it shows the questions and leaves the current view in place. Movement starts when the visitor chooses to play. Keep the learning link and the shared creation credit together in the Guide introduction. The credit appears once there and once on the learning page.
+Someone sharing the cube on a call wants to answer a question, pause on the evidence and get back to an unfinished decision. Offer **Guide** beside the working cube. Opening it shows the questions and leaves the current view in place. Movement starts when the visitor chooses to play. Keep the learning link beside the Guide questions. The Workspace and learning page footers carry the creation credit.
 
 ## Questions worth following
 

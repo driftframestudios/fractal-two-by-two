@@ -1,4 +1,4 @@
-# Adjustable 2×2 for AI decisions
+# Driftframe Studios Adjustable 2×2
 
 > Turn the cube to explore where AI fits, who checks the work and what a change could cost.
 

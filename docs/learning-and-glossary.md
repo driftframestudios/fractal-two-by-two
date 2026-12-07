@@ -18,9 +18,9 @@ A turn or edit gives the visitor control. **Show this step** returns to the demo
 
 ## Shared language and credit
 
-Edit the [questions and step captions](../study/guide-words.mjs) together. The [English catalog](../study/copy.mjs) owns the shared actions, decision prompts, messages, estimates and credit. Keep a stable key for each meaning. Compose whole sentences from named values and units so an editor can change word order or replace a technical example in one place. Render plain text through the DOM or escaped static HTML. A new locale can supply its own messages and number formats. Give long labels a readable fallback and preserve their full accessible names.
+Edit the [questions and step captions](../study/guide-words.mjs) together. The [English catalog](../study/copy.mjs) owns the shared actions, decision prompts, messages and estimates. Keep a stable key for each meaning. Compose whole sentences from named values and units so an editor can change word order or replace a technical example in one place. Render plain text through the DOM or escaped static HTML. A new locale can supply its own messages and number formats. Give long labels a readable fallback and preserve their full accessible names.
 
-The Guide introduction and the learning page each render the same credit once. It names the human creator, studio and AI collaboration behind this study. Keep it out of the cube, site header, slide chrome and repeated page footers. Update the collaboration line when the production build has its own history.
+The [site record](../study/identity.mjs) supplies the studio name, creator, collaboration and copyright. The Workspace and learning page each carry that credit in their footer. The Workspace footer also links to the learning page, including when scripts are off.
 
 Read the [decision axes](decision-axes.md) for worked examples. See [type and writing](research/typography.md) for readable headings, role-based type and comparison examples.
 

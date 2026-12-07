@@ -41,7 +41,8 @@ export async function checkStaticEntry(browser, url) {
     await scriptsOff.getByRole('main').getByText(/10,000 replies at 20 per paid hour/).waitFor()
     assert.equal(await scriptsOff.locator('#decision-stage').isVisible(),false)
     const main = await metadata(scriptsOff)
-    assert.equal(main.title,'Adjustable 2×2 for AI decisions | Driftframe Studios')
+    assert.equal(main.title,'Driftframe Studios Adjustable 2×2')
+    await scriptsOff.getByRole('heading',{level:1,name:main.title,exact:true}).waitFor()
     assert.equal(main.canonical,origin)
     assert.equal(main.url,origin)
 
@@ -74,9 +75,13 @@ export async function checkStaticEntry(browser, url) {
       assert.ok(!discovery.includes(privateValue))
     }
 
-    await scriptsOff.getByRole('link',{name:'learning and developer notes'}).click()
+    const footer = scriptsOff.getByRole('contentinfo')
+    const credit = await footer.locator('span').allTextContents()
+    await footer.getByRole('link',{name:'Learning and developer notes'}).click()
     await scriptsOff.getByRole('heading',{name:'Terms and implementation'}).waitFor()
-    assert.match(await scriptsOff.locator('#credit').innerText(),/Created by Vikrant Varun Kudesia/)
+    assert.match(await footer.innerText(),/Created by Vikrant Varun Kudesia/)
+    assert.deepEqual(await footer.locator('span').allTextContents(),credit)
+    await scriptsOff.getByRole('link',{name:main.title,exact:true}).waitFor()
     const learning = await metadata(scriptsOff)
     assert.equal(learning.canonical,new URL('learn.html',origin).href)
     assert.equal(learning.url,learning.canonical)

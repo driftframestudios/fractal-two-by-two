@@ -22,10 +22,10 @@ try {
     #decision-stage .cover p { text-wrap:balance; font:550 37px/1.1 var(--display) }
     #decision-stage .cover div { display:flex; gap:14px; align-items:center; font-size:28px; font-weight:600 }
   `})
-  await page.evaluate(async ({title,studio,question}) => {
+  await page.evaluate(async ({product,studio,question}) => {
     const hero = document.createElement('section')
     hero.className = 'cover'
-    const [name,shape] = title.split(' ')
+    const [name,shape] = product.split(' ')
     hero.innerHTML = '<div><img src="icon.svg" width="52" height="52" alt="">' + studio + '</div>' +
       '<h1>' + name + '<br><span>' + shape + '</span></h1>' +
       '<p>' + question + '</p>'

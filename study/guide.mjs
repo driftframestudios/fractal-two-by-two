@@ -1,5 +1,5 @@
 import {guideWords as g, tours} from './guide-words.mjs'
-import {credit, words} from './copy.mjs'
+import {words} from './copy.mjs'
 
 const scenes = tours.flatMap(tour=>tour.steps.map(step=>({...step,tour})))
 const firstScene = id => scenes.findIndex(step=>step.tour.id===id)
@@ -27,7 +27,6 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
       <details><summary>${g.move}</summary><p>${words.guideBody}</p><p>${words.axisHelp}</p></details>
       <div class="guide-links"><a href="learn.html" target="_blank" rel="noopener">${words.learn}</a>
         <a href="https://kindlight.systems/practitioner-probes" target="_blank" rel="noopener noreferrer">${words.source}</a></div>
-      <p class="credit">${credit}</p>
     </div>
     <div class="guide-player" hidden>
       <div class="guide-caption" aria-live="polite" aria-atomic="true">

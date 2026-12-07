@@ -1,3 +1,4 @@
+import {site} from '../study/identity.mjs'
 import {databaseOptions} from './db-config.mjs'
 import {startProduction} from './index.mjs'
 import {installWorkspaceSchema} from './setup-schema.mjs'
@@ -11,7 +12,7 @@ try {
   await installWorkspaceSchema(options)
   console.log('Workspace schema is ready. Save a decision in Preview, then upload the ordinary ZIP.')
   const server = await startProduction()
-  console.log('Adjustable 2×2 listening on port ' + server.address().port)
+  console.log(site.title + ' listening on port ' + server.address().port)
 } catch (error) {
   console.error('Workspace setup stopped:',error.code || error.message)
   process.exitCode = 1

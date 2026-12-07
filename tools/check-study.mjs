@@ -14,6 +14,9 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(url.href)
   await page.locator('.rig [data-square=review]').waitFor()
+  const footer = page.getByRole('contentinfo')
+  await footer.getByRole('link',{name:'Learning and developer notes'}).waitFor()
+  await page.getByRole('heading',{level:1,name:await page.title(),exact:true}).waitFor()
   const click = selector => page.locator(selector + ':visible').click()
   const command = name => click('[data-do=' + name + ']')
 
@@ -92,6 +95,7 @@ try {
   await command('cancel')
   await command('guide')
   const learning = page.locator('.guide-links a').first(), probes = page.locator('.guide-links a').last()
+  assert.doesNotMatch(await page.locator('.guide-shell').innerText(),/Created by|Developed with Codex/)
   assert.equal(await learning.getAttribute('data-offsite'),null,'Learning notes share the origin even when opened in another tab')
   assert.ok(await probes.evaluate(a=>a.hasAttribute('data-offsite') && getComputedStyle(a,'::after').maskImage !== 'none'))
   await click('[data-guide=close]')
@@ -99,6 +103,7 @@ try {
   // Drag an exposed side, then pull back from the empty stage before the first turn settles.
   await page.emulateMedia({reducedMotion:'no-preference'})
   await command('present')
+  assert.equal(await footer.isVisible(),false,'Showcase keeps the decision on its own')
   const face=page.locator('h2.showcase-title'),startOfTurn=page.url()
   const edge=await page.locator('.rig [data-edge=right]').first().boundingBox()
   await drag(edge.x+edge.width/2,edge.y+edge.height/2,-85)
