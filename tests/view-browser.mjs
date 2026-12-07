@@ -68,7 +68,7 @@ export async function checkViewLinks(browser,address) {
     await recipient.goto(shared.href);await ready(recipient)
     await recipient.locator('#decision-stage.presenting.flat[data-projection=square]').waitFor()
     assert.match(await recipient.locator('.rig [data-square=review] .amount').innerText(),/50,000/)
-    assert.equal(await recipient.locator('link[rel=canonical]').getAttribute('href'),'https://driftframestudio.com/')
+    assert.equal(await recipient.locator('link[rel=canonical]').getAttribute('href'),'https://driftframestudios.com/')
     await recipient.close();await page.bringToFront()
     await click('.presentation-tools [data-tool=investment]')
     await page.getByRole('button',{name:'Compare initiatives'}).click();await heading('Initiative funding')
