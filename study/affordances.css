@@ -5,17 +5,22 @@
   margin:var(--s12); padding:var(--s16); border:2px solid var(--link); border-radius:var(--s12);
 }
 #decision-stage .example-proposal p { margin-block:var(--s8) var(--s12) }
-@media (min-width:82rem) {
-  #decision-stage.open:not(.presenting,.guiding) .scene-book { margin-inline-end:min(25vw,22rem) }
-  #decision-stage.open:not(.presenting,.guiding) .field { --size:min(25cqi,314px); grid-template-columns:21% minmax(0,1fr) 23% }
-  #decision-stage.open:not(.presenting,.guiding) .drawer {
-    position:absolute; top:var(--s64); inset-inline-end:0; width:min(25vw,22rem);
-    max-height:76svh; overflow:auto; border-inline-start:2px solid var(--line)
-  }
-  #decision-stage.open:not(.presenting,.guiding) .inputs { grid-template-columns:1fr }
-}
 @media (max-width:35rem) {
   #decision-stage.open:not(.guiding) .drawer { position:sticky; bottom:0; z-index:5; max-height:72dvh; overflow:auto }
+}
+#decision-stage:not(.guiding):has(#human-work:not([hidden])) {
+  --rack-height:min(56dvh,29rem);
+  .drawer {
+    position:sticky; bottom:0; z-index:5; max-height:var(--rack-height); overflow:auto;
+    scroll-padding-block-start:calc(var(--hit) + var(--s16));
+    padding-bottom:max(var(--s16),env(safe-area-inset-bottom));
+  }
+  .drawer-head {
+    position:sticky; top:0; z-index:1; background:var(--panel); padding-block:var(--s8); flex-wrap:nowrap;
+  }
+  @container (min-width:19.01rem) {
+    .solid { scale:clamp(.5,(100dvh - var(--rack-height) - var(--s12)) / (var(--size) * var(--depth,1.29)),1) }
+  }
 }
 #decision-stage .lab-tools { display:flex; flex-wrap:wrap; gap:var(--s8) }
 #decision-stage .lab-tools[hidden] { display:none }
