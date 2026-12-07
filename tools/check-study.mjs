@@ -170,13 +170,19 @@ try {
     await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   }
   const mat=await phone.locator('.map').boundingBox()
+  const taps=[]
+  await phone.exposeFunction('traceTurn',(...args)=>taps.push(args))
+  await phone.evaluate(()=>{
+    for(const name of ['pointerdown','pointerup','click','pointercancel'])
+      document.addEventListener(name,e=>window.traceTurn(name,e.pointerId,e.target.dataset.square || e.target.className,document.querySelector('#decision-stage').className),true)
+  })
   await swipe(mat.x+9,mat.y+11,76)
   assert.equal(await question.textContent(),'How will the team catch a problem?')
   const block=await phone.locator('.rig [data-slot="3"]').boundingBox()
   await swipe(block.x+block.width/2,block.y+block.height/2,-76)
   assert.equal(await question.textContent(),'Who checks the work?')
   await phone.locator('.rig [data-square=review]').tap()
-  await phone.locator('aside h3').filter({hasText:'Review together'}).waitFor()
+  assert.ok(await phone.locator('aside h3').filter({hasText:'Review together'}).isVisible(),JSON.stringify(taps))
   await phone.locator('.showcase-strip [data-do=exit]').tap()
   await touch.detach()
   assert.equal(await guide.getAttribute('aria-expanded'),'false')
