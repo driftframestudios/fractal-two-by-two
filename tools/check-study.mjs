@@ -199,6 +199,22 @@ try {
   await phone.locator('.rig [data-square=review]').tap()
   await reading.waitFor({state:'hidden'})
   await phone.locator('.showcase-strip [data-do=exit]').tap()
+  await phone.emulateMedia({reducedMotion:'no-preference'})
+  const departure=await phone.locator('.mast [data-slice=bottom]').evaluate(button=>{
+    button.click()
+    const cube=document.querySelector('.rig')
+    // Seek directly so the observation is independent of runner speed.
+    const turns=cube.getAnimations({subtree:true})
+    for(const turn of turns) turn.currentTime=260
+    const old=[...cube.querySelectorAll('.departing')].find(el=>el.textContent.includes('Review together'))
+    const remaining=old&&Math.abs(parseFloat(getComputedStyle(old).getPropertyValue('--turn-angle')))
+    for(const turn of turns)turn.finish()
+    return remaining
+  })
+  assert.ok(departure>20 && departure<70,'The departing label should still be partway through a phone button turn')
+  assert.equal(await phone.locator('.rig [data-square=review] strong').innerText(),'Check a reply')
+  await phone.emulateMedia({reducedMotion:'reduce'})
+  await phone.locator('.mast [data-reset-faces]').tap()
   const tile=phone.locator('.rig [data-square=review]')
   const start=await tile.boundingBox(), scroll=await phone.evaluate(()=>scrollY)
   await swipe(start.x+start.width/2,start.y+start.height/2,-80)

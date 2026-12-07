@@ -1,4 +1,4 @@
-import {Component, useEffect, useRef, useState, type ComponentType, type ReactNode} from 'react'
+import {createElement, Component, useEffect, useRef, useState, type ComponentType, type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 
 export interface ToolProps {
@@ -93,7 +93,11 @@ function ToolPanel({tool, scene, close}: ToolProps & {tool: ProductionTool}) {
     return () => { current = false }
   }, [tool, attempt])
 
-  useEffect(() => { heading.current?.focus() }, [tool, attempt])
+  useEffect(() => {
+    const title = heading.current
+    title?.focus({preventScroll:true})
+    title?.parentElement?.scrollIntoView({block:'nearest'})
+  }, [tool, attempt])
 
   function retry() {
     setPanel({status: 'loading'})
@@ -110,7 +114,7 @@ function ToolPanel({tool, scene, close}: ToolProps & {tool: ProductionTool}) {
   }}>
     <h2 id="production-tool-title" tabIndex={-1} ref={heading}>{tool.label}</h2>
     <button type="button" onClick={close}>Close</button>
-    {panel.status === 'loading' && <p role="status">Opening {tool.label}…</p>}
+    {panel.status === 'loading' && <p role="status">{createElement('turning-cube')}Opening {tool.label}…</p>}
     {panel.status === 'failed' && <ToolFailure retry={retry} tried={attempt>0}/>}
     {panel.status === 'ready' && <ToolBoundary key={attempt} retry={retry} tried={attempt>0}>
       <panel.Content scene={scene} close={close}/>

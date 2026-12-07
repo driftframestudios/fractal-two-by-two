@@ -1,4 +1,4 @@
-import {lazy,Suspense,useLayoutEffect,useRef,useState} from 'react'
+import {createElement, lazy,Suspense,useLayoutEffect,useRef,useState} from 'react'
 import {session} from './session'
 const HostedWorkspace=lazy(()=>import('../hosted/HostedWorkspace'))
 export default function DecisionPanel() {
@@ -11,6 +11,6 @@ export default function DecisionPanel() {
   },[])
   return <><div ref={slot}/><details className="storage-choice" onToggle={e=>setStorage(e.currentTarget.open)}>
     <summary>Save for this browser</summary>
-    {storage && <Suspense fallback={<p role="status">Opening the browser workspace…</p>}><HostedWorkspace store={session().store}/></Suspense>}
+    {storage && <Suspense fallback={<p role="status">{createElement('turning-cube')}Opening the browser workspace…</p>}><HostedWorkspace store={session().store}/></Suspense>}
   </details></>
 }

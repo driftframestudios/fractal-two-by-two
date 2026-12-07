@@ -1,0 +1,27 @@
+# Follow a piece through a turn
+
+A visitor should be able to follow **Review together** into **Check a reply**, see which row changed and choose the next move immediately. Open the activity cube and repeat the comparison with a column.
+
+## Movement that explains a change
+
+| Trigger | What to follow |
+| --- | --- |
+| Turn a slice on a phone | The control and moving pair get an outline. The old label and its estimate travel around the edge as the new reading comes forward. The camera pulls back to clear the question and axes. |
+| Use a direction button on a phone | The whole cube moves at the same pace. The arriving question belongs to the new face. |
+| Swipe the cube | The pieces track the finger. The original 490 ms release retains the gesture’s momentum. |
+| Choose another reading | The explanation updates immediately. On wide screens a line draws from the new piece to its text. Resizing only repositions the line. |
+| Open Human work | The rack controls rise in sequence. Focus and input remain available during the transition. |
+
+In a phone-sized Chrome capture the previous button movement covered about 81° in its first 100 ms. The [new button motion](../../study/solid.mjs) covers about 10° at that point, then reaches about 60° at 340 ms before settling at 760 ms. Those values describe this design. Direct manipulation, desktop turns and scenario playback keep their existing timing. A second tap takes over from the latest accepted face.
+
+The [plane transforms](../../study/solid.css) apply the camera, slice and local offset together. Software-rendered WebKit exposed inside faces with nested rotations. Holding a frame during the turn lets us check the labels and the silhouettes in Chrome and WebKit. The [phone journey](../../tools/check-study.mjs) checks a departing label during travel and its replacement at rest.
+
+## Waiting for a real operation
+
+The [life-sciences loading experience](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/3bb1465c9fb59ff186425eb7b152bed0a2385ed4/docs/loading-experience.md) keeps a useful entry page while scripts arrive and gives later waits a local indicator. Here the opening page offers the decision matrix. After 140 ms a small cube turns its rows and individual pieces inside a Mondrian frame. If the scene arrives first, it opens directly. Otherwise the outer panels flutter away over 670 ms while the controls already work.
+
+The Guide, decision tools and browser workspace name the operation beside a local cube. The moving pieces indicate an ongoing request. A response, cancellation or recovery action ends that wait. Hidden tabs pause the spinner. Reduced motion shows a still cube, immediate choices and the same status text. See the [opening styles](../../study/waiting.css) and [W3C guidance on motion from interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html).
+
+## Visual references
+
+[3D Grid Effect](https://tympanus.net/codrops/2014/03/27/3d-grid-effect/) connects a turn to the content it reveals. [Animated Grid Previews](https://tympanus.net/codrops/2018/10/31/animated-grids-layout/) informed the staggered panels, and [Grid Item Reveal](https://tympanus.net/codrops/2024/03/13/grid-item-reveal-animation-on-hover/) informed the short feedback on a new selection. The cube uses its existing controls, CSS and the Web Animations API. Keyboard and touch can reach each reading directly.

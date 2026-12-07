@@ -31,6 +31,7 @@
   <meta name="twitter:image:alt" content="Driftframe Studios Adjustable 2×2 shows how task determinism and verification effort shape a decision about human review.">
   <!-- End site identity -->
   <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="waiting.css">
   <link rel="stylesheet" href="rack.css">
   <link rel="stylesheet" href="focus.css">
   <link rel="stylesheet" href="solid.css">
@@ -46,8 +47,6 @@
     .summary h1 { line-height:1.1; font-size:clamp(1.5rem,5vw,2.25rem) }
     .summary h1 small { display:block; margin-bottom:.25rem; font-size:1rem; font-weight:500 }
     .summary p { max-width:60ch }
-    .opening { min-height:clamp(23rem, 58vw, 37rem); color:#f2f7ff; background:#0a1120 }
-    .opening a { color:#7ee6da }
     #production-tools { padding:1rem max(1rem, 4vw); color:#f2f7ff; background:#14213a; font:1rem/1.5 system-ui }
     #production-tools button { font:inherit; min-height:44px }
     #credit {
@@ -64,6 +63,7 @@
   <script>
     (() => {
       function recoverCube() {
+        document.querySelector('.opening-tiles')?.remove()
         const shell = document.getElementById('decision-stage')
         if (!shell) return
         const recovery = document.getElementById('startup-recovery').content.cloneNode(true)
@@ -80,13 +80,36 @@
   </script>
   <noscript>
     <style>
-      #decision-stage { display: none }
+      #decision-stage, .opening-tiles { display: none }
     </style>
   </noscript>
 </head>
 <body>
+  <div class="opening-tiles" aria-hidden="true" hidden>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <script>
+    setTimeout(() => document.querySelector('.opening-tiles')?.removeAttribute('hidden'),140)
+
+    // The same drawing can start before the scene, React or a requested tool arrives.
+    customElements.define('turning-cube', class extends HTMLElement {
+      connectedCallback() {
+        if (this.firstChild) return
+        this.setAttribute('aria-hidden','true')
+        const piece = '<span>' + '<i></i>'.repeat(6) + '</span>'
+        const row = '<span>' + piece.repeat(4) + '</span>'
+        this.innerHTML = '<span>' + row.repeat(2) + '</span>'
+      }
+    })
+    const syncMotion = () => document.documentElement.toggleAttribute('data-paused',document.hidden)
+    document.addEventListener('visibilitychange',syncMotion)
+    syncMotion()
+  </script>
   <main id="decision-stage">
-    <div class="summary opening">
+    <div class="opening">
+      <turning-cube></turning-cube>
+      <span role="status">Opening the cube…</span>
       <h1 data-site-name><small>Driftframe Studios</small> Adjustable 2×2</h1>
       <h2>Who checks the work?</h2>
       <p><a href="learn.html#matrix">Read the decision matrix</a></p>

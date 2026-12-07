@@ -123,3 +123,34 @@ button[aria-expanded=true]::before { transform:rotate(135deg); vertical-align:.2
   #decision-stage :is(button,input,select):disabled { color:GrayText; border-color:GrayText }
   #decision-stage :focus-visible { outline:3px solid Highlight }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes choice-confirm {
+    from { scale:.74 }
+    68% { scale:1.1 }
+    to { scale:1 }
+  }
+  @keyframes rack-arrive {
+    from { translate:0 var(--s12) }
+    76% { translate:0 -1px }
+    to { translate:0 0 }
+  }
+  button[aria-expanded]::before { transition:transform 165ms ease-out }
+  #decision-stage :is(.audience-tabs,.point-mode,.method-bank,.piece-tools) [aria-pressed=true]::before,
+  #production-tools .setup-policy [aria-pressed=true]::before {
+    display:inline-block; white-space:pre; animation:choice-confirm 230ms ease-out;
+  }
+  #decision-stage .pin[aria-pressed=true]::after,
+  #production-tools .setup-steps [aria-pressed=true] span { animation:choice-confirm 230ms ease-out }
+  #decision-stage #human-work:not([hidden]) .inputs > div {
+    animation:rack-arrive 260ms var(--arrival,0ms) ease-out backwards;
+  }
+  #decision-stage .inputs > div:focus-within { translate:none !important }
+  #decision-stage .inputs > div:nth-child(2) { --arrival:35ms }
+  #decision-stage .inputs > div:nth-child(3) { --arrival:70ms }
+  #decision-stage :is(.slice-group,.navigator,.area-list,.tools,.edge-options,.point-path,.showcase-strip) button:enabled,
+  #production-tools :is(.setup-policy,.setup-steps,.setup-action) button:enabled {
+    transition:scale 155ms cubic-bezier(.2,.68,.25,1.34);
+    &:active { scale:.965; transition-duration:65ms }
+  }
+}

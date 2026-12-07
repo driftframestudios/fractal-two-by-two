@@ -1,3 +1,4 @@
+import {readingLine} from './reading-line.mjs'
 import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, turnReadings} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
@@ -179,6 +180,7 @@ function syncPaths(next) {
 }
 const incoming = () => paths[state.area] || []
 const previousArea = () => incoming().at(-1)?.area || current().parent
+const connectChoice = readingLine(get('.thread'))
 const detailView = mountFocus(root, w, choose, {
   enter:() => perform('child'),
   label:key => areas[key].label
@@ -382,9 +384,8 @@ function thread() {
   const anchor = tile.querySelector('.wire-origin').getBoundingClientRect()
   const x = anchor.x - box.left, y = anchor.y - box.top
   const end = b.left - box.left, bottom = b.top + 12 - box.top
-  get('path').setAttribute('d', `M${x} ${y} C${x + 48} ${y},${end - 52} ${bottom},${end} ${bottom}`)
-  get('circle').setAttribute('cx', x)
-  get('circle').setAttribute('cy', y)
+  connectChoice(keyOf() + '/' + tile.dataset.square,x,y,
+    `M${x} ${y} C${x + 48} ${y},${end - 52} ${bottom},${end} ${bottom}`)
 }
 
 let entrySide = 0
@@ -440,11 +441,11 @@ function turnTarget(key) {
   return homes[target]
 }
 
-function turn(key,offset=0) {
+function turn(key,offset=0,byButton=false) {
   const side = position() < 4 ? position() : entrySide
   const axis = key === 'left' || key === 'right' ? 'y' : 'x'
   const sign = key === 'left' || key === 'down' ? 1 : -1
-  browse(turnTarget(key),side,false,{axis,sign,offset})
+  browse(turnTarget(key),side,false,{axis,sign,offset,byButton})
 }
 
 function updateEstimate() {
@@ -638,7 +639,7 @@ function perform(key) {
   }
   if (key === 'areas') showAreas(directory.hidden)
   if (key === 'close-areas') showAreas(false)
-  if (['left','right','up','down'].includes(key)) turn(key)
+  if (['left','right','up','down'].includes(key)) turn(key,0,true)
   if (key === 'flat') { state.flat = !state.flat; state.projection=state.flat ? 'square':'cube';draw() }
   if (['rows','cols','transpose'].includes(key)) {
     state.layouts[keyOf()] = rearrange(state.layouts[keyOf()], key)
@@ -939,7 +940,7 @@ function openGuide(question = '') {
   showGuideLoading(true)
   if (guideLoading) return
   guideHost.innerHTML = `<div class="invitation">
-    <p role="status">${w.guideLoading}</p>
+    <p role="status"><turning-cube></turning-cube>${w.guideLoading}</p>
     <div class="guide-actions">${action('close-guide-loading', w.close)}</div>
   </div>`
   const url = new URL(root.dataset.guideModule || './guide.mjs', document.baseURI)
@@ -1021,6 +1022,20 @@ window.addEventListener('resize',keepFieldVisible,{passive:true})
 window.visualViewport?.addEventListener('resize',keepFieldVisible,{passive:true})
 draw()
 markOffsiteLinks(document.body)
+revealCube()
+
+function revealCube() {
+  const tiles = document.querySelector('.opening-tiles')
+  if (!tiles) return
+  if (tiles.hidden || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return tiles.remove()
+  tiles.classList.add('flutter')
+  const fallback = setTimeout(() => tiles.remove(), 850)
+  tiles.addEventListener('animationend', event => {
+    if (event.target !== tiles) return
+    clearTimeout(fallback)
+    tiles.remove()
+  })
+}
 
 // The DOM owns camera motion and unfinished input. The scenario owns accepted decisions.
 export const decisionScene = {

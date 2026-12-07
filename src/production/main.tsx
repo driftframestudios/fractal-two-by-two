@@ -50,15 +50,16 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
   function open(request: OpenTool) {
     if (activate) return activate(request)
     pending = request
-    if (loading) return
+    if (loading && !host.hidden) return
 
     if (!host.isConnected) scene.after(host)
     host.hidden = false
     message.setAttribute('role', 'status')
-    message.textContent = 'Opening decision tools…'
+    message.replaceChildren(document.createElement('turning-cube'), 'Opening decision tools…')
     retry.hidden = true
 
     close.focus()
+    if (loading) return
 
     const url = new URL(moduleUrl)
     if (attempts > 0) url.searchParams.set('retry', String(attempts))

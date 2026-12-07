@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useRef, useState} from 'react'
+import {createElement, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import type {DecisionStore} from '../decision/store.ts'
 
 interface WorkspaceResult {
@@ -96,6 +96,8 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
     active.current = true
     setBusy(true)
     setProblem(false)
+    setNotice({Start:'Starting browser workspace…',Load:'Opening saved decision…',Save:'Saving your decision…',
+      Reset:'Resetting browser workspace…',Status:'Checking browser workspace…'}[operation])
     const decision = store.getSnapshot()
     if (save) pendingSaves.set(store,save)
     const pending = pendingSaves.get(store)
@@ -145,7 +147,7 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
   return <section aria-labelledby="hosted-workspace-heading">
     <h3 id="hosted-workspace-heading">Browser workspace</h3>
     <p>Save this browser’s decision and assumptions for 24 hours from the time you start. Anyone using this browser profile can open it during that time.</p>
-    <p role={problem ? 'alert' : 'status'}>{notice}</p>
+    <p role={problem ? 'alert' : 'status'}>{busy && createElement('turning-cube')}{notice}</p>
     {open && <p>Available until <time dateTime={expiry}>{new Date(expiry).toLocaleString()}</time>.</p>}
     {pending
       ? <button type="button" disabled={busy} onClick={() => void send('Save',pending)}>Retry the same save</button>
