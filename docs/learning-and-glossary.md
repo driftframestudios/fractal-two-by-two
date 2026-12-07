@@ -2,7 +2,9 @@
 
 The [technical field guide](technical-field-guide.md) connects each control to the decision behind it. The [static learning page](../study/learn.html) includes the same method readings as the interactive inspector.
 
-The built site serves independent HTML at `/docs/`, with real child pages for its glossary, example decisions, model contracts, responsive controls, technology, hosting and verification. Both the interactive shell and the optional Guide link to **Learning & developer docs**. For the no-script page, a head `<noscript>` style hides the loader and app container. A body `<noscript>` renders one `main` with the product name, the question the visitor can explore, the example-data standing, and the same docs link. Ordinary module startup retains its own retry path. Verify JS-disabled app entry and a direct docs URL against the built app, including the receiving base path, titles, landmarks and link focus.
+The study serves `learn.html` beside the cube. Its glossary, matrix and method readings work with scripts disabled. A head `<noscript>` style hides the app container. The body provides a single visible main landmark with the question, a worked example and links to the matrix and learning page. A failed module load offers **Try again** and the same matrix. The Guide opens the learning page separately so the visitor can resume the decision.
+
+For the production build, keep `/learn.html` as the stable entry. Link to additional HTML pages for model contracts, responsive controls, technology, hosting and verification as those features ship. Verify direct requests, titles, landmarks and link focus at the receiving base path.
 
 ## Guide sequence
 

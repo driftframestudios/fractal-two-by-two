@@ -25,6 +25,8 @@ These choices apply W3C guidance for [pointer gestures](https://www.w3.org/WAI/W
 
 ## What leaves the screen
 
+If a second turn replaces the face before capture finishes, the study asks the speaker to save again. This keeps one decision’s question and axes together with its own visible choices.
+
 **Save image** creates a local PNG. The default picture contains the visible solid or square, lettering, marks and any visible estimate. **Include question and axes** adds the question and ordered endpoints. For a nested example the caption names its parent conditions. A recipient can tell which decision produced that example without reading an ordinal scale into the colored blocks.
 
 The [renderer](../../study/snapshot.mjs) waits for fonts and active turns, projects corners from the current pieces, rejects away-facing planes, draws the visible materials in depth order and fits the result into a square canvas. It includes exposed interior walls when the pieces are apart. The file leaves out the pointer, buttons, drawer, callouts and surrounding page. It is a picture of one view. Reopening an editable scenario and freezing a briefing have [separate contracts](../decision-brief.md#scenario-summary-and-presentations).

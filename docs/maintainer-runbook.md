@@ -37,6 +37,22 @@ Start at the pure domain and scenario projection. Inspect `work-sessions.mjs`, `
 
 Adapt `time-controls.mjs`, `rate-controls.mjs`, `investment-controls.mjs` and `reel-control.mjs` as DOM interaction specimens or small reusable adapters. For table style, start with `investment-workbench.mjs`, `investment-deck-views.mjs`, the `studio-investment.css` route, and `reports.mjs`. The on-screen Investment receiver provides comparison layout and tabular alignment, and the report supplies explicit rows. Give the receiving application a native table and clear source ownership. Read `change-models.mjs` and `change-proposals.mjs` for versioned interpretation and atomic plan effects.
 
+## Check the prototype
+
+The [Decision cube workflow](../.github/workflows/study.yml) runs one job for a review-ready PR that changes the study, tools or workflow. It cancels superseded runs. To reproduce it locally, start the server in the [README](../README.md), then run the following commands from the repository root with Node 22.23.5 and Chrome.
+
+```sh
+node --test study/*.test.mjs
+node tools/prepare-identity.mjs
+git diff --exit-code -- study/index.html study/learn.html study/llms.txt
+npm ci --prefix tools --ignore-scripts --no-audit --no-fund
+node tools/check-study.mjs
+```
+
+The comparison catches stale generated pages. Review an intentional update and commit the source and generated pages together. The browser follows Models into Delivery and checks the return choice and focus. It interrupts an image capture with a second turn, then saves a labeled picture after the cube settles. Set `CHROME_PATH` to use a specific browser executable.
+
+For a review copy, select **Actions → Decision cube → Run workflow** on the desired revision. The job serves the tracked study at the web root, checks it in Chrome and retains the static preview with its license for seven days. Extract it, run `python3 -m http.server 8000 --bind 127.0.0.1` in that directory and open the local root. Public hosting, database setup and rollback belong to [hosted delivery](hosted-sandbox.md).
+
 ## Check and hand back
 
 For the interaction study, run `node --test study/*.test.mjs` with a current Node.js installation. Follow the [README](../README.md) to run the browser study. Ask which decision would change if a check failed. Use the nearest existing example that catches the fault. The [goal fidelity guide](https://kindlight.systems/human-ai-collaboration-field-guide/goal-fidelity-under-partial-context-proportionate-structure-material-evidence-calm-recovery) and [material verification](https://kindlight.systems/field-watch/field-watch-signal-room/material-verification-connect-checks-to-behavior-fault-observable-evidence) explain this choice.

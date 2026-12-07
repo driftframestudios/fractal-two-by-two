@@ -112,7 +112,7 @@ export const methods = {
     'Compare correct completions, corrections, review hours and missed cases side by side. Identify the group whose work changed and the result that would reverse the decision.',
     'Google · Rules of ML','https://developers.google.com/machine-learning/guides/rules-of-ml'),
   labor:method('Human review',
-    'Divide monthly reviews by completed reviews per paid hour. Multiply the resulting hours by the loaded hourly cost. A paid-hour rate already reflects time away from the task.',
+    'Divide monthly reviews by completed reviews per paid hour. Multiply the resulting hours by the loaded hourly cost. Throughput measured across all paid hours already includes time spent on other duties.',
     'If the source measures productive time, convert it once using the productive share of paid time. Budget additional escalation and rework separately.',
     'Compare the required hours with funded capacity. Ask the review lead who can cover the difference and which work would move.',
     'Worked review estimate','learn.html#matrix')

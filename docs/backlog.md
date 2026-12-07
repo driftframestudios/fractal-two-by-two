@@ -1,6 +1,8 @@
 # Implementation sequence
 
-Start with the catalog and a usable first paint. The first demonstration is complete when someone can turn the cube, explain who reviews an answer, change the pace during a call and return to their choice. Each linked issue owns its acceptance example and prerequisites. The [product direction](decision-engine.md) explains how they fit together.
+The [working study](../README.md#try-a-decision) demonstrates the cube, the Guide, Showcase, method comparisons and review estimates. The issues below carry those choices into the production application. Each issue owns its acceptance example and prerequisites.
+
+Start with [#2](https://github.com/driftframestudios/fractal-two-by-two/issues/2). Give the opening decision stable IDs and a typed command model. The production build in [#3](https://github.com/driftframestudios/fractal-two-by-two/issues/3) can proceed alongside it. Once both are ready, the face controls and shared links can use the same accepted scenario. The [product direction](decision-engine.md) explains how the later work fits together.
 
 ## Make a decision on a shared screen
 
@@ -14,8 +16,8 @@ Start with the catalog and a usable first paint. The first demonstration is comp
 - [Preserve the decision journey across viewport changes](https://github.com/driftframestudios/fractal-two-by-two/issues/8)
 - [Build a shared business and engineering decision brief](https://github.com/driftframestudios/fractal-two-by-two/issues/9)
 - [Estimate dollars per review from hourly rate and throughput](https://github.com/driftframestudios/fractal-two-by-two/issues/10)
-- [Adjust human work with a touch-friendly studio rack](https://github.com/driftframestudios/fractal-two-by-two/issues/28)
 - [Share a clean Showcase view and adjust the decision during a call](https://github.com/driftframestudios/fractal-two-by-two/issues/11)
+- [Adjust human work with a touch-friendly studio rack](https://github.com/driftframestudios/fractal-two-by-two/issues/28)
 
 ## Explore connected decisions
 

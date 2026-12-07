@@ -1,0 +1,7 @@
+{
+  "name": "adjustable-study-tools",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

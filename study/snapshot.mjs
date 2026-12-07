@@ -269,9 +269,15 @@ function drawPlane(ctx,face,theme,contrast) {
 export async function snapshotBlob(rig, title = '', axisText = '') {
   const doc = rig.ownerDocument
   const root = rig.closest('#decision-stage')
+  // A new decision repaints the face and cancels its predecessor's animation.
+  // Never combine the captured question with labels from a later paint.
+  const front = rig.querySelector('.sticker')
   const motion = rig.getAnimations({subtree:true}).filter(a =>
     a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))
   await Promise.allSettled([doc.fonts.ready,...motion.map(a => a.finished)])
+  if (!front?.isConnected || !rig.getClientRects().length || rig.matches('.steering, .rolling')) {
+    throw new DOMException('The view changed during capture.', 'AbortError')
+  }
   const faces = surfaces(rig)
   if (!faces.length) throw new Error('Show the cube before taking a snapshot.')
   const vertices = faces.flatMap(face => face.vertices)

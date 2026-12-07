@@ -5,7 +5,7 @@ import {mountFocus} from './focus.mjs'
 import {methodText, shelfWords, faceLabel} from './methods.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
-import {areas, comparisons, estimate, timeChange, words as w} from './copy.mjs'
+import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
 import {applyDesign} from './design.mjs'
 
 const root = document.getElementById('decision-stage')
@@ -30,7 +30,11 @@ const selection = () => state.selections[keyOf()]
 const choice = () => current().choices[inspecting ?? selection()]
 const matrix = () => project(current(), state.layouts[keyOf()])
 const activeTile = () => get('.rig .tile[aria-pressed=true]') || get('.rig .tile')
-const focusChoice = () => activeTile().focus({preventScroll:true})
+function focusChoice() {
+  const target = activeTile()
+  target.focus({preventScroll:true})
+  target.scrollIntoView({block:'nearest',inline:'nearest'})
+}
 const selectedInfo = () => matrix().cells.find(c => c.id === (inspecting ?? selection()))
 const action = (id, text, cls = '') => '<button type="button" data-do="' + id + '" class="' + cls + '">' + text + '</button>'
 const pick = (id, name, options) =>
@@ -127,8 +131,10 @@ root.innerHTML = `
 get('[data-do=present]').setAttribute('aria-description',w.showcaseHint)
 get('.handle').setAttribute('aria-expanded','false')
 const rack = mountRack(get('form'), w)
-const route = []
-const previousArea = () => route.at(-1)?.area || current().parent
+// Browsing changes the visible area. Only following a decision replaces its return path.
+let paths = {}
+const incoming = () => paths[state.area] || []
+const previousArea = () => incoming().at(-1)?.area || current().parent
 const detailView = mountFocus(root, w, choose, {
   enter:() => perform('child'),
   label:key => areas[key].label
@@ -136,7 +142,7 @@ const detailView = mountFocus(root, w, choose, {
   detailView.close()
   hideReading()
   draw()
-  activeTile().focus({preventScroll:true})
+  focusChoice()
   mainCube.burst(null,true)
 })
 const pairs = get('.pair-choices')
@@ -171,7 +177,7 @@ function showAreas(open, focus=true) {
   if (focus) {
     const target = open ? areaList.querySelector('[aria-current=true]') :
       all('[data-do=areas]').find(button=>button.offsetWidth)
-    target?.focus({preventScroll:true})
+    target?.focus()
     if (open) {
       const book = get('.scene-book')
       if (book.getBoundingClientRect().top < 0) book.scrollIntoView({block:'start'})
@@ -305,7 +311,6 @@ function browse(key, side = 0, followingEdge = false, motion) {
   hideReading()
   const from = position()
   const previous = state.area
-  if (!followingEdge) route.length = 0
   detailView.close()
   entrySide = side
   const home = areas[key].parent || key
@@ -352,11 +357,14 @@ function updateEstimate() {
   const {unit, total, reading} = preview ? result : estimate(state.work)
   const leading = preview ? w.preview + ' · ' : ''
   const line = get('.result')
-  line.textContent = result.invalid ? fieldKeys.filter(k => get('[name=' + k + ']').getAttribute('aria-invalid') === 'true')
-    .map(k => w[k] + ' · ' + get('#error-' + k).textContent).join(' ') : leading + unit + ' · ' + reading
+  if (result.invalid) {
+    line.textContent = result.time ? w.costPending(result.time) :
+      fieldKeys.filter(k => get('[name=' + k + ']').getAttribute('aria-invalid') === 'true')
+        .map(k => w[k] + ' · ' + get('#error-' + k).textContent).join(' ')
+  } else line.textContent = leading + unit + ' · ' + reading
   if (preview) {
     const change = document.createElement('strong')
-    change.textContent = timeChange(state.work, draft)
+    change.textContent = reviewChange(state.work, draft)
     line.prepend(change)
   }
   get('button[type=submit]').disabled = Boolean(result.invalid)
@@ -386,7 +394,7 @@ function show(key,quiet=false) {
     if (get('.drawer').getBoundingClientRect().bottom > window.innerHeight)
       get('.drawer').scrollIntoView({block:'nearest'})
   }
-  else get(presenting ? '.handle' : '[data-do=' + (lastTool === 'work' ? 'work' : 'guide') + ']').focus({preventScroll:true})
+  else get(presenting ? '.handle' : '[data-do=' + (lastTool === 'work' ? 'work' : 'guide') + ']').focus()
   requestAnimationFrame(thread)
 }
 
@@ -422,8 +430,8 @@ async function saveImage() {
   try {
     await saveSnapshot(stage,include ? question : '',include ? context : '')
     get('[role=status]').textContent=w.saved
-  } catch {
-    note.textContent=w.exportError
+  } catch (error) {
+    note.textContent=error.name==='AbortError' ? w.exportChanged : w.exportError
     note.hidden=false
   } finally {
     button.disabled=false
@@ -457,9 +465,20 @@ function perform(key) {
       let side = 0
       if (key === 'child') {
         state.selections[keyOf()] = inspecting ?? selection()
-        route.push({area:state.area, side:entrySide})
-      } else {
-        side = route.pop()?.side ?? 0
+        paths[destination] = [...incoming(), {
+          area:state.area, side:entrySide, comparison:state.comparison, outcome:selection(),
+          layout:state.layouts[keyOf()], turns:labelTurns[keyOf()], split:mainCube.isOpen()
+        }]
+      } else if (incoming().length) {
+        const parent = incoming().at(-1)
+        paths[destination] = incoming().slice(0,-1)
+        side = parent.side
+        if (destination === 'use') state.comparison = parent.comparison
+        const id = destination === 'use' ? state.comparison : destination
+        state.selections[id] = parent.outcome
+        state.layouts[id] = parent.layout
+        labelTurns[id] = parent.turns
+        mainCube.explode(parent.split,false)
       }
       browse(destination,side,true)
       mainCube.burst(null,key==='parent')
@@ -584,7 +603,7 @@ function replaceTurns(turns) {
 
 function keepSetup() {
   return structuredClone({
-    state, draft, prior, route, entrySide, turns:labelTurns, split:mainCube.isOpen(), focus:detailView.capture(),
+    state, draft, prior, paths, entrySide, turns:labelTurns, split:mainCube.isOpen(), focus:detailView.capture(),
     panel, presenting, reading:root.classList.contains('show-reading'), browsing:!directory.hidden,
     caption:get('[name=include-axes]').checked, filter:get('.method-filter').value,
     method:get('.method-bank [aria-pressed=true]')?.dataset.method, instrument:get('.inputs').scrollLeft,
@@ -599,7 +618,7 @@ function returnSetup(saved) {
   draft=saved.draft
   prior=saved.prior
   presenting=saved.presenting
-  route.splice(0,route.length,...saved.route)
+  paths=saved.paths
   entrySide=saved.entrySide
   replaceTurns(saved.turns)
   mainCube.explode(saved.split,false)
@@ -632,6 +651,7 @@ function demonstrate(step) {
   show('',true)
   for(const pane of all('.arrange > details')) pane.open=false
   Object.assign(state,structuredClone(initial),{area:priorArea,mode})
+  paths={}
   draft={...state.work}
   prior=undefined
   replaceTurns({})

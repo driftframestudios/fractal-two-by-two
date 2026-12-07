@@ -167,7 +167,9 @@ export function mountGuide(root, {capture, restore, receive, matches}) {
       restore(saved)
       root.querySelector('[role=status]').textContent=g.restored
     }
-    focus(source?.offsetWidth ? source : triggers.find(b=>b.offsetWidth))
+    const opener = source?.offsetWidth ? source : triggers.find(b=>b.offsetWidth)
+    opener?.focus()
+    opener?.scrollIntoView({block:'nearest'})
   }
   host.addEventListener('click',event=>{
     const id=event.target.closest('button')?.dataset.guide

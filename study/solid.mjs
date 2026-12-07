@@ -83,7 +83,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
   function cancel() {
     for (const animation of batch) animation.cancel()
     batch = []
-    rig.classList.remove('rolling')
+    rig.classList.remove('rolling','steering')
     for (const p of pieces) p.el.style.removeProperty('transform')
     for (const ghost of rig.querySelectorAll('.departing')) ghost.remove()
   }
@@ -242,7 +242,12 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     play(group)
   }
   function preview(axis,side,angle) {
-    if (flat() || withoutMotion()) return
+    // A preference or layout can change while a pointer is still down.
+    if (!angle || flat() || withoutMotion()) {
+      rig.classList.remove('steering')
+      for (const p of pieces) p.el.style.removeProperty('transform')
+      return
+    }
     for (const p of pieces) {
       p.el.style.transform = includesPiece(p.pos,axis,side) ? rotation(axis,angle) : ''
     }

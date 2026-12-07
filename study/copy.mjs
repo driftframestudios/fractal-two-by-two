@@ -87,7 +87,7 @@ export const areas = {
     cells:{precision:{filtered:'cite',broad:'rank'}, recall:{filtered:'filter',broad:'find'}},
     choices:{
       find:['Find sources', 'Search widely within the permitted collection and keep likely matches for review.'],
-      cite:['Check citations', 'Within the chosen sources, confirm that the cited passage supports the answer.'],
+      cite:['Find precise matches', 'Search the chosen sources. Check how many of the top results are relevant, then verify that each citation supports the answer.'],
       filter:['Filter first', 'Search eligible records in the requested category and include close matches.'],
       rank:['Rank and verify', 'Rank eligible passages, then verify the strongest matches against the claim.']
     }
@@ -163,6 +163,9 @@ export const words = {
   axisHelp:'Press a labeled edge to reverse its order. Swap axes exchanges the rows and columns. Compare by gives the first face a different question.',
   all: 'All areas', previous: 'Previous decision area', next: 'Next decision area',
   compare: 'Review time', same: 'Review hours stay the same.',
+  sameCost: 'Monthly cost stays the same.',
+  costPending: time => time + ' per month. Enter the hourly cost to estimate the monthly cost.',
+  costChange: (amount, direction) => amount + (direction > 0 ? ' more' : ' less') + ' a month',
   moreTime: (hours, direction) => hours + (direction > 0 ? ' more' : ' fewer') + (hours === '1' ? ' paid hour' : ' paid hours') + ' a month',
   jump: 'Jump to an area', source: 'Kindlight practitioner examples',
   product: site.title, area: 'Decision area', select: 'Selected', look: 'Inspecting',
@@ -171,6 +174,7 @@ export const words = {
   showcaseHint:'See the cube or square on its own. Swipe to turn the cube and select a block to see the reading.',
   hideReading:'Hide reading', deeper:'Open cube', save:'Save image', labeled:'Include question and axes',
   exportError:'The picture could not be saved. Keep this view open and try again.',
+  exportChanged:'The view changed while the picture was being prepared. Let the cube settle, then save again.',
   saved:'Snapshot ready', showControls:'Showcase controls', return:'Back', ideas:'Switch labels',
   saving:'Preparing image…', rotate:'Turn the cube',
   close: 'Close', undo: 'Undo',
@@ -203,12 +207,13 @@ const cost = value => value > 0 && value < 1 ? words.small : '$' + whole.format(
 
 /** @param {{rate: number, pace: number, monthly: number}} values */
 export function estimate({rate, pace, monthly}) {
-  if (!Number.isSafeInteger(monthly) || monthly < 0 || !Number.isSafeInteger(rate) || rate < 0) return {invalid:words.needAmount}
+  if (!Number.isSafeInteger(monthly) || monthly < 0) return {invalid:words.needAmount}
   if (!Number.isSafeInteger(pace) || pace < 1) return {invalid:words.needPace}
   const hours = monthly / pace
+  const time = hours > 0 && hours < 1 ? words.smallTime : words.time(whole.format(hours))
+  if (!Number.isSafeInteger(rate) || rate < 0) return {invalid:words.needAmount, time}
   const total = cost(rate * hours)
   const perTask = rate / pace
-  const time = hours > 0 && hours < 1 ? words.smallTime : words.time(whole.format(hours))
   const unit = perTask > 0 && perTask < 1
     ? cost(perTask * 1000) + ' per 1,000 reviews'
     : words.perReview(cost(perTask))
@@ -220,4 +225,11 @@ export function timeChange(base, proposed) {
   const hours = Math.round(Math.abs(delta))
   if (!hours) return Math.abs(delta) > 0 ? 'Review time changes by under an hour a month.' : words.same
   return words.moreTime(whole.format(hours), delta)
+}
+
+export function reviewChange(base, proposed) {
+  const monthlyCost = work => work.rate * (work.monthly / work.pace)
+  const delta = monthlyCost(proposed) - monthlyCost(base)
+  const price = delta ? words.costChange(cost(Math.abs(delta)), delta) : words.sameCost
+  return timeChange(base, proposed) + ' · ' + price
 }

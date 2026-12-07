@@ -7,6 +7,11 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   const clearReading = () => root.classList.remove('show-reading')
   const scene = root.querySelector('.closeup')
   const find = selector => scene.querySelector(selector)
+  function focusHere(button) {
+    button.focus({preventScroll:true})
+    if (!root.classList.contains('following')) button.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
+  const focusBack = () => focusHere(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]'))
   let layer = 0, pinned, area, selected, view, entries
   let level = null, held = false, readingId, rotations = {}, saved, colors, motionSequence = []
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -235,7 +240,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     instance.explode(false,false)
     drawPoints()
     reveal(origin,prior)
-    ;(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]')).focus({preventScroll:true})
+    focusBack()
     if(!root.classList.contains('following') && scene.getBoundingClientRect().top<0) scene.scrollIntoView({block:'start'})
     root.querySelector('[role=status]').textContent=area.choices[id][0] + '. ' + conditions()
   }
@@ -259,7 +264,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     instance.explode(false,false)
     drawPoints()
     reveal(origin)
-    ;(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]')).focus({preventScroll:true})
+    focusBack()
     root.querySelector('[role=status]').textContent = row[0] + '. ' + technology[id].name + '. ' + technology[id].fit
   }
   function back() {
@@ -278,7 +283,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     instance.explode(saved.split,false)
     drawPoints()
     reveal(origin,null,true)
-    pointById(pinned).focus({preventScroll:true})
+    focusHere(pointById(pinned))
     root.querySelector('[role=status]').textContent=area.choices[selected][0] + '. ' + textFor(pinned)
   }
   function select(id,lock=true) {
@@ -348,7 +353,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
       }
     },
     capture() {return scene.hidden ? null : {level,pinned,held,layer,rotations,split:instance.isOpen(),
-      detail:card.querySelector('details').open, parent:saved}}, 
+      detail:card.querySelector('details').open, parent:saved}},
     restore(state) {
       if (scene.hidden || !state) return
       if (state.level && rowFor(state.level)) {

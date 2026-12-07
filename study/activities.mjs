@@ -150,10 +150,10 @@ export const activities = {
     ['Review candidates','Review queue','labor','Give a person time to inspect ambiguous matches.']
   ],
   cite: [
-    ['Verify a claim','Source check','judge','Flag a claim whose cited passage may not support it.'],
-    ['Find the passage','Search index','retrieval','Show the original passage and its source date beside the claim.'],
-    ['Check disagreements','Review queue','labor','Ask a reviewer to inspect uncertain citation judgments.'],
-    ['Compare judgments','Benchmark','benchmark','Compare the checker with human-labeled citation examples.']
+    ['Rank matches','Filtered search','retrieval','Rank passages within the authorized category by how well they answer the question.'],
+    ['Check relevance','Precision at k','benchmark','For a chosen cutoff k, measure the share of the first k passages that reviewers marked relevant.'],
+    ['Resolve disagreements','Review queue','labor','Ask a reviewer to resolve uncertain relevance labels.'],
+    ['Verify a claim','Source check','judge','Check separately whether the cited passage supports the specific claim in the answer.']
   ],
   filter: [
     ['Narrow a search','Query filter','retrieval','Search the requested category within the authorized collection.'],

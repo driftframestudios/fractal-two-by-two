@@ -19,7 +19,7 @@
   <meta property="og:title" content="Adjustable 2×2 for AI decisions | Driftframe Studios">
   <meta property="og:description" content="Turn the cube to explore where AI fits, who checks the work and what a change could cost.">
   <meta property="og:url" content="https://driftframestudio.com/">
-  <meta property="og:image" content="https://driftframestudio.com/adjustable-2x2-preview.png">
+  <meta property="og:image" content="https://driftframestudio.com/adjustable-2x2-preview.png?v=3de0f99baa7e">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -27,7 +27,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Adjustable 2×2 for AI decisions | Driftframe Studios">
   <meta name="twitter:description" content="Turn the cube to explore where AI fits, who checks the work and what a change could cost.">
-  <meta name="twitter:image" content="https://driftframestudio.com/adjustable-2x2-preview.png">
+  <meta name="twitter:image" content="https://driftframestudio.com/adjustable-2x2-preview.png?v=3de0f99baa7e">
   <meta name="twitter:image:alt" content="Adjustable 2×2 shows how task determinism and verification effort shape a decision about human review.">
   <!-- End site identity -->
   <link rel="stylesheet" href="scene.css">
@@ -36,16 +36,18 @@
   <link rel="stylesheet" href="solid.css">
   <link rel="stylesheet" href="showcase.css">
   <link rel="stylesheet" href="guide.css">
+  <link rel="modulepreload" href="scene.mjs">
   <style>
     body { margin: 0; background: #0a1120 }
     body:has([data-theme=light]) { background: #fffaf2 }
     body:has([data-theme=contrast]) { background: #05090f }
+    .summary { padding:2rem; color:#17345f; background:#fffaf2; font:1.15rem/1.5 system-ui }
+    .summary p { max-width:60ch }
+    .summary button { font:inherit; min-height:44px; padding:.4rem .8rem }
   </style>
   <noscript>
     <style>
       #decision-stage { display: none }
-      .summary { padding: 2rem; color: #17345f; background: #fffaf2; font: 1.15rem/1.5 system-ui }
-      .summary p { max-width: 60ch }
     </style>
   </noscript>
 </head>
@@ -59,6 +61,22 @@
       <p>Read the <a href="learn.html#matrix">decision matrix</a> or open the <a href="learn.html">learning and developer notes</a>.</p>
     </main>
   </noscript>
-  <script type="module" src="scene.mjs"></script>
+  <template id="startup-recovery">
+    <main class="summary">
+      <h1>Adjustable 2×2</h1>
+      <p role="alert">The cube couldn’t open. Try loading it again or read the same decision in the <a href="learn.html#matrix">decision matrix</a>.</p>
+      <button type="button">Try again</button>
+    </main>
+  </template>
+  <script type="module">
+    try {
+      await import('./scene.mjs')
+    } catch (error) {
+      const recovery = document.getElementById('startup-recovery').content.cloneNode(true)
+      recovery.querySelector('button').addEventListener('click', () => location.reload())
+      document.getElementById('decision-stage').replaceWith(recovery)
+      console.error(error)
+    }
+  </script>
 </body>
 </html>

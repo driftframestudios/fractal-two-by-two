@@ -3,11 +3,11 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {site} from '../study/identity.mjs'
 const require = createRequire(import.meta.url)
-const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '@playwright/test')
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
 const root = new URL(process.argv[2] || 'http://127.0.0.1:8000/study/')
 if (!['127.0.0.1','localhost'].includes(root.hostname)) throw new Error('Serve the study on loopback first.')
 const asset = name => fileURLToPath(new URL('../study/' + name,import.meta.url))
-const browser = await chromium.launch({executablePath:process.env.CHROME_PATH})
+const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
 try {
   const page = await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1,reducedMotion:'reduce'})
   await page.goto(root.href)

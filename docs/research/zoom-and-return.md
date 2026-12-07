@@ -14,6 +14,8 @@ The study builds each cube from eight independent solid pieces. Selecting a squa
 
 ## Keep the route the visitor took
 
+Turning to a neighboring area and returning should leave the earlier route available. Reopening the same entry in **All areas** also keeps it. Following a different decision into that area establishes a new way back. The study remembers the incoming choices and layouts separately from the current review estimate.
+
 In the study, **Group batches** leads from Model strategy to Software delivery. Back returns to Model strategy. The route from **Stage a release** returns to Evaluation. Save the source area, comparison, outcome, axis order, edge and focus target before navigation. Keep local zoom and pose with that visit. Restore these on return while keeping later cost edits. Use the default parent for direct entry. A home-area link can offer **Back** without increasing nesting depth. Keep Open cube and Back reachable from Showcase.
 
 Load the destination before swapping the active controls. A newer request cancels the old transition. On failure retain the source choice and offer Retry. Make the old visual inert, move focus to the new question and announce only the settled result.

@@ -1,15 +1,19 @@
 // Run from the repository root after changing the site record. Crawlers receive complete HTML.
 import {readFile, writeFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import {credit} from '../study/copy.mjs'
 import {methods, methodText} from '../study/methods.mjs'
 import {site} from '../study/identity.mjs'
 
 const asset = name => new URL(name,site.origin).href
+const image = await readFile(new URL('../study/' + site.image,import.meta.url))
+const preview = asset(site.image) + '?v=' + createHash('sha256').update(image).digest('hex').slice(0,12)
 const attr = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
 for (const [file, page] of Object.entries(site.pages)) {
   const url = asset(page.path)
   const og = {
     type:'website',site_name:site.studio,title:page.title,description:page.description,
-    url,image:asset(site.image),'image:type':'image/png','image:width':'1200',
+    url,image:preview,'image:type':'image/png','image:width':'1200',
     'image:height':'630','image:alt':site.imageAlt
   }
   const twitter = {card:'summary_large_image',title:page.title,description:page.description,
@@ -36,6 +40,9 @@ for (const [file, page] of Object.entries(site.pages)) {
   if (!section.test(html)) throw new Error('Restore the site identity markers in ' + file)
   let output = html.replace(section,()=>head)
   if (file === 'learn.html') {
+    const footer = /<footer id="credit">.*?<\/footer>/
+    if (!footer.test(output)) throw new Error('Restore the learning page credit.')
+    output = output.replace(footer,()=>'<footer id="credit">' + attr(credit) + '</footer>')
     const readings = /<!-- Method readings -->[\s\S]*?<!-- End method readings -->/
     if (!readings.test(output)) throw new Error('Restore the method reading markers in ' + file)
     const content = Object.keys(methods).map(id => {
