@@ -48,7 +48,7 @@ function PreviewBar({s,store}) {
       <button type="button" onClick={()=>store.cancel()}>Cancel preview</button></div>
   </div>
 }
-export function InvestmentWorkbench({store,showLauncher=true,showViewLink=false}) {
+export function InvestmentWorkbench({store,showLauncher=true}) {
   const s=useSyncExternalStore(store.subscribe,store.getSnapshot,store.getSnapshot)
   const dialog=useRef(null),content=useRef(null),isOpen=Boolean(s.panel)
   const panel=panels[s.panel]??panels.receipt, Component=panel.Component
@@ -72,7 +72,7 @@ export function InvestmentWorkbench({store,showLauncher=true,showViewLink=false}
         const box=dialog.current.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)store.close()
       }}}>
       <div className="iw-head"><div><span className="iw-eyebrow">Investment · {s.context.outcome||'Selected decision'}</span>
-        <h3 id="iw-heading">{panel.title}</h3><p id="iw-subheading">{panel.detail}</p></div>{showViewLink && <button type="button" data-copy-view="">Copy view link</button>}<button type="button" className="iw-close" aria-label="Close investment drawer" onClick={()=>store.close()}>Close</button></div>
+        <h3 id="iw-heading">{panel.title}</h3><p id="iw-subheading">{panel.detail}</p></div><button type="button" className="iw-close" aria-label="Close investment drawer" onClick={()=>store.close()}>Close</button></div>
       <nav className="iw-tabs" aria-label="Investment sections">{Object.entries(panels).map(([id,p])=><button key={id} type="button" aria-current={id===s.panel?'page':undefined} onClick={()=>store.open(id)}>{p.short}</button>)}</nav>
       <div className="iw-content" ref={content}>
         {s.preview && s.panel!=='report' && <div className="iw-draft-note"><span className="iw-badge">Draft preview</span> {s.preview.label}

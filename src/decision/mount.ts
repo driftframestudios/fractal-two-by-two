@@ -37,10 +37,10 @@ const staticUI = `
   <p data-reading></p>
   <details data-architecture hidden><summary>Read the architecture</summary><div></div></details>
   <details data-share><summary>Share or reopen a decision</summary>
-    <p>Share the selected square, its conditions and the route back to the earlier decision.</p>
+    <p>Share this view from the browser address bar. Copy a decision link to open the selected square on the cube.</p>
     <ol data-trail aria-label="Decision route"></ol>
     <label><input type="checkbox" data-assumptions> Include accepted work and investment assumptions</label>
-    <p>Unfinished edits, camera and appearance stay here. Only include assumptions you can share.</p>
+    <p>This setting applies to both links. Unfinished edits stay in this tab.</p>
     <div class="decision-actions"><button type="button" data-copy>Copy decision link</button><button type="button" data-save>Save scenario file</button></div>
     <label data-link-label hidden>Decision link <input type="text" readonly data-link></label>
     <label>Open a decision link <input type="text" inputmode="url" data-open-link></label>

@@ -8,7 +8,7 @@ export const presets={
   'stage-pilot/v1':{label:'Compare staged patching',kind:'Proposal',summary:'Choose a staged pilot and reserve one supported recovery rehearsal. Exposure stays open without incident evidence.',
     operations:[['risk.choice','pilot'],['change.accepted',true],['change.hours',8],['change.rate',100],['change.funding','additional']]},
   'review-queue/v1':{label:'Review queue',kind:'Full example',summary:'100,000 incoming requests and a 10% monthly review sample. Restore the complete opening example.'},
-  'staged-patching/v1':{label:'Staged patching',kind:'Full example',summary:'Open the production coverage example with 16 effective reviews per paid hour and an unfunded pilot.'}
+  'staged-patching/v1':{label:'Staged patching',kind:'Full example',summary:'Open the production coverage example with 16 replies checked per paid hour and an unfunded pilot.'}
 }
 export function cubeEffect(id) {
   if(id==='review-queue/v1')return {area:'use',outcome:'review',label:'AI use cases · Review together',

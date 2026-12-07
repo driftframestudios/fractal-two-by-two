@@ -120,9 +120,9 @@ export const methods = {
 
 export const shelfWords = {
   search:'Find a method or concept', empty:'Try a task, a tool or a different term.',
-  pin:'Pin reading', unpin:'Unpin reading', openExample:'See implementation and checks', seeAll:'Main cube',
+  resume:'Resume previews', openExample:'See implementation and checks', seeAll:'Main cube',
   relatedActivities:'Other activities', panelHelp:'Choose a tile to change the explanation.',
-  pinned:'Pinned', preview:'Preview', contextual:'In this example', useTool:'Implementation example',
+  preview:'Preview', contextual:'In this example', useTool:'Implementation example',
   facets:{case:'Task',implementation:'Implementation',alternative:'Alternative',check:'Verification'},
   heading:'Compare methods', other:'Other approaches', proof:'What to check', why:'When it fits',
   activities:'Activities', technologies:'Technologies', pointLayer:'Show on the cube',

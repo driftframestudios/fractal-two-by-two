@@ -55,11 +55,7 @@ body #production-tools { background:var(--stage); color:var(--ink); border-block
 #decision-stage .edge-station { width:min(100%,27rem); justify-self:center; text-align:center }
 #decision-stage .edge-triggers, #decision-stage .native-edges, #decision-stage .edge-options,
 #decision-stage .mode-slot { display:flex; align-items:end; flex-wrap:wrap; justify-content:center; gap:var(--s8) }
-#decision-stage .edge-options { position:relative; isolation:isolate; padding:var(--s16) var(--s8) var(--s4) }
-#decision-stage .edge-options::before {
-  position:absolute; content:""; z-index:-1; inset:var(--s4) 7% 0;
-  border-block-start:2px solid var(--line); border-radius:50%; transform:rotate(-4deg)
-}
+#decision-stage .edge-options { padding:var(--s8) var(--s8) var(--s4) }
 #decision-stage .edge-options button { flex:1 1 8rem; background:var(--panel); line-height:1.25 }
 #decision-stage .edge-options small { display:block; margin-top:var(--s4); color:var(--muted) }
 #decision-stage .edge-options [aria-pressed=true] strong::before { content:"✓ " / "" }
@@ -82,7 +78,11 @@ body #production-tools { background:var(--stage); color:var(--ink); border-block
 }
 @container (max-width:560px) {
   #decision-stage .edge-options button { flex-basis:7rem }
-  #decision-stage .mode-slot { justify-content:start }
+  #decision-stage .bar .mode-slot .picker { flex:auto }
+  #decision-stage .edge-triggers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #decision-stage .edge-triggers button { padding-inline:var(--s4); min-width:0 }
+  #decision-stage .lab-tools { flex:1 1 100% }
+  #decision-stage .lab-tools button { flex:auto }
 }
 [data-offsite]::after {
   content:"" / "";
@@ -106,7 +106,7 @@ button[aria-expanded]::before {
   vertical-align:.1em;
 }
 button[aria-expanded=true]::before { transform:rotate(135deg); vertical-align:.2em }
-#decision-stage .read-card[aria-expanded]::before { float:inline-end; margin:.55em 0 0 .45em }
+#decision-stage .read-card[aria-expanded]::before { grid-column:-2; grid-row:1; margin:0 var(--s4) 0 0; color:var(--link) }
 #decision-stage :is(.method-bank,.lenses,.point-mode,.piece-tools) button[aria-pressed=true]::before {
   content:"✓ " / "";
   font-weight:750;

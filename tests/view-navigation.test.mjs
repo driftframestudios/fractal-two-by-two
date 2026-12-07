@@ -17,6 +17,18 @@ test('A presentation link carries its square and projection without copying priv
   assert.deepEqual(readView(copied).route,{view:'showcase',projection:'square'})
   const other=createDecisionStore();assert.ok(other.openScenario(copied.href).ok)
   assert.deepEqual([other.getSnapshot().selections.task,other.getSnapshot().work.pace],['audit',20])
+  history.setShareAssumptions(true)
+  const recipient=new EventTarget(), received=createDecisionStore()
+  recipient.location=new URL(browser.location.href)
+  recipient.history={state:null,replaceState(s,_,url){this.state=s;recipient.location=new URL(url)}}
+  const incoming=bindHistory(received,recipient)
+  assert.equal(received.getSnapshot().work.pace,16)
+  const forwarded=createDecisionStore()
+  assert.ok(forwarded.openScenario(recipient.location.href).ok)
+  assert.equal(forwarded.getSnapshot().work.pace,20,'A recipient can forward the reading without sending the original rates.')
+  assert.equal(forwarded.getSnapshot().selections.task,'audit')
+  incoming.destroy()
+  history.setShareAssumptions(false)
   let shareChoice
   history.onShareChoice(value=>{shareChoice=value})
   const remembered={...local,adjustableDecisionV1:{...local.adjustableDecisionV1,includeAssumptions:true}}

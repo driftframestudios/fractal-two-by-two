@@ -35,10 +35,8 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
     if (hash.startsWith('#scenario=')) {
       rememberShare(false)
       const r=store.openScenario(hash,'history'); status=r.ok ? 'valid' : 'invalid'
-      if (r.ok) {
-        // Keep the exact shared URL on first open, including its explicit assumptions.
-        save('replace',true)
-      }
+      // Retain the sender’s figures in this tab. The recipient chooses whether to share them again.
+      if (r.ok) save('replace')
     } else if (initial) save('replace',true)
     else {
       // A previously untracked navigation to the app starts at the opening decision.

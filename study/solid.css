@@ -217,11 +217,16 @@
   #decision-stage .field aside { grid-area:note }
   #decision-stage .mast .slice-tools { grid-area:turns; margin:0 auto var(--s16); width:min(100%,450px) }
   #decision-stage .slice-group { grid-template-columns:repeat(4,minmax(0,1fr)) }
-  #decision-stage .slice-label { text-align:center }
   #decision-stage .piece-tools button { flex:initial; padding-inline:var(--s16) }
   #decision-stage .space { --size:min(68cqi,354px); padding-top:var(--s8) }
   #decision-stage .space .slice-tools { width:min(90cqi,460px) }
-  #decision-stage .parked { padding:var(--s16) 0 }
+  #decision-stage .parked { padding:0 }
+  #decision-stage .slice-tools { grid-template-columns:auto 1fr; align-items:center; row-gap:var(--s4) }
+  #decision-stage .slice-label { text-align:start }
+  #decision-stage .slice-tools .piece-tools { grid-area:1/2; justify-content:end; gap:var(--s4) }
+  #decision-stage .slice-tools .piece-tools button { padding-inline:var(--s8); font-size:.88rem }
+  #decision-stage .slice-group { grid-column:1/-1 }
+  #decision-stage .slice-group i { width:var(--s16); height:var(--s16) }
   #decision-stage .return-tools { max-width:100%; justify-content:center }
   #decision-stage .point-card { margin-top:0 }
   #decision-stage .slice-group button { gap:var(--s4); padding:var(--s8) var(--s4) }

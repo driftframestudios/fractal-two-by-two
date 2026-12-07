@@ -65,7 +65,22 @@ root.innerHTML = `
   <section class="guide-shell" hidden></section>
   <section class="example-proposal" hidden aria-label="Guide example"><h2>Use this example?</h2><p></p>
     ${action('apply-example','Apply example','primary')}${action('keep-example','Keep my setup')}${action('undo-example','Undo example')}</section>
+  <nav class="navigator" aria-label="${w.area}">
+    <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
+    <button type="button" class="read-card" data-do="areas" aria-expanded="false"><strong></strong><span>${w.all}</span></button>
+    <button type="button" data-do="next" aria-label="${w.next}">→</button>
+  </nav>
   <div class="scene-book">
+  <nav class="directory" id="area-directory" aria-label="${w.all}" hidden>
+    <div class="directory-head"><strong>${w.all}</strong>
+      <div class="directory-step">
+        <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
+        <button type="button" data-do="next" aria-label="${w.next}">→</button>
+      </div>
+      ${action('close-areas',w.close)}
+    </div>
+    <div class="area-list"></div>
+  </nav>
   <div class="field">
     <div class="mast">
       <div class="topic"></div><h2 id="decision-question"></h2>
@@ -85,25 +100,9 @@ root.innerHTML = `
     <aside><small></small><h3></h3><div class="conditions"></div><p></p><div class="next"></div><div class="audience-reading"></div></aside>
   </div>
   <section class="closeup" hidden></section>
-  <nav class="directory" id="area-directory" aria-label="${w.all}" hidden>
-    <div class="directory-head"><strong>${w.all}</strong>
-      <div class="directory-step">
-        <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
-        <button type="button" data-do="next" aria-label="${w.next}">→</button>
-      </div>
-      ${action('close-areas',w.close)}
-    </div>
-    <div class="area-list"></div>
-  </nav>
   </div>
   <div class="bar">
     <div class="area-slot"></div>
-    <nav class="navigator" aria-label="${w.area}">
-      <span class="field-label">${w.area}</span>
-      <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
-      <button type="button" class="read-card" data-do="areas" aria-expanded="false"><strong></strong><span>${w.all}</span></button>
-      <button type="button" data-do="next" aria-label="${w.next}">→</button>
-    </nav>
     <div class="tools">${action('work', w.work)}${action('flat', w.square)}<div class="mode-slot"></div></div>
   </div>
   <div class="arrange">
@@ -127,12 +126,12 @@ root.innerHTML = `
   <section class="drawer" id="decision-drawer" hidden>
     <div class="drawer-head"><h3></h3>${action('close', w.close)}</div>
     <form id="human-work" hidden>
-      <p>Example: a person checks each AI-drafted reply before it is sent.</p>
       <div class="inputs">${fieldKeys.map(key => `<div><label for="review-${key}">${w[key]}</label>
         <input id="review-${key}" type="number" min="0" step="any"
           inputmode="decimal" required name="${key}" aria-describedby="error-${key}">
         <span class="error" id="error-${key}"></span></div>`).join('')}</div>
       <div class="result" aria-live="polite"></div>
+      <p>In this example, a person checks a sample of AI replies before customers see them.</p>
       <div class="tools">${action('preset', w.trySlower)}${action('undo', w.undo)}${action('cancel', w.cancel)}
         <button type="submit" class="primary">${w.apply}</button></div>
       <details class="rack-notes"><summary>${shelfWords.costBasis}</summary>${methodText('labor')}</details>
@@ -215,10 +214,12 @@ function showAreas(open, focus=true) {
   if (focus) {
     const target = open ? areaList.querySelector('[aria-current=true]') :
       all('[data-do=areas]').find(button=>button.offsetWidth)
-    target?.focus()
-    if (open) {
-      const book = get('.scene-book')
-      if (book.getBoundingClientRect().top < 0) book.scrollIntoView({block:'start'})
+    const nav = get('.navigator')
+    const nearby = nav.getClientRects().length > 0
+    target?.focus({preventScroll:nearby})
+    if (open || nearby) {
+      const top = nearby ? nav : get('.scene-book')
+      if (top.getBoundingClientRect().top < 0) top.scrollIntoView({block:'start'})
     }
   }
   requestAnimationFrame(thread)
@@ -312,7 +313,8 @@ function draw(move) {
   root.classList.toggle('presenting', presenting)
   root.classList.toggle('open', Boolean(panel))
   get('.topic').textContent = current().label
-  get('.read-card strong').textContent = current().label
+  get('.read-card strong').textContent = current().short
+  get('.read-card').setAttribute('aria-description',current().label)
   get('.present-areas').textContent = current().label + ' · ' + w.all
   for (const button of all('[data-destination]')) button.setAttribute('aria-current', String(button.dataset.destination === state.area))
   revealArea()
@@ -456,9 +458,9 @@ function updateEstimate() {
   get('[data-do=undo]').hidden = !prior
   const review = get('.active [data-square=review] .amount')
   if (review) {
-    const price = 'Checking AI replies · ' + (combined && !preview ? combined.amount : total===undefined ? 'estimate open' : leading + w.perMonth(total))
+    const price = combined && !preview ? combined.amount : total===undefined ? 'Estimate open' : leading + w.perMonth(total)
     review.textContent = labelTurns[keyOf()]?.review ? '' : price
-    detailView.setCost(price)
+    detailView.setCost(w.sample + ' · ' + price)
   }
 }
 

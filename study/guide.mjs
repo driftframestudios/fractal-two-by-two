@@ -190,7 +190,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   })
   scrub.addEventListener('input',()=>go(scrub.valueAsNumber-1))
   function intervene(e) {
-    if (host.hidden || host.contains(e.target) || e.target.closest('[data-do=guide],[data-copy-view]')) return
+    if (host.hidden || host.contains(e.target) || e.target.closest('[data-do=guide]')) return
     if (e.type==='keydown' && ['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key)) return
     if (active()) take()
     else if (!origin && e.type==='click') {host.hidden=true;render()}

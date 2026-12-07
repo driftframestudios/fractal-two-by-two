@@ -1,6 +1,8 @@
 # Share a view
 
-Choose **Copy view link** in Workspace, below the Showcase picture, in the Guide or inside a production tool. A colleague opens the same reading and accepted cube choice. They can also paste a link from this site into **Open a decision link**. To include financial assumptions, explicitly select **Include accepted work and investment assumptions** under **Rules and sharing**. Until then, the recipient uses the example rates and workload. Browser Back and Forward restore the sender’s locally accepted assumptions.
+Copy the address from your browser or use its Share menu. The link opens the current reading and the accepted cube choice. In **Rules and sharing**, **Copy decision link** opens the underlying decision on the cube. Paste either kind of link into **Open a decision link** to use it in this tab.
+
+By default, recipients see the example rates and workload. Choose **Include accepted work and investment assumptions** in **Rules and sharing** to include your figures in both links. When someone opens a link with figures, the tab keeps them through reload and browser history. The recipient can choose to include them again before forwarding the address.
 
 | Reading | Address example |
 | --- | --- |
@@ -17,4 +19,4 @@ The optional projection is `cube`, `square` or `isometric`. A tool or Guide open
 
 The versioned `#scenario=` fragment identifies accepted decisions and their return route. Unapplied edits, camera motion, pointer focus, passwords, unknown query parameters, private report files and Guide playback are excluded from a copied view. A report link opens the current scenario summary. Export a frozen report when a colleague needs that particular record. Unknown view choices reopen Workspace and explain the recovery. Canonical and social-preview links continue to identify the public site.
 
-A choice link opens the accepted quadrant in the scenario fragment. Click an activity to pin it. **See implementation and checks** opens the final panel. A shared link can select the task, implementation, alternative or verification reading (`case`, `implementation`, `alternative`, `check`). The technical vocabulary and open technical details can travel with an explicit reading. Hover, individual slice positions and unfinished assumptions stay local. **Copy view link** sits beside **Back to cube** in Workspace and below the picture in Showcase. Browser Back retraces pins and implementation readings. An unavailable activity keeps the accepted outcome on its working cube.
+A choice link opens the accepted quadrant in the scenario fragment. Choose an activity to keep its explanation in view. **See implementation and checks** opens the final panel. A shared link can select the task, implementation, alternative or verification reading (`case`, `implementation`, `alternative`, `check`). The technical vocabulary and open technical details can travel with an explicit reading. Hover, individual slice positions and unfinished assumptions stay local. Browser Back retraces pins and implementation readings. An unavailable activity keeps the accepted outcome on its working cube.

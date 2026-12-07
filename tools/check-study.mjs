@@ -13,6 +13,7 @@ try {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(url.href)
+  await page.locator('.rig [data-square=review]').waitFor()
   const click = selector => page.locator(selector + ':visible').click()
   const command = name => click('[data-do=' + name + ']')
 
@@ -137,6 +138,7 @@ try {
   assert.equal(png.toString('ascii',1,4),'PNG')
   assert.ok(png.readUInt32BE(20) > png.readUInt32BE(16),'The labeled picture needs room above the square for the question and axes')
   await page.goto(url.href)
+  await page.locator('.rig [data-square=review]').waitFor()
   await page.emulateMedia({reducedMotion:'reduce'})
   await command('areas');await click('[data-destination=data]');await command('close-areas')
   for (let turn=0;turn<3;turn++) await click('.mast [data-slice=bottom]')

@@ -108,7 +108,7 @@ function ToolPanel({tool, scene, close}: ToolProps & {tool: ProductionTool}) {
     else close()
   }}>
     <h2 id="production-tool-title" tabIndex={-1} ref={heading}>{tool.label}</h2>
-    <button type="button" onClick={close}>Close</button> <button type="button" data-copy-view="">Copy view link</button>
+    <button type="button" onClick={close}>Close</button>
     {panel.status === 'loading' && <p role="status">Opening {tool.label}…</p>}
     {panel.status === 'failed' && <ToolFailure retry={retry} tried={attempt>0}/>}
     {panel.status === 'ready' && <ToolBoundary key={attempt} retry={retry} tried={attempt>0}>
