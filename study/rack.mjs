@@ -4,7 +4,7 @@ import {mountDials} from './dials.mjs'
 export function mountRack(form, labels) {
   const strip = form.querySelector('.inputs')
   const slots = [...strip.children]
-  const groups = [labels.rate, labels.pace, labels.monthly]
+  const groups = () => [labels.rate, labels.pace, labels.monthly]
   const nav = document.createElement('nav')
   nav.className = 'rack-nav'
   nav.setAttribute('aria-label',labels.rack)
@@ -29,7 +29,7 @@ export function mountRack(form, labels) {
   }
   function indicate() {
     const index = slots.indexOf(currentInstrument())
-    nav.querySelector('span').textContent = groups[index]
+    nav.querySelector('span').textContent = groups()[index]
     prev.disabled = index === 0
     next.disabled = index === slots.length - 1
   }
@@ -48,10 +48,10 @@ export function mountRack(form, labels) {
     const host = document.createElement('div')
     precision.after(host)
     return mountDials({
-      host, precision, label:labels[name], minimum:Number(precision.min),
+      host, precision, label:() => labels[name], minimum:Number(precision.min),
       increments:i ? [5,1] : [10,5],
       captionFor:i ? labels.paceStep : labels.rateStep,
-      valueText:i ? labels.hourlyPace : labels.hourlyRate,
+      valueText:i ? n => labels.hourlyPace(n) : n => labels.hourlyRate(n),
       read:() => ({token:session,raw:precision.value,amount:precision.valueAsNumber}),
       write:(token,raw) => { if (token === session) enter(precision,raw) }
     })
@@ -66,6 +66,9 @@ export function mountRack(form, labels) {
   const slider = fader.querySelector('input')
   slider.addEventListener('input', () => enter(volume,slider.value))
   function refresh() {
+    indicate()
+    nav.setAttribute('aria-label',labels.rack)
+    fader.querySelector('label').textContent=labels.fader
     for (const dial of dials) dial.refresh()
     const n = volume.valueAsNumber
     slider.disabled = !Number.isSafeInteger(n) || n < 0

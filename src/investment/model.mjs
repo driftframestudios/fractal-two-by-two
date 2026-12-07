@@ -1,4 +1,4 @@
-import {product,quotient,reviews,effectivePace} from './contract.mjs'
+import {product,quotient,reviews,effectivePace,setupFor} from './contract.mjs'
 
 const formatter=new Intl.NumberFormat('en-US',{maximumFractionDigits:0})
 export const number = value => value===null ? 'Open' : formatter.format(value)
@@ -15,6 +15,12 @@ export function sumKnown(rows) {
 const sum=(...ns)=>ns.includes(null)?null:ns.reduce((a,b)=>a+b,0)
 const share=n=>n===null?null:n/100
 const row=(id,label,value,basis,edit)=>({id,label,value,basis,edit})
+export function workUnits(i) {
+  const setup=setupFor(i)
+  if(!setup)return {unit:'requests',single:'request',work:'Replies checked',checked:'replies checked',one:'reply checked',incoming:'Incoming requests'}
+  return {unit:setup.unit,single:setup.singular,work:setup.work,checked:setup.work.toLowerCase(),one:setup.singular+' checked',incoming:'Incoming '+setup.unit}
+}
+
 export function humanWork(work,investment) {
   const {human:h,operating:o,funding:f}=investment
   const demand=reviews(o), effective=effectivePace(h,work)
@@ -24,61 +30,78 @@ export function humanWork(work,investment) {
   const secondCost=product(secondHours,h.secondRate)
   const totalHours=sum(hours,secondHours), totalCost=sum(cost,secondCost)
   const gap=totalHours===null || f.fundedHours===null ? null : Math.max(0,totalHours-f.fundedHours)
-  return {demand,effective,hours,cost,costPerReview,minutesPerPaidReview:quotient(60,effective),
+  // Include the expected second pass before counting whole cases a team can cover.
+  const rework=product(share(h.secondShare),h.secondMinutes,1/60)
+  const capacity=f.fundedHours===0 || effective===0?0:quotient(product(f.fundedHours,effective),sum(1,product(rework,effective)))
+  const fundedCapacity=capacity===null?null:Math.floor(capacity)
+  return {demand,effective,hours,cost,costPerReview,fundedCapacity,minutesPerPaidReview:quotient(60,effective),
     batchCost:product(quotient(totalCost,o.incoming),1000),secondDemand,secondHours,secondCost,totalHours,totalCost,
     blendedCost:quotient(totalCost,demand),gap,
-    status:demand===null ? 'Enter incoming requests and the share with replies checked.' : demand>0 && effective===0 ? 'Reply checking needs capacity. Enter a positive effective pace.' :
-    demand>0 && h.basis==='productive' && h.utilization===null ? 'Enter the share of paid time available for checking replies.' :
-    demand>0 && effective===null ? 'Enter the reply checking pace to estimate paid hours.' : cost===null ? 'Enter the loaded cost per paid hour.' : ''}
+    status:demand===null ? 'Enter the incoming volume and the share checked.' : demand>0 && effective===0 ? 'This work needs capacity. Enter a positive effective pace.' :
+    demand>0 && h.basis==='productive' && h.utilization===null ? 'Enter the share of paid time available for checks.' :
+    demand>0 && effective===null ? 'Enter a checking pace to estimate paid hours.' : cost===null ? 'Enter the loaded cost per paid hour.' : ''}
 }
 export function operatingReceipt(work,investment) {
-  const o=investment.operating,human=humanWork(work,investment)
+  const o=investment.operating,human=humanWork(work,investment),setup=setupFor(investment),u=workUnits(investment)
   const calls=product(o.incoming,o.cacheShare===null?null:1-share(o.cacheShare))
   const inputBilled=product(calls,o.inputTokens),outputBilled=product(calls,o.outputTokens)
   const input=product(inputBilled,o.inputPrice,1/1e6),output=product(outputBilled,o.outputPrice,1/1e6)
   const model=sum(input,output), lookups=product(calls,share(o.retrievalShare))
-  const rows=[
+  const service=investment.funding.pilot.recurring
+  const rows=setup?[
+    row('fixed',setup.service,service,'Monthly pilot service','funding.pilot.recurring')
+  ]:[
     row('input','Model input',input,quantity(inputBilled,'billed input tokens'),'operating.inputPrice'),
     row('output','Model output',output,quantity(outputBilled,'billed output tokens'),'operating.outputPrice'),
     row('retrieval','Retrieval',product(lookups,o.retrievalPrice,1/1000),quantity(lookups,'lookups on cache misses'),'operating.retrievalPrice'),
-    row('fixed','Infrastructure',o.infrastructure,'Fixed monthly service charge','operating.infrastructure'),
-    row('review','First check',human.cost,paidHours(human.hours)+' across '+quantity(human.demand,'replies checked','reply checked'),'human'),
-    row('rework','Second check',human.secondCost,paidHours(human.secondHours)+' across '+quantity(human.secondDemand,'second checks','second check'),'human.secondRate')
+    row('fixed','Infrastructure',o.infrastructure,'Fixed monthly service charge','operating.infrastructure')
   ]
+  rows.push(
+    row('review','First check',human.cost,paidHours(human.hours)+' across '+quantity(human.demand,u.checked,u.one),'human'),
+    row('rework','Second check',human.secondCost,paidHours(human.secondHours)+' across '+quantity(human.secondDemand,'second checks','second check'),'human.secondRate')
+  )
   const missingInputs=[]
   const missing=(path,label)=>{if (!missingInputs.some(r=>r.path===path)) missingInputs.push({path,label})}
   if(rows.some(r=>r.value===null)) {
     const {human:h}=investment
-    if (o.incoming===null) missing('operating.incoming','Incoming requests')
-    if (calls===null && o.cacheShare===null) missing('operating.cacheShare','Cache hit share')
-    if(input===null) {
-      if(o.inputTokens===null) missing('operating.inputTokens','Input tokens per call')
-      if(o.inputPrice===null) missing('operating.inputPrice','Input price per million tokens')
-    }
-    if(output===null) {
-      if(o.outputTokens===null) missing('operating.outputTokens','Output tokens per call')
-      if(o.outputPrice===null) missing('operating.outputPrice','Output price per million tokens')
-    }
-    if(rows[2].value===null) {
-      if(o.retrievalShare===null) missing('operating.retrievalShare','Retrieval share of model calls')
-      if(o.retrievalPrice===null) missing('operating.retrievalPrice','Retrieval price per 1,000 lookups')
-    }
-    if(o.infrastructure===null) missing('operating.infrastructure','Fixed infrastructure charge')
-    if(human.cost===null || human.secondCost===null) {
-      if(o.reviewShare===null) missing('operating.reviewShare','Share of requests with replies checked')
-      if(human.hours===null && !(human.effective>0)) {
-        if(h.basis==='productive' && h.utilization===null) missing('human.utilization','Paid time available for checking replies')
-        if(h.basis==='paid' && h.unit==='perHour') missing('human','Effective reply checking pace')
-        else if(h.entry===null || h.entry===0) missing('human.entry','Reply checking pace')
-        else if(h.basis==='productive' && h.utilization===0) missing('human.utilization','Paid time available for checking replies')
+    if (o.incoming===null) missing('operating.incoming',u.incoming)
+    if(setup && service===null)missing('funding.pilot.recurring',setup.service+' service cost')
+    if(!setup){
+      if (calls===null && o.cacheShare===null) missing('operating.cacheShare','Cache hit share')
+      if(input===null) {
+        if(o.inputTokens===null) missing('operating.inputTokens','Input tokens per call')
+        if(o.inputPrice===null) missing('operating.inputPrice','Input price per million tokens')
       }
-      if(human.cost===null && work.rate===null) missing('human','Loaded hourly cost')
+      if(output===null) {
+        if(o.outputTokens===null) missing('operating.outputTokens','Output tokens per call')
+        if(o.outputPrice===null) missing('operating.outputPrice','Output price per million tokens')
+      }
+      if(rows[2].value===null) {
+        if(o.retrievalShare===null) missing('operating.retrievalShare','Retrieval share of model calls')
+        if(o.retrievalPrice===null) missing('operating.retrievalPrice','Retrieval price per 1,000 lookups')
+      }
+      if(o.infrastructure===null) missing('operating.infrastructure','Fixed infrastructure charge')
+    }
+    if(human.cost===null || human.secondCost===null) {
+      if(o.reviewShare===null) missing('operating.reviewShare','Share of '+u.unit+' checked')
+      if(human.hours===null && !(human.effective>0)) {
+        if(h.basis==='productive' && h.utilization===null) missing('human.utilization','Paid time available for checks')
+        if(h.basis==='paid' && h.unit==='perHour') missing(setup?'work.pace':'human','Effective checking pace')
+        else if(h.entry===null || h.entry===0) missing('human.entry','Checking pace')
+        else if(h.basis==='productive' && h.utilization===0) missing('human.utilization','Paid time available for checks')
+      }
+      if(human.cost===null && work.rate===null) missing(setup?'work.rate':'human','Loaded hourly cost')
       if(human.secondCost===null) for(const [name,label] of [['secondShare','Second check share'],['secondMinutes','Minutes per second check'],['secondRate','Second reviewer rate']])
         if(h[name]===null) missing('human.'+name,label)
     }
   }
   let prompt=''
-  if (model>0 && human.totalCost!==null && o.reviewMultiple!==null && human.totalCost>model*o.reviewMultiple)
+  if(setup){
+    const pilot=investment.funding
+    prompt=human.fundedCapacity===null?'Enter available hours and time per check to see funded capacity.':
+      'Funded capacity · '+quantity(human.fundedCapacity,u.unit,u.single)+' per month within '+paidHours(pilot.fundedHours)+'.'
+  }
+  else if (model>0 && human.totalCost!==null && o.reviewMultiple!==null && human.totalCost>model*o.reviewMultiple)
     prompt='Reply checking costs exceed '+number(o.reviewMultiple)+' times model use. Which incoming cases need a person?'
   else if(model===0) prompt='Model use costs $0 under these assumptions. Checking replies requires '+paidHours(human.totalHours)+' a month.'
   else if(model===null) prompt='Model pricing is open. The known charges and reply checking hours remain available.'

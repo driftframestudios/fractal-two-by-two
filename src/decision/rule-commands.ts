@@ -1,4 +1,5 @@
 import {catalog} from './catalog.ts'
+import {setupTurns} from './setup.ts'
 import {frameAt, reduceScenario} from './reducer.ts'
 import {admitRule, mapRule, type Rule} from './rules.ts'
 import {failure, isRecord, success, type Result, type Scenario} from './types.ts'
@@ -23,7 +24,12 @@ export function applyRule(s:Scenario,raw:unknown):Result<Scenario> {
   } else {
     const selections={...next.selections};delete selections[from.pair];next={...next,selections}
   }
-  const rules={...next.rules};if(from.pair!==pair)delete rules[from.pair];rules[pair]=rule
+  // A rule that spans several squares can be the only reading of a setup turn.
+  // Keep it on that turn when a new rule maps to a different comparison.
+  const rules={...next.rules}
+  const isSetupTurn=s.setup && setupTurns(s.setup).some(t=>t.pair===from.pair)
+  if(from.pair!==pair && !isSetupTurn)delete rules[from.pair]
+  rules[pair]=rule
   return success({...next,rules})
 }
 export function reflectCubeChoice(s:Scenario,pair:string,choice:string):Scenario {

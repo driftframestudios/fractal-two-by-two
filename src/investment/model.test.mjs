@@ -96,6 +96,35 @@ test('The pilot buys only uncovered capacity, keeps unpriced training open and f
 
 import {engineeringPlan} from '../../study/field-guide.mjs'
 import {captureReport,sectionRows,reportHtml} from './report.mjs'
+import {setups} from '../../study/engineering/setups.mjs'
+test('Payment approval prices every receipt while a frozen dispatch pilot keeps its staffing, turns and reading',()=>{
+  const decision=createDecisionStore({investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}})
+  const s=createInvestmentStore({decisionStore:decision})
+  const use=variant=>decision.dispatch({type:'apply-setup',setup:{version:1,example:'receipts',variant,topic:'recall'},inputs:setups.receipts.a})
+  assert.equal(use(0).ok,true)
+  const dispatch=s.getSnapshot()
+  assert.equal(dispatch.receipt.total,4080)
+  assert.equal(dispatch.receipt.human.fundedCapacity,1440)
+  assert.deepEqual([dispatch.funding.pilot.gap,dispatch.funding.pilot.monthlyFundedValue,dispatch.funding.pilot.total],[12,2880,6600])
+  s.save(captureReport(dispatch))
+  assert.equal(use(1).ok,true)
+  const payment=s.getSnapshot()
+  assert.deepEqual([payment.receipt.human.demand,payment.funding.pilot.hours,payment.funding.pilot.total],[12000,400,67800])
+  assert.equal(payment.funding.baseline.total,6600)
+  const html=reportHtml(payment.frozen,'briefing')
+  assert.match(html,/Route exceptions/)
+  assert.match(html,/learn\.html#field-receipts-recall/)
+  assert.match(html,/\$6,600/)
+  assert.equal(payment.frozen.engineeringPlan,null)
+  const invalid=structuredClone(payment.investment)
+  invalid.operating.reviewShare=15
+  assert.throws(()=>decodeInvestment(invalid),/every receipt/)
+  s.edit('funding.pilot.recurring',null)
+  assert.equal(s.getSnapshot().preview.receipt.total,null)
+  assert.equal(s.getSnapshot().preview.funding.pilot.total,null)
+  assert.equal(s.getSnapshot().funding.pilot.total,67800)
+})
+
 test('A saved briefing keeps the decision, its conditions and the original paid-hour comparison through later edits',()=>{
   const codec={investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}}
   const shared=createDecisionStore(codec),s=createInvestmentStore({decisionStore:shared})

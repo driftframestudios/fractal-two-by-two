@@ -17,6 +17,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
   announce.className='view-route-notice';announce.setAttribute('role','status');announce.hidden=true;root.after(announce)
   const note=(message?:string)=>{announce.textContent=message??'';announce.hidden=!message}
   function buttonFor(tool:string,route:ViewRoute) {
+    if(tool==='setup')tool='field'
     const selector=route.from==='choice' && tool==='field'?'.point-card':baseView(route).view==='showcase'?'.presentation-tools':'.lab-tools'
     return root.querySelector<HTMLElement>(selector+' [data-tool='+tool+']')??root
   }
@@ -48,7 +49,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
         try{win.history.replaceState(win.history.state,'',viewAddress(here,route,here.hash).href)}catch {/* The decision remains available. */}
       }
       displayView(route)
-      const tool=route.view==='rules'||route.view==='engineering'||route.view==='cost'?toolFor[route.view]:null
+      const tool=route.setup?'setup':route.view==='rules'||route.view==='engineering'||route.view==='cost'?toolFor[route.view]:null
       if(tool!==previousTool || (tool && opener)){
         toolOpener=tool?(opener??buttonFor(tool,route)):undefined
         tools.reveal(tool,toolOpener)
@@ -92,7 +93,9 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
       // Open the selected activity even when the pointer has moved to another tile.
       const method=origin?.activity??(opener.closest('.point-card')?scene.describe().activityId:undefined)
       const actual=scene.engineeringReading(method)
-      if(actual)next={...next,...actual}
+      const accepted=session.store.getSnapshot().setup
+      if(accepted && !method)next={...next,topic:accepted.topic,example:accepted.example}
+      else if(actual)next={...next,...actual,...(accepted?{example:accepted.example}:{})}
     }
     navigate(next,opener)
   })

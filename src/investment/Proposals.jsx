@@ -3,16 +3,24 @@ import {PreviewCube} from './PreviewCube.jsx'
 import {Field,Grid,Group,Metric} from './fields.jsx'
 import {presets} from './proposals.mjs'
 import {money,paidHours} from './model.mjs'
-import {product} from './contract.mjs'
+import {product,setupFor} from './contract.mjs'
 
 export function Proposals({s,store}) {
   const v=s.preview??s,c=v.investment.change
+  const setup=setupFor(s.investment)
   const field=(path,label,props)=><Field {...{s,store,path,label,...props}}/>
   return <>
     <p className="iw-intro">Try a change against revision {s.revision}. The cube and accepted receipt keep their current assumptions until you apply it.</p>
     {s.preview && <PreviewCube s={s}/>}
-    <div className="iw-preset-grid">{Object.entries(presets).map(([id,p])=><button type="button" className="iw-preset" key={id} disabled={Boolean(s.preview)} onClick={()=>store.stage(id)}>
-      <small>{p.kind} · v1</small><strong>{p.label}</strong><span>{p.summary}</span></button>)}</div>
+    {setup?<div className="iw-preset-grid">
+      <button type="button" className="iw-preset" disabled={Boolean(s.preview)} onClick={()=>store.openSetup()}>
+        <small>{setup.policy}</small><strong>Change circumstances</strong><span>Compare {setup.variants[0].name} and {setup.variants[1].name} on the cube.</span>
+      </button>
+      <button type="button" className="iw-preset" disabled={Boolean(s.preview)||v.receipt.human.totalHours===null} onClick={()=>store.edit('funding.fundedHours',Math.ceil(v.receipt.human.totalHours),{label:'Cover all planned checks'})}>
+        <small>Capacity</small><strong>Cover all planned checks</strong><span>Try setting aside enough paid hours from an existing budget. Confirm the allocation with the {setup.owner.toLowerCase()}.</span>
+      </button>
+    </div>:<div className="iw-preset-grid">{Object.entries(presets).map(([id,p])=><button type="button" className="iw-preset" key={id} disabled={Boolean(s.preview)} onClick={()=>store.stage(id)}>
+      <small>{p.kind} · v1</small><strong>{p.label}</strong><span>{p.summary}</span></button>)}</div>}
     {s.preview && <p className="iw-note">Apply or cancel the current preview to start a different example.</p>}
     <Group title="Plan the change with the team">
       <Grid>{field('change.people','Affected people',{kind:'text'})}{field('change.process','Process that changes',{kind:'text'})}

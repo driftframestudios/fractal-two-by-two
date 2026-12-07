@@ -3,6 +3,8 @@ import {decisionScene} from '../../study/scene.mjs'
 import {initialInvestment,decodeInvestment,acceptRack,validatePair} from '../investment/contract.mjs'
 import type {SceneSnapshot} from '../decision/scene.ts'
 import {adoptGuide} from './adopt'
+import {mountSetupNavigation} from './setup-navigation'
+import {setups} from '../../study/engineering/setups.mjs'
 import {humanWork,money,paidHours} from '../investment/model.mjs'
 const options={investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}}
 
@@ -15,12 +17,14 @@ export function session():Session {
   document.body.append(parking)
   mountDecisionTools(parking,decisionScene,store=>{
     running={store,parking,editor:parking.querySelector('.decision-tools')!}
+    mountSetupNavigation(document.querySelector<HTMLElement>('#decision-stage')!,store)
     const reviewTotals=()=>{
       const s=store.getSnapshot(),i=decodeInvestment(s.investment ?? initialInvestment())
       if (i.human.secondShare===0) {decisionScene.setReviewTotals();return}
       const h=humanWork(s.work,i)
-      decisionScene.setReviewTotals({reading:'Checking AI replies · all passes · '+paidHours(h.totalHours)+' · '+money(h.totalCost)+' per month',
-        amount:h.totalCost===null?'Reply checking estimate open':money(h.totalCost)+' / month'})
+      const label=s.setup?setups[s.setup.example].work:'Checking AI replies'
+      decisionScene.setReviewTotals({reading:label+' · all passes · '+paidHours(h.totalHours)+' · '+money(h.totalCost)+' per month',
+        amount:h.totalCost===null?'Estimate open':money(h.totalCost)+' / month'})
     }
     reviewTotals()
     store.subscribe(reviewTotals)

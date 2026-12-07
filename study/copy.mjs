@@ -9,6 +9,8 @@ const impact = axis('impact', 'Error blast radius', high, low)
 const determinism = axis('determinism', 'Determinism', high, low)
 const verification = axis('verification', 'Verification effort', high, low)
 
+export const swatches = ['tiffany', 'cobalt', 'gold', 'coral']
+
 export const areas = {
   use: {
     label:'AI use cases', short:'Use cases', prompt:'Who checks the work?',
@@ -207,7 +209,7 @@ const whole = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0})
 const cost = value => value > 0 && value < 1 ? words.small : '$' + whole.format(value)
 
 /** @param {{rate: number, pace: number, monthly: number}} values */
-export function estimate({rate, pace, monthly}) {
+export function estimate({rate, pace, monthly}, descriptor) {
   if (!Number.isFinite(monthly) || monthly < 0 || monthly>Number.MAX_SAFE_INTEGER) return {invalid:words.needAmount}
   if (!Number.isFinite(pace) || pace <= 0 || pace>Number.MAX_SAFE_INTEGER) return {invalid:words.needPace}
   const hours = monthly / pace
@@ -216,23 +218,23 @@ export function estimate({rate, pace, monthly}) {
   const total = cost(rate * hours)
   const perTask = rate / pace
   const unit = perTask > 0 && perTask < 1
-    ? cost(perTask * 1000) + ' per 1,000 replies checked'
-    : words.perReview(cost(perTask))
+    ? cost(perTask * 1000) + ' per 1,000 ' + (descriptor ? descriptor.unit : 'replies') + ' checked'
+    : descriptor ? cost(perTask) + ' per ' + descriptor.singular + ' checked' : words.perReview(cost(perTask))
   return {time, total, unit, reading: words.reading(time, total)}
 }
 
-export function timeChange(base, proposed) {
+export function timeChange(base, proposed, descriptor) {
   const delta = proposed.monthly / proposed.pace - base.monthly / base.pace
   const hours = Math.round(Math.abs(delta))
-  if (!hours) return Math.abs(delta) > 0 ? 'Time checking replies changes by under an hour a month.' : words.same
+  if (!hours) return Math.abs(delta) > 0 ? 'Time checking '+(descriptor?.unit || 'replies')+' changes by under an hour a month.' : descriptor ? 'Time checking '+descriptor.unit+' stays the same.' : words.same
   return words.moreTime(whole.format(hours), delta)
 }
 
-export function reviewChange(base, proposed) {
-  if (estimate(base).invalid || estimate(proposed).invalid) return 'Complete the reply checking assumptions to compare the change.'
+export function reviewChange(base, proposed, descriptor) {
+  if (estimate(base).invalid || estimate(proposed).invalid) return descriptor ? 'Complete the checking assumptions to compare the change.' : 'Complete the reply checking assumptions to compare the change.'
   const monthlyCost = work => work.rate * (work.monthly / work.pace)
   const delta = monthlyCost(proposed) - monthlyCost(base)
   const amount = Math.round(Math.abs(delta))
   const price = amount ? words.costChange(cost(amount), delta) : words.sameCost
-  return timeChange(base, proposed) + ' · ' + price
+  return timeChange(base, proposed, descriptor) + ' · ' + price
 }

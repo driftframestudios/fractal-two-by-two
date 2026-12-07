@@ -1,0 +1,20 @@
+#decision-stage .accepted-setup {
+  display:flex;flex-wrap:wrap;gap:var(--s8);align-items:center;padding:var(--s12) clamp(var(--s12),3cqi,var(--s32));
+  border-block:1px solid var(--line);margin-block:var(--s8);
+}
+#decision-stage .accepted-setup div {display:grid;margin-inline-end:auto;gap:var(--s4)}
+#decision-stage .accepted-setup span {color:var(--muted);font-size:.9rem}
+#decision-stage .accepted-setup button {font-size:.95rem;padding-inline:var(--s12)}
+#decision-stage .accepted-setup button[aria-pressed=true]::before {content:'✓ ';font-weight:700}
+#decision-stage .setup-drawer {flex:1 0 100%}
+#decision-stage .setup-matrix {color:var(--link)}
+#decision-stage:is(.presenting,.tour-layout) .accepted-setup,
+#decision-stage:has(.guide-shell:not([hidden])) :is(.accepted-setup,.setup-matrix,.setup-drawer),
+#decision-stage .accepted-setup[hidden] {display:none}
+@container (max-width:44rem){
+  #decision-stage .accepted-setup {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s8)}
+  #decision-stage .accepted-setup div {grid-column:1/-1}
+  #decision-stage .accepted-setup button {white-space:normal;min-width:0;padding-inline:var(--s4);overflow-wrap:anywhere}
+  #decision-stage .accepted-setup [data-edit-setup] {grid-column:span 2}
+}
+body:has(#production-tools:not([hidden]) .setup-preview) #decision-stage {display:none}

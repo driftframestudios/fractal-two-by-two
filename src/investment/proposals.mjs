@@ -51,7 +51,7 @@ export function candidate(base,id,operations) {
 }
 export function materialErrors(work,i) {
   const errors={}
-  if(i.human.unit==='minutes' && i.human.entry===0)errors['human.entry']='Enter a positive time per reply checked, or leave it open.'
+  if(i.human.unit==='minutes' && i.human.entry===0)errors['human.entry']='Enter a positive time per check, or leave it open.'
   if(i.human.standing==='sample' && !i.human.source.trim())errors['human.source']='Name the source and window for this sample.'
   if(i.risk.coverageStanding==='observed' && !i.risk.source.trim())errors['risk.source']='Name the source for the supplied observation.'
   if(i.risk.incidentBasis==='records' && !i.risk.incidentSource.trim())errors['risk.incidentSource']='Name the evidence that supports avoided days.'

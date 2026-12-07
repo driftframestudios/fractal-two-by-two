@@ -1,7 +1,8 @@
 import React from 'react'
 import {Field,Group,Grid,Metric,Table} from './fields.jsx'
-import {lenses} from './funding.mjs'
-import {choices,money,netReading,number,quantity} from './model.mjs'
+import {setupFor} from './contract.mjs'
+import {lenses,decisionLens} from './funding.mjs'
+import {choices,money,netReading,number,quantity,paidHours} from './model.mjs'
 import {methods,periods,readings} from '../../study/methods.mjs'
 
 export function Segment({label,value,options,onChange}) {
@@ -14,8 +15,24 @@ export function Brief({s,store}) {
   const field=(path,label,props)=><Field {...{s,store,path,label,...props}}/>
   const persona=s.context.persona??'Business leadership'
   const engineer=/engineer|technical/i.test(persona)
-  const lens=lenses[s.lens]??lenses[i.lens]
-  const sections={
+  const setup=setupFor(i),lens=decisionLens(s.lens,setup)
+  const pilot=p.funding.pilot,h=p.receipt.human
+  const sections=setup?{
+    observation:<article key="obs" className="iw-reading"><small>{setup.work} · {i.human.standing==='sample'?'supplied pace':'planning assumption'}</small>
+      <h4>{quantity(h.demand,setup.unit,setup.singular)} per month</h4>
+      <p>{i.operating.reviewShare===null?'Share open':number(i.operating.reviewShare)+'% of incoming '+setup.unit} · {quantity(h.effective,'checks per paid hour','check per paid hour')}</p>
+      <p className="iw-note">{i.human.source||'Source open'}</p></article>,
+    impact:<article key="impact" className="iw-reading"><small>Additional pilot funding · {quantity(i.funding.months,'months','month')}</small>
+      <h4>{pilot.complete?money(pilot.total):money(pilot.known)+' known'}</h4>
+      <p>{paidHours(pilot.hours)} of checks each month. {paidHours(pilot.funded)} funded. Staffing above that allocation costs {money(pilot.extra)} a month.</p>
+      <p className="iw-note">{setup.service} · {money(i.funding.pilot.recurring)} per month</p></article>,
+    checkpoint:<article key="checkpoint" className="iw-reading"><small>{setup.owner}</small>
+      <h4>{setup.choice.name}</h4><p>{setup.choice.step.why}</p>
+      <p className="iw-note">{r.checkpoint}</p></article>,
+    people:<article key="people" className="iw-reading"><small>People and adoption</small>
+      <h4>{i.change.people||'People open'}</h4><p>{i.change.support||'Agree who will handle exceptions and when to call the decision owner.'}</p>
+      <p className="iw-note">Readiness evidence · {i.change.readiness||'Open'}</p></article>
+  }:{
     observation:<article key="obs" className="iw-reading"><small>Coverage observation · {r.coverageStanding==='observed'?'visitor-supplied':'illustrative inventory'}</small>
       <h4>{number(r.covered)} of {number(r.eligible)} hosts</h4><p>{r.observation}. {r.scope}.</p>
       <p className="iw-note">{r.source || 'Source open'} · {r.window || 'Window open'}</p></article>,
@@ -34,6 +51,10 @@ export function Brief({s,store}) {
     {s.lens!==s.investment.lens && <button type="button" className="iw-secondary" onClick={()=>store.acceptLens()}>Use this lens in the shared scenario</button>}
     <div className="iw-prompt"><small>{lens.label}</small><h4>{lens.question}</h4></div>
     <div className="iw-readings">{order.map(k=>sections[k])}</div>
+    {setup?<Group title="Pilot checkpoint">
+      <p>{setup.q}</p>
+      <Grid>{field('risk.checkpoint','Question to resolve before expanding',{kind:'text',wide:true})}</Grid>
+    </Group>:<>
     <p className="iw-note">Baseline · Manual maintenance and exception handling. Dependency · {r.dependency}</p>
     <Group title="Compare the annual risk trade-off">
       <Table caption="Options for the service owner" headers={['Option','Action and evidence']} rows={Object.values(choices).map(c=>[c.label,c.detail])}/>
@@ -69,6 +90,7 @@ export function Brief({s,store}) {
       <p>{readings[reading][1]}</p><Table caption="SECOM test records · 2008" headers={['Observation window',reading==='rate'?'Share failed':'Failed tests','Failed / tested']} numeric={[1,2]} rows={periods.map(row=>[row.name,reading==='rate'?number(100*row.failed/row.tested)+'%':number(row.failed),number(row.failed)+' / '+number(row.tested)])}/>
       <p className="iw-note">July covers part of the month. <a href={methods.workload.url} target="_blank" rel="noreferrer">{methods.workload.reference}</a></p>
     </Group>
+    </>}
     <button type="button" className="iw-inline" onClick={()=>store.open('proposals')}>Prepare change work for this decision →</button>
   </>
 }

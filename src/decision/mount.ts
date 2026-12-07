@@ -1,3 +1,6 @@
+import {setups} from '../../study/engineering/setups.mjs'
+import {topicNames} from '../../study/field-location.mjs'
+import {setupTurns} from './setup.ts'
 import {downloadText} from './file.ts'
 import {architectureFor} from './architecture.ts'
 import {catalog, cellFor, projectFrame} from './catalog.ts'
@@ -32,6 +35,7 @@ export function bindDecisionScene(scene: DecisionScene, store: DecisionStore) {
 }
 const staticUI = `
   <h2>Decision and sharing</h2>
+  <p data-setup hidden></p>
   <p data-accepted aria-live="polite"></p>
   <label>Reading for <select data-role><option value="business">Business</option><option value="engineering">Engineering</option></select></label>
   <p data-reading></p>
@@ -40,6 +44,7 @@ const staticUI = `
     <p>Share this view from the browser address bar. Copy a decision link to open the selected square on the cube.</p>
     <ol data-trail aria-label="Decision route"></ol>
     <label><input type="checkbox" data-assumptions> Include accepted work and investment assumptions</label>
+    <p data-setup-share hidden>Sharing the choices alone opens the scenario with its example figures. Include assumptions to share the figures you accepted.</p>
     <p>This setting applies to both links. Unfinished edits stay in this tab.</p>
     <div class="decision-actions"><button type="button" data-copy>Copy decision link</button><button type="button" data-save>Save scenario file</button></div>
     <label data-link-label hidden>Decision link <input type="text" readonly data-link></label>
@@ -70,6 +75,12 @@ export function mountDecisionTools(container: HTMLElement, scene: DecisionScene,
     clearLink()
     const frame=frameAt(state),pair=catalog.pairs.get(frame.pair)!, choice=cellFor(pair,frame.outcome)
     role.value=state.role;share.checked=browser.sharesAssumptions()
+    const ref=state.setup,context=get('[data-setup]')
+    context.hidden=get('[data-setup-share]').hidden=!ref
+    if(ref) {
+      const c=setups[ref.example]
+      context.textContent=[c.name,c.variants[ref.variant].name,topicNames[ref.topic],state.exampleFigures?'Example figures':''].filter(Boolean).join(' · ')
+    }
     const condition=choice && [choice.x,choice.y].map(e=>{
       const axis=catalog.axes.get(e.dimension)!
       return axis.label+' · '+axis.endpoints.find(([v])=>v===e.value)![1]
@@ -77,7 +88,8 @@ export function mountDecisionTools(container: HTMLElement, scene: DecisionScene,
     get('[data-accepted]').textContent=catalog.areas.get(frame.area)!.label+' · '+(choice ? choice.outcome.title+' · '+condition : 'Choose a square.')
     const architecture=architectureFor(frame.pair,frame.outcome)
     const view=projectFrame(frame)
-    get('[data-reading]').textContent=state.role==='business' ? (choice?.outcome.reading || pair.prompt) :
+    const planned=ref && setupTurns(ref).find(t=>t.pair===frame.pair && t.outcome===frame.outcome)
+    get('[data-reading]').textContent=state.role==='business' ? (planned?.why ?? choice?.outcome.reading ?? pair.prompt) :
       (choice ? (architecture?.mechanism || choice.outcome.reading)+' Check the conditions under '+view.columns.label+' and '+view.rows.label+'.' : pair.prompt)
     const element=get('[data-architecture]')
     element.hidden=!architecture

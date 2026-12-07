@@ -21,7 +21,7 @@ Run `node tools/prepare-identity.mjs` after changing shared readings or metadata
 
 ## Maintain the Engineering guide
 
-Edit [scenario requirements](study/engineering/), [shared checks](study/engineering/topics.mjs), [public links](study/engineering/paths.mjs) and [route identities](study/field-location.mjs) at their source. Preserve links to older topics. Keep an example’s ranked unit, eligible population, cutoff, source and decision owner together. A report receives a proposed plan only when a visitor selects one. Keep scores, traces and staffing figures with their actual observations or user inputs. Regenerate the learning page and verify the originating activity after a shared view reopens.
+Edit [scenario requirements](study/engineering/), [shared checks](study/engineering/topics.mjs), [public links](study/engineering/paths.mjs) and [route identities](study/field-location.mjs) at their source. Keep [scenario turns and assumptions](study/engineering/setups.mjs) aligned with the decision catalog and [shared funding calculation](src/investment/setup-budget.mjs). Preserve links to older topics. Keep an example’s ranked unit, eligible population, cutoff, source and decision owner together. A report receives a proposed plan only when a visitor selects one. Keep scores, traces and staffing figures with their actual observations or user inputs. Regenerate the learning page and verify the originating activity after a shared view reopens.
 
 ## Submit one reviewable outcome
 
