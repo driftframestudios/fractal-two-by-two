@@ -1,10 +1,10 @@
 import {catalog} from './catalog.ts'
 import {pathAt} from './reducer.ts'
-import type {Layout, Scenario, SceneCommand, Work} from './types.ts'
+import type {Layout, Role, Scenario, SceneCommand, Work} from './types.ts'
 
 export type {SceneCommand, Work}
 export interface SceneSnapshot {
-  area: string; comparison: string; selections: Record<string, string>; layouts: Record<string, Layout>; work: Work
+  area: string; comparison: string; role: Role; selections: Record<string, string>; layouts: Record<string, Layout>; work: Work
   paths: Record<string, {area: string; comparison: string; outcome: string; layout: Layout}[]>
 }
 export interface DecisionScene {
@@ -18,5 +18,5 @@ export function sceneSnapshot(s: Scenario): SceneSnapshot {
     if (!catalog.areas.has(area)) continue
     paths[area] = pathAt(s, area).map(({from}) => ({area: from.area, comparison: from.area === 'use' ? from.pair : s.comparison, outcome: from.outcome!, layout: {...from.layout}}))
   }
-  return {area: s.area, comparison: s.comparison, selections: {...s.selections}, layouts: structuredClone(s.layouts), work: {...s.work}, paths}
+  return {area: s.area, comparison: s.comparison, role:s.role, selections: {...s.selections}, layouts: structuredClone(s.layouts), work: {...s.work}, paths}
 }
