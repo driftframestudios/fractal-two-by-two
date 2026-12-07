@@ -1,0 +1,111 @@
+/* The Studio's Investment reading supplies the quiet rules and aligned amounts.
+   The cube supplies the type, theme, controls and decision context. See REUSE.md. */
+.iw-shell {
+  --iw-ink:var(--ink,#192d48); --iw-muted:var(--muted,#465b73);
+  --iw-surface:var(--panel,#fffdf8); --iw-ground:var(--stage,#f8f3e9);
+  --iw-line:color-mix(in srgb,var(--iw-ink) 28%,var(--iw-surface)); --iw-accent:var(--link,#22587a);
+  --iw-focus:var(--focus,#1646a7); --iw-font:var(--display,'Bricolage Grotesque',system-ui,sans-serif);
+  color:var(--iw-ink);font:450 1rem/1.45 var(--iw-font);
+}
+.iw-shell *, .iw-shell *::before, .iw-shell *::after {box-sizing:border-box}
+.iw-shell :is(button,input,select,summary) {font:inherit}
+.iw-shell :is(button,select,input[type="text"]) {min-height:44px;color:var(--iw-ink);border:1px solid var(--iw-line);background:var(--iw-surface);border-radius:.45rem}
+.iw-shell button {font-weight:630;padding:.48rem .78rem;cursor:pointer;line-height:1.2}
+.iw-shell button:disabled {opacity:.58;cursor:default}
+.iw-shell button:enabled:hover,.iw-shell summary:hover {border-color:var(--iw-accent);text-decoration:underline;text-underline-offset:.2em}
+.iw-shell :is(button,select,input,summary,a):focus-visible {outline:3px solid var(--iw-focus);outline-offset:3px}
+.iw-launch {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem 1.5rem;border-block-start:1px solid var(--iw-line);padding:1.05rem clamp(.8rem,3vw,2rem);background:var(--iw-surface)}
+.iw-launch nav,.iw-actions,.iw-report-controls {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.iw-launch p {font-variant-numeric:tabular-nums;margin:.2rem 0 0;font-size:1.02rem;font-weight:620}
+.iw-launch p span {padding-inline:.2rem;color:var(--iw-muted)}
+.iw-shell .iw-eyebrow,.iw-sheet .iw-badge,.iw-report-title small,.iw-prompt small {display:block;font-weight:730;font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;color:var(--iw-accent)}
+dialog.iw-sheet {position:fixed;inset:0 0 0 auto;margin:0;inline-size:min(46rem,57vw);max-inline-size:100%;block-size:100dvh;max-block-size:100dvh;padding:0;border:0;border-inline-start:1px solid var(--iw-line);background:var(--iw-surface);color:var(--iw-ink);box-shadow:-.7rem 0 3rem #08132c36;overflow:hidden;overflow-wrap:anywhere;font:inherit}
+dialog.iw-sheet[open] {display:flex;flex-direction:column}
+dialog.iw-sheet::backdrop {background:#0713294d}
+.iw-sheet .iw-head {display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.25rem 1.35rem .9rem;background:var(--iw-ground);border-block-end:1px solid var(--iw-line)}
+.iw-sheet .iw-head h3 {font:700 clamp(1.5rem,2.4vw,2rem)/1.08 var(--iw-font);margin:.38rem 0 .25rem;letter-spacing:-.035em}
+.iw-sheet .iw-head p {font-size:.94rem;margin:0;color:var(--iw-muted)}
+.iw-sheet .iw-close {flex:none}
+.iw-sheet .iw-tabs {display:flex;flex-wrap:wrap;gap:.12rem;padding:.35rem 1.1rem;border-block-end:1px solid var(--iw-line);flex:none}
+.iw-sheet .iw-tabs button {border:0;border-radius:0;background:transparent;border-block-end:3px solid transparent;color:var(--iw-muted);padding:.45rem .55rem}
+.iw-sheet .iw-tabs button[aria-current=page] {color:var(--iw-ink);border-block-end-color:var(--iw-accent)}
+.iw-sheet .iw-content {min-block-size:0;min-inline-size:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;flex:1 1 auto;padding:1.05rem 1.35rem 1.4rem;display:flex;flex-direction:column;align-items:stretch;gap:1rem}
+.iw-sheet .iw-content>* {flex:none;min-inline-size:0}
+.iw-sheet :is(p,ul,h4) {margin:0}
+.iw-sheet h4 {font-size:1.1rem;line-height:1.25;letter-spacing:-.015em}
+.iw-sheet .iw-group {border-block-start:1px solid var(--iw-line);border-block-end:1px solid var(--iw-line)}
+.iw-sheet .iw-group+.iw-group {margin-block-start:calc(-1rem - 1px)}
+.iw-sheet summary {cursor:pointer;list-style:revert;border:0;color:var(--iw-ink);padding:.7rem .15rem;min-height:44px;font-weight:660}
+.iw-sheet summary::marker {color:var(--iw-accent)}
+.iw-sheet .iw-group-body {padding:.2rem .1rem 1rem;display:grid;gap:1rem}
+.iw-sheet .iw-fields,.iw-sheet .iw-metrics,.iw-sheet .iw-readings,.iw-sheet .iw-preset-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem}
+.iw-sheet .iw-fields {align-items:start}
+.iw-sheet .iw-field {min-inline-size:0;display:grid;align-content:start;gap:.27rem}
+.iw-sheet .iw-field label,.iw-sheet .iw-range {font-size:.88rem;font-weight:650}
+.iw-sheet .iw-field :is(select,input) {width:100%;min-width:0;padding:.5rem .65rem;font-variant-numeric:tabular-nums;font-size:1rem;color:var(--iw-ink)}
+.iw-sheet .iw-field input[aria-invalid=true] {border:2px solid currentColor}
+.iw-sheet .iw-hint,.iw-sheet .iw-note,.iw-sheet .iw-reading small {font-size:.86rem;color:var(--iw-muted);line-height:1.4}
+.iw-sheet .iw-error {font-size:.91rem;font-weight:700;color:var(--iw-ink);text-decoration:underline dashed;text-underline-offset:.2em}
+.iw-sheet .iw-wide {grid-column:1/-1}
+.iw-sheet .iw-metrics {gap:.55rem}
+.iw-sheet .iw-metric {display:grid;align-content:start;gap:.18rem;padding:.8rem .9rem;border:1px solid var(--iw-line);border-radius:.5rem;background:var(--iw-ground)}
+.iw-sheet .iw-metric span,.iw-sheet .iw-metric small {font-size:.84rem;color:var(--iw-muted)}
+.iw-sheet .iw-metric strong {font:700 clamp(1.2rem,2.3vw,1.65rem)/1.15 var(--iw-font);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.iw-sheet .iw-table-wrap {width:100%;max-width:100%;min-width:0}
+.iw-sheet .iw-table {border-collapse:collapse;width:100%;border-spacing:0;table-layout:fixed;font-size:.92rem;line-height:1.32;font-variant-numeric:tabular-nums}
+.iw-sheet .iw-table caption {text-align:start;color:var(--iw-ink);font-weight:680;padding:0 0 .55rem}
+.iw-sheet .iw-table th,.iw-sheet .iw-table td {padding:.57rem .52rem;overflow-wrap:anywhere;vertical-align:top;border-block-end:1px solid var(--iw-line);text-align:start}
+.iw-sheet .iw-table thead th {color:var(--iw-muted);font-size:.79rem;font-weight:620;background:var(--iw-ground);border-block-start:1px solid var(--iw-line)}
+.iw-sheet .iw-table tbody th {font-weight:600}
+.iw-sheet .iw-table th:first-child,.iw-sheet .iw-table td:first-child {padding-inline-start:.24rem}
+.iw-sheet .iw-table .iw-num {text-align:end}
+.iw-sheet .iw-callout,.iw-sheet .iw-prompt,.iw-sheet .iw-report-title {border-inline-start:.25rem solid var(--iw-accent);padding:.6rem .85rem;background:var(--iw-ground)}
+.iw-sheet .iw-prompt h4,.iw-sheet .iw-report-title h4 {margin:.25rem 0;font-size:1.2rem}
+.iw-sheet .iw-issues {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.iw-sheet .iw-issues strong {flex-basis:100%}
+.iw-sheet .iw-primary,.iw-sheet .iw-segment button[aria-pressed=true]{background:var(--iw-ink);border-color:var(--iw-ink);color:var(--iw-surface)}
+.iw-sheet .iw-inline {color:var(--iw-accent);text-align:start;align-self:start;border:0;padding:.35rem 0;background:transparent}
+.iw-sheet .iw-secondary {justify-self:start}
+.iw-sheet .iw-foot {border-block-start:1px solid var(--iw-line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem .8rem;padding:.6rem 1.35rem max(.6rem,env(safe-area-inset-bottom));background:var(--iw-ground);font-size:.88rem;max-block-size:40dvh;overflow-y:auto;flex:none}
+.iw-sheet .iw-foot.iw-preview {align-items:baseline;justify-content:flex-start}
+.iw-sheet .iw-foot.iw-preview>strong {font-size:1rem}
+.iw-sheet .iw-preview .iw-actions {margin-inline-start:auto}
+.iw-sheet .iw-before {display:flex;gap:.75rem;flex-wrap:wrap;font-size:.85rem;font-variant-numeric:tabular-nums}
+.iw-sheet .iw-before b {color:var(--iw-ink)}
+.iw-sheet .iw-preview .iw-note,.iw-sheet .iw-preview .iw-error {flex-basis:100%}
+.iw-sheet .iw-draft-note {border:1px dashed var(--iw-line);border-radius:.45rem;padding:.55rem .75rem}
+.iw-sheet .iw-draft-note summary {font-size:.85rem}
+.iw-sheet .iw-draft-note ul {padding-inline-start:1rem;font-size:.86rem}
+.iw-sheet .iw-segment {display:flex;gap:.25rem;flex-wrap:wrap}
+.iw-sheet .iw-reading {display:grid;align-content:start;gap:.3rem;border-block-start:1px solid var(--iw-line);padding:.7rem 0}
+.iw-sheet .iw-reading p {font-size:.91rem}
+.iw-sheet .iw-preset {display:grid;align-content:start;gap:.35rem;text-align:start;padding:.8rem;line-height:1.35}
+.iw-sheet .iw-preset strong {font-size:1rem}
+.iw-sheet .iw-preset span,.iw-sheet .iw-preset small {color:var(--iw-muted);font-size:.85rem;font-weight:450}
+.iw-sheet .iw-check {display:flex;align-items:center;gap:.55rem;min-height:44px;cursor:pointer;font-weight:580}
+.iw-sheet .iw-check input {width:1.2rem;height:1.2rem;min-height:0;accent-color:var(--iw-accent);flex:none}
+.iw-sheet .iw-range {display:grid;gap:.25rem}
+.iw-sheet .iw-range input {width:100%;min-height:44px;accent-color:var(--iw-accent);touch-action:pan-y}
+.iw-sheet a {color:var(--iw-accent);text-underline-offset:.18em}
+.iw-sheet .iw-notice {font-size:.83rem;color:var(--iw-muted);padding:0 1.35rem .35rem;background:var(--iw-ground);flex:none}
+.iw-sheet .iw-notice:empty {padding:0}
+@media(max-width:760px) {
+  dialog.iw-sheet {inset:auto 0 0;width:100%;inline-size:100%;max-width:100%;block-size:92dvh;max-block-size:92dvh;border-inline-start:0;border-block-start:1px solid var(--iw-line);border-radius:1rem 1rem 0 0;box-shadow:0 -.5rem 2rem #08132c36}
+  .iw-sheet .iw-head {padding:.85rem .9rem .5rem}.iw-sheet .iw-tabs {padding:.18rem .55rem}
+  .iw-sheet .iw-tabs button {font-size:.87rem;padding:.4rem .42rem}
+  .iw-sheet .iw-content {padding:.8rem .85rem 1.2rem}
+  .iw-sheet .iw-foot {padding:.45rem .8rem max(.45rem,env(safe-area-inset-bottom))}
+  .iw-sheet .iw-table th,.iw-sheet .iw-table td {padding:.48rem .24rem}
+  .iw-sheet .iw-table {font-size:.86rem}
+  .iw-sheet .iw-readings,.iw-sheet .iw-fields {gap:.7rem}
+  .iw-sheet .iw-preview .iw-actions {margin-inline-start:0}
+}
+@media(max-width:390px) {
+  .iw-sheet .iw-fields,.iw-sheet .iw-preset-grid,.iw-sheet .iw-readings {grid-template-columns:1fr}
+  .iw-sheet .iw-metric {padding:.6rem}
+}
+@media(forced-colors:active) {
+  .iw-shell button:disabled {color:GrayText;opacity:1;border-color:GrayText}
+  .iw-sheet .iw-segment button[aria-pressed=true],.iw-sheet .iw-tabs button[aria-current=page] {border:2px solid Highlight}
+  .iw-sheet .iw-metric,.iw-sheet .iw-before {border-color:CanvasText}
+}

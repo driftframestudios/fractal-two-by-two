@@ -10,6 +10,13 @@ export const presets={
   'review-queue/v1':{label:'Review queue',kind:'Full example',summary:'100,000 incoming requests and a 10% monthly review sample. Restore the complete opening example.'},
   'staged-patching/v1':{label:'Staged patching',kind:'Full example',summary:'Open the production coverage example with 16 effective reviews per paid hour and an unfunded pilot.'}
 }
+export function cubeEffect(id) {
+  if(id==='review-queue/v1')return {area:'use',outcome:'review',label:'AI use cases · Review together',
+    commands:[{type:'browse',area:'use'},{type:'replace',pair:'task'},{type:'select',outcome:'review'}]}
+  if(id==='stage-pilot/v1' || id==='staged-patching/v1')return {area:'delivery',outcome:'plan',label:'Software delivery · Plan a rollout',
+    commands:[{type:'browse',area:'delivery'},{type:'select',outcome:'plan'}]}
+  return null
+}
 export function example(id) {
   const investment=initialInvestment(),work=initialWork()
   if (id==='staged-patching/v1') {

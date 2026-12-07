@@ -81,3 +81,23 @@ test('The pilot buys only uncovered capacity, keeps unpriced training open and f
   i.funding.pilot.training=null
   assert.equal(pilot().total,null);assert.equal(pilot().known,45500);assert.ok(pilot().missing.includes('Training'))
 })
+
+import {captureReport,sectionRows,reportHtml} from './report.mjs'
+test('A saved briefing keeps the decision, its conditions and the original paid-hour comparison through later edits',()=>{
+  const s=createInvestmentStore()
+  s.setContext({path:['AI use cases'],outcome:'Review together',conditions:'Low verification effort · Low determinism',
+    axes:[{label:'Verification effort',endpoints:['High','Low']},{label:'Determinism',endpoints:['High','Low']}],
+    matrixRows:[{row:'Low',column:'Low',outcome:'Review together'}]})
+  s.stage('review-pace/v1');s.apply()
+  s.setLens('finance/v1')
+  const report=captureReport(s.getSnapshot(),'2026-12-07T00:00:00Z')
+  s.save(report);s.acceptRack({pace:null})
+  const saved=s.getSnapshot().frozen
+  assert.equal(saved.headline,'125 more paid hours a month')
+  for(const format of ['briefing','evidence','report'])
+    assert.ok(sectionRows(saved,format,'work').some(row=>row.value==='$62,500 per month' && row.conditions.includes('determinism')))
+  assert.equal(saved.interpretation.activeLens,'finance/v1'); assert.equal(saved.matrix[0].conditions,'Low · Low')
+  assert.ok(Object.isFrozen(saved.assumptions.investment))
+  assert.match(reportHtml(saved),/625 paid hours/);assert.match(reportHtml(saved),/scope="col"/)
+  assert.equal(captureReport(s.getSnapshot()).headline,'Comparison open')
+})
