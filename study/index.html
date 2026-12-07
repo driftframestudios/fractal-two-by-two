@@ -33,7 +33,14 @@
   <link rel="stylesheet" href="scene.css">
   <link rel="stylesheet" href="rack.css">
   <link rel="stylesheet" href="focus.css">
-  <style>body { margin: 0; background: #0a1120 }</style>
+  <link rel="stylesheet" href="solid.css">
+  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="guide.css">
+  <style>
+    body { margin: 0; background: #0a1120 }
+    body:has([data-theme=light]) { background: #fffaf2 }
+    body:has([data-theme=contrast]) { background: #05090f }
+  </style>
   <noscript>
     <style>
       #decision-stage { display: none }

@@ -16,9 +16,9 @@ export const areas = {
     cells:{high:{high:'audit', low:'lead'}, low:{high:'rules', low:'review'}},
     choices:{
       rules:['Use rules', 'The steps are predictable and the result is easy to check. Apply the rule and send exceptions to a person.'],
-      review:['Review together', 'The answer can vary, but a person can check it quickly. Let AI draft it and have the reviewer confirm the details.', 'model'],
+      review:['Review together', 'Several answers could work, and a person can check the details quickly. AI drafts a reply. The reviewer checks it before sending.', 'model'],
       audit:['Audit the rule', 'The steps are predictable. Keep evidence of each step so a reviewer can investigate a result that is hard to check.'],
-      lead:['Human lead', 'Answers vary and checking them takes judgment. A person leads the decision. AI can organize the background material.']
+      lead:['A person decides', 'Several answers could work, and checking one takes judgment. AI can organize the evidence. A person weighs the tradeoffs and chooses what to do.']
     }
   },
   model: {
@@ -53,7 +53,7 @@ export const areas = {
       snapshot:['Use a snapshot', 'Use a dated source when its contents change slowly.'],
       brief:['Prepare a brief', 'Summarize the approved material and keep its sources attached.'],
       lookup:['Look up sources', 'Find a record the reader can access and show when it was last updated.', 'retrieval'],
-      combine:['Combine records', 'Bring the latest evidence together and flag any conflicting dates.']
+      combine:['Combine records', 'Bring available evidence together, show its dates and flag any conflicts.']
     }
   },
   eval: {
@@ -125,7 +125,7 @@ export const comparisons = {
     ...areas.use, prompt:'How much review can the team sustain?', x:volume,
     cells:{high:{low:'specialist',high:'route'}, low:{low:'spot',high:'automate'}},
     choices:{
-      specialist:['Expert review', 'Set aside expert time for each infrequent decision that takes effort to verify.'],
+      specialist:['Ask an expert', 'Set aside expert time for each infrequent decision that takes effort to verify.'],
       route:['Route exceptions', 'Separate cases a rule can check and staff the harder queue before increasing volume.'],
       spot:['Check each draft', 'Review occasional drafts as they arrive. Track how much time each takes.'],
       automate:['Check at scale', 'Automate repeatable checks, then sample the results for missed errors.']
@@ -136,7 +136,7 @@ export const comparisons = {
     cells:{high:{high:'trace',low:'decide'}, low:{high:'rule',low:'suggest'}},
     choices:{
       trace:['Trace each step', 'Keep the rule and its inputs available for an independent check before release.'],
-      decide:['Human decision', 'Let a person weigh the consequences and authorize the final action.'],
+      decide:['Ask for approval', 'Let a person weigh the consequences and authorize the final action.'],
       rule:['Run the rule', 'Use a repeatable procedure and let someone correct a local error.'],
       suggest:['Offer a draft', 'Let a person edit a suggestion before sharing it.']
     }
@@ -154,6 +154,7 @@ export const comparisons = {
 }
 
 export const words = {
+  facet:['','Activity','Technology','Example tool'],
   transpose: 'Swap axes', breakdown:'Read the matrix', compareBy:'Compare by',
   compareLabels:{task:'Determinism and verification effort', workload:'Daily request volume and verification effort', risk:'Determinism and error blast radius', exposure:'Daily request volume and error blast radius'},
   previewChoice:'Choose a square to compare conditions.', row:'Rows', column:'Columns',
@@ -166,16 +167,17 @@ export const words = {
   jump: 'Jump to an area', source: 'Kindlight practitioner examples',
   product: site.title, area: 'Decision area', select: 'Selected', look: 'Inspecting',
   turn: ['Show the face on the left', 'Show the face on the right', 'Show the top face', 'Show the bottom face'],
-  guide: 'Guide', present: 'Present', exit: 'Exit presentation', controls: 'Controls',
+  guide: 'Guide', present:'Showcase', exit:'Workspace', controls:'Controls',
+  showcaseHint:'See the cube or square on its own. Swipe to turn the cube and select a block to see the reading.',
+  hideReading:'Hide reading', deeper:'Open cube', save:'Save image', labeled:'Include question and axes',
+  exportError:'The picture could not be saved. Keep this view open and try again.',
+  saved:'Snapshot ready', showControls:'Showcase controls', return:'Back', ideas:'Switch labels',
+  saving:'Preparing image…', rotate:'Turn the cube',
   close: 'Close', undo: 'Undo',
   rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
   modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
-  guideTitle: 'Explore a decision',
-  guideBody: 'Choose a square to bring its examples forward. Select a named block to see the work involved. Switch to Technologies to see how it works. Back returns to the same square.',
-  guideTask: 'In the example, 10,000 reviews take 500 paid hours at 20 per hour. At 16 per hour, who could cover the extra 125 hours?',
-  learn: 'Learning & developer docs', about: 'How the study works',
-  glossary: 'A decision area is a question on the cube. A constraint narrows the choices. Throughput is the work completed in a given time.',
-  method: 'The study uses CSS 3D transforms and native buttons. The review estimate divides monthly reviews by reviews per paid hour, then multiplies those hours by the hourly cost.',
+  guideBody: 'Choose a square to bring its examples forward. Drag a row or column to turn its pieces. Press a named block to hold the explanation, then choose Open cube to see its implementation and checks. Back returns to your choice. Showcase keeps the view clear until you select a block. Swipe to turn the cube or use Controls for the same moves.',
+  learn: 'Learning & developer docs',
   work: 'Human work', sample: 'Monthly review estimate', apply: 'Apply', cancel: 'Cancel',
   rack:'Review controls', previousControl:'Previous control', nextControl:'Next control',
   rateStep:n => '$' + n + ' steps', paceStep:n => n === 1 ? '1 at a time' : 'Steps of ' + n,
@@ -187,8 +189,7 @@ export const words = {
   preview: 'Preview', needPace: 'Enter at least one review per paid hour as a whole number.',
   needAmount: 'Enter zero or a positive whole number.', small: 'Under $1', smallTime: 'Under 1 hour',
   square: 'Square view', cube: 'Cube view', use: 'Choose this option',
-  docsLink: 'Explore practitioner examples',
-  trySlower: 'Try 16 per hour', backGuide: 'Back to Guide',
+  trySlower: 'Try 16 per hour',
   areaChanged: label => 'Now showing ' + label + '.',
   open: label => 'Explore ' + label, home: label => 'Back to ' + label,
   perMonth: sum => sum + ' / month', perReview: sum => sum + ' per review',

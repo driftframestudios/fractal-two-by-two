@@ -10,7 +10,7 @@
 
 | Verification effort ↓ | Determinism · High | Determinism · Low |
 | --- | --- | --- |
-| High | **Audit the rule**. Preserve the inputs and intermediate decisions for a reviewer. | **Human lead**. A person weighs the evidence and makes the decision. |
+| High | **Audit the rule**. Preserve the inputs and intermediate decisions for a reviewer. | **A person decides**. AI can organize the evidence while the decision owner weighs the tradeoffs. |
 | Low | **Use rules**. Apply a known procedure and route exceptions to a person. | **Review together**. AI drafts, a person checks the details. Explore model strategy next. |
 
 Reverse the rows. **Review together** moves from bottom right to top right. Now choose **Swap axes**. It moves to bottom left. It still means low verification effort and low determinism. Its $50,000 monthly review example and route to the model face stay together. On a call, a colleague can confirm the same conditions in the table.
@@ -45,9 +45,9 @@ On the first face, **Compare by** offers authored alternatives. **Daily request 
 
 | Columns and rows | High row, left then right | Low row, left then right |
 | --- | --- | --- |
-| Determinism × Verification effort | Audit the rule · Human lead | Use rules · Review together |
-| Daily request volume × Verification effort | Expert review · Route exceptions | Check each draft · Check at scale |
-| Determinism × Error blast radius | Trace each step · Human decision | Run the rule · Offer a draft |
+| Determinism × Verification effort | Audit the rule · A person decides | Use rules · Review together |
+| Daily request volume × Verification effort | Ask an expert · Route exceptions | Check each draft · Check at scale |
+| Determinism × Error blast radius | Trace each step · Ask for approval | Run the rule · Offer a draft |
 | Daily request volume × Error blast radius | Review each case · Limit rollout | Try a draft · Watch a sample |
 
 Volume starts at Low. Determinism starts at High. Always show the endpoint words. A newly opened comparison invites a choice. Returning restores the choice and order for that pair. The labor calculator keeps explicit inputs. A new recommendation changes a price only when a named assumption changes.

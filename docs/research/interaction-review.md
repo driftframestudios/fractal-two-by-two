@@ -4,7 +4,7 @@ A visitor should be able to point to a square, explain which conditions put it t
 
 ## Read a face
 
-The [axis map](../decision-axes.md) defines the question, endpoints and recommendations for each supported comparison. On **AI use cases**, place Determinism along the bottom edge and Verification effort along the left. **Review together** combines a variable answer and an easy check. Associate those conditions with the visible title. Repeat them in the selected detail and include the current order in the presentation controls.
+The [axis map](../decision-axes.md) defines the question, endpoints and recommendations for each supported comparison. On **AI use cases**, place Determinism along the bottom edge and Verification effort along the left. **Review together** combines a variable answer and an easy check. Associate those conditions with the visible title. Repeat them in the selected detail and include the current order in Showcase controls.
 
 For desktop, keep the dimension and endpoints visible at rest. A pointer or focus brightens a solid outline. A short, single sweep of a separate underline can guide attention. Keep lettering steady through the effect. On touch or at high zoom, use horizontal buttons that name the dimension and show the endpoints in reading order. Keep reversal separate from choosing another constraint. A replacement resolves a new authored mapping. Offer a fresh choice when the old outcome is unavailable, with a route back.
 
@@ -43,7 +43,7 @@ Use [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/) as the release target. Th
 
 ## What the study established
 
-The local Chrome and Playwright WebKit journeys exercised a keyboard reversal, transpose, comparison replacement, table reading, draft correction across a 1024-to-768 CSS pixel resize, presentation exit, grip drag and a compact 320 CSS pixel child return. A touch release exposed a replaced Back button before the synthetic click. The mouse-only exit now keeps that control alive. Chrome also exercised a 320 CSS pixel layout with the root font doubled. It retained the price, form labels and Apply action in a linear reading layout. The no-script route opened a readable HTML example and glossary.
+The local Chrome and Playwright WebKit journeys exercised a keyboard reversal, transpose, comparison replacement, table reading, draft correction across a 1024-to-768 CSS pixel resize, Showcase exit, grip drag and a compact 320 CSS pixel child return. A touch release exposed a replaced Back button before the synthetic click. The mouse-only exit now keeps that control alive. Chrome also exercised a 320 CSS pixel layout with the root font doubled. It retained the price, form labels and Apply action in a linear reading layout. The no-script route opened a readable HTML example and glossary.
 
 An axe-core 4.14.1 scan of the matrix, compact invalid field and static learning page exposed an accessible-name mismatch on the axis controls. Using their visible text for the name resolved it. A repeat scan reported no violations in those states. Color and name checks still called for human inspection. Formula checks covered the named paint pairs. A composed surface, physical phone, screen reader and speech-control session each supply different evidence.
 
@@ -52,3 +52,7 @@ Before release, [responsive work](https://github.com/driftframestudios/fractal-t
 ## Follow-up on the close-up and rack
 
 A keyboard and pointer journey in local Chrome and Playwright WebKit opened a choice, switched vocabulary, inspected a method and returned from Software delivery to the originating Models choice. The same run exercised the rate and workload comparison, preview, Apply and Undo. A simulated 320 CSS pixel touch journey followed the parked choices, a one-step dial tap, draft recovery and a reversed-axis child return. The local axe scan covered a selected technical reading as well. These observations cover the static study. Physical touch, assistive technology and a real conference screen share remain release checks.
+
+## Showcase and settled labels
+
+The [Showcase journey](showcase.md) exposed a difference between operating a button and seeing it. A WebKit capture showed the back planes over clickable front buttons. Composing the camera and piece offset on each resting plane restored the lettering and the depth of the exposed sides. Chrome and WebKit both showed readable choices in the assembled, separated and nested views. The repeated axe scan of the matrix, pinned technical reading, Showcase, its controls, the Guide questions, playhead, open area list, compact field recovery and learning page reported no violations. Review the contrast and visible names on the final surfaces with people who use them.

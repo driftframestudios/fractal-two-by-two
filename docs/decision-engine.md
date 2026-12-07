@@ -16,7 +16,7 @@ A constraint has an ID, ordered endpoints and labels for each audience. Each sup
 
 **Swap rows** and **Swap columns** reverse the order while moving each outcome with its endpoints. Replacing a constraint changes the question. The edge arc and native selector offer compatible alternatives with a complete mapping. Keep a selected outcome when its ID survives. Otherwise invite a new choice and keep the prior scenario available through Undo.
 
-The primary view is a real CSS 3D assembly with a prominent front face, selectable square tiles and on-face text. The same commands work in the square grid, the isometric view and the accessible control list. Use the [live presentation drawer](cube-experience.md#presentation-mode) for a discussion and the [scenario table and report](decision-brief.md#scenario-summary-and-presentations) for a stable handoff.
+The primary view is a real CSS 3D assembly with a prominent front face, selectable square tiles and on-face text. The same commands work in the square grid, the isometric view and the accessible control list. Use the [Showcase controls](cube-experience.md#showcase) for a discussion and the [scenario table and report](decision-brief.md#scenario-summary-and-presentations) for a stable handoff.
 
 ## State and content
 

@@ -1,3 +1,6 @@
+import {activities} from './activities.mjs'
+import {implementationText, technology} from './technology.mjs'
+
 // The same readings supply the inspector and the static learning page.
 const method = (name, fit, alternative, proof, reference, url) =>
   Object.freeze({name, fit, alternative, proof, reference, url})
@@ -115,63 +118,14 @@ export const methods = {
     'Worked review estimate','learn.html#matrix')
 }
 
-// Each example belongs to an outcome ID. The matrix projection owns its location.
-export const examples = {
-  audit:['Audit a bill','Decision log','rules'],
-  lead:['Set terms','Approval queue','access'],
-  rules:['Apply a fee','Rule engine','rules'],
-  review:['Check a reply','Cited draft','draft'],
-  batch:['Run overnight','Batch queue','models'],
-  call:['Reply on demand','Model API','models'],
-  group:['Group requests','Scheduler','durable'],
-  reserve:['Plan peak load','Model server','models'],
-  budget:['Cap a task','Tool quota','tools'],
-  share:['Reuse a report','Result cache','cache'],
-  coalesce:['Join requests','Singleflight','share'],
-  protect:['Handle a surge','Worker pool','flow'],
-  snapshot:['Read a policy','Versioned file','retrieval'],
-  brief:['Recall a case','Episode log','memory'],
-  lookup:['Find a record','Hybrid search','retrieval'],
-  combine:['Reconcile facts','Parallel reads','flow'],
-  sample:['Sample replies','Model judge','judge'],
-  replay:['Replay a case','Test fixture','release'],
-  trace:['Find drift','Isolation Forest','detect'],
-  stage:['Pilot a change','Release gate','release'],
-  record:['Read status','Scoped query','access'],
-  limit:['Limit a view','Data policy','isolate'],
-  preview:['Check an edit','Change set','durable'],
-  approve:['Approve a write','Approval log','access'],
-  find:['Explore text','Vector search','retrieval'],
-  cite:['Verify a claim','Source check','judge'],
-  filter:['Narrow a search','Query filter','retrieval'],
-  rank:['Rank passages','Reranker','retrieval'],
-  policy:['Share guidance','Policy store','rules'],
-  inspect:['Review input','Input checks','isolate'],
-  scope:['Scope a record','Row policy','isolate'],
-  isolate:['Separate work','Sandbox','isolate'],
-  split:['Isolate an edit','Feature flag','release'],
-  reviewChange:['Review results','CI evidence','release'],
-  join:['Check services','Contract test','release'],
-  plan:['Assign owners','Coordinator','flow'],
-  specialist:['Assign a case','Review queue','labor'],
-  route:['Rank cases','Risk model','predict'],
-  spot:['Check a draft','Review form','labor'],
-  automate:['Screen a batch','Classifier','predict'],
-  traceStep:['Verify a run','Rule trace','rules'],
-  decide:['Check impact','Approval gate','access'],
-  rule:['Apply policy','Lookup table','rules'],
-  suggest:['Edit a reply','Draft model','draft'],
-  signoff:['Request review','Human gate','access'],
-  gate:['Pilot a release','Canary','release'],
-  trial:['Try a draft','Template','rules'],
-  sampleBatch:['Spot outliers','Random Cut Forest','detect']
-}
-
 export const shelfWords = {
   search:'Find a method or concept', empty:'Try a task, a tool or a different term.',
+  pin:'Pin reading', unpin:'Unpin reading', openCube:'Open cube', seeAll:'Main cube',
+  pinned:'Pinned', preview:'Preview', contextual:'In this example', useTool:'Implementation example',
+  facets:{case:'Task',implementation:'Implementation',alternative:'Alternative',check:'Verification'},
   heading:'Compare methods', other:'Other approaches', proof:'What to check', why:'When it fits',
   activities:'Activities', technologies:'Technologies', pointLayer:'Show on the cube',
-  back:'Back to cube', related:'Other choices', detail:'Technical detail', jump:'Choose this option',
+  back:'Back to cube', related:'Other choices', detail:'Technical details', jump:'Choose this option',
   opening:'Open', selected:'Selected', source:'Read more', returnPath:'Return to',
   pointHelp:'Choose an example to see how it works.',
   costBasis:'How the estimate works',
@@ -209,36 +163,18 @@ export function dataExample(interactive) {
 export function methodText(id, interactive = true) {
   const m = methods[id]
   const words = shelfWords
-  return '<h3>' + m.name + '</h3><p>' + m.fit + '</p>' + (id === 'workload' ? dataExample(interactive) : '') + '<h4>' + words.other + '</h4><p>' + m.alternative +
+  return '<h3>' + m.name + '</h3><p>' + m.fit + '</p>' + implementationText(id) + (id === 'workload' ? dataExample(interactive) : '') + '<h4>' + words.other + '</h4><p>' + m.alternative +
     '</p><h4>' + words.proof + '</h4><p>' + m.proof + '</p><a href="' + m.url +
     '" target="_blank" rel="noopener noreferrer">' + m.reference + '</a>'
 }
 
-// Each tile offers a concrete task, alternatives and checks under the same conditions.
-const topics = {
-  rules:['Apply a policy','Rule engine'], predict:['Rank cases','Classifier'],
-  detect:['Flag outliers','Anomaly score'], draft:['Draft a reply','Language model'],
-  retrieval:['Find sources','Search index'], memory:['Recall a case','Episodic memory'],
-  flow:['Divide work','Orchestrator'], durable:['Resume a task','Checkpoint'],
-  models:['Serve a model','Inference API'], share:['Join requests','Singleflight'],
-  tools:['Limit calls','Tool gateway'], access:['Check access','Scoped token'],
-  isolate:['Separate data','Access policy'], judge:['Grade a reply','LLM judge'],
-  release:['Pilot a change','Canary release'], labor:['Plan reviews','Review queue'],
-  workload:['Compare rates','Failure rate'], benchmark:['Compare runs','Benchmark'], harness:['Replay a case','Test harness'],
-  handoff:['Pass the case','Handoff log'], baseline:['Compare work','Baseline']
-}
-const related = {
-  rules:['predict','baseline','harness'], predict:['rules','detect','benchmark'], detect:['workload','predict','labor'],
-  draft:['retrieval','judge','labor'], retrieval:['memory','isolate','benchmark'],
-  memory:['retrieval','handoff','isolate'], flow:['tools','durable','handoff'],
-  durable:['flow','harness','handoff'], models:['baseline','share','benchmark'],
-  cache:['share','isolate','harness'], share:['isolate','models','harness'], tools:['access','flow','harness'],
-  access:['isolate','tools','handoff'], isolate:['access','memory','harness'],
-  judge:['benchmark','harness','labor'], release:['harness','benchmark','handoff'],
-  labor:['baseline','draft','handoff']
-}
-export function examplesFor(area, id) {
+// Two comparisons use the local ID “trace”. The underlying task is different.
+export function examplesFor(area,id) {
   const key = area.x.id === 'determinism' && id === 'trace' ? 'traceStep' : id
-  const primary = examples[key]
-  return [primary, ...related[primary[2]].map(m => [...topics[m],m])]
+  return activities[key]
+}
+
+export function faceLabel(area, cell, turn=0) {
+  const [activity,term,method] = examplesFor(area,cell.id)[0]
+  return [cell.title,activity,term,technology[method].name][turn]
 }

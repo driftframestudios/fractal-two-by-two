@@ -6,9 +6,13 @@ A customer asks why a fee changed. The fee schedule determines the amount. A pre
 
 1. Open **Use rules**. Switch between the action and its technology. Compare the policy lookup with a learned score. Ask which part has a correct answer before a model runs.
 2. Choose **Review together** from **Other choices**. Open **Find sources**. The applicable date and access scope matter as much as relevance. See [when an exact lookup is enough](research/method-shelf.md).
-3. Pin **Grade a reply** and open **Technical detail**. A model grader can assess support for a claim. Check the amount and applicable policy with code. Have a reviewer resolve conflicting evidence. [How agents work](research/agents-and-evaluation.md) explains the distinction.
+3. Pin **Grade a reply** and open **Technical details**. A model grader can assess support for a claim. Check the amount and applicable policy with code. Have a reviewer resolve conflicting evidence. [How agents work](research/agents-and-evaluation.md) explains the distinction.
 4. Open **Human work**. If the reviewer needs longer, compare the extra paid hours with the time available. **Apply** changes the accepted estimate. [The two readings](research/shared-decisions.md) show what a team lead and an engineer can do with that result.
 5. Use **Compare methods** to find “harness”, “episodic”, “parallel”, “SDLC” or “workload”. Each entry explains the fit, another approach and a check a team can actually perform. The [learning page](../study/learn.html) carries the readings in HTML.
+
+A second path starts in **Software delivery and change control**. Select **Review the result → Review results**. GitHub Actions can run checks and gate a deployment. **Open cube** puts the task beside its implementation, a preview deployment and a check on who may approve. Choose **Replay a case** to compare an Inspect AI task, a unit test and a scorer that checks the resulting state. The same distinction applies to an agent that reports success while its requested edit remains unsaved.
+
+[Choice examples](../study/activities.mjs) supply the work and its context. [Methods](../study/methods.mjs) explain the fit, alternatives and evidence. [Implementation examples](../study/technology.mjs) pair a real technology with its documented mechanism and a failure to investigate. These are authored examples. The browser runs the decision study locally.
 
 ## What each surface needs
 

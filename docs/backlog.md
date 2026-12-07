@@ -15,7 +15,7 @@ Start with the catalog and a usable first paint. The first demonstration is comp
 - [Build a shared business and engineering decision brief](https://github.com/driftframestudios/fractal-two-by-two/issues/9)
 - [Estimate dollars per review from hourly rate and throughput](https://github.com/driftframestudios/fractal-two-by-two/issues/10)
 - [Adjust human work with a touch-friendly studio rack](https://github.com/driftframestudios/fractal-two-by-two/issues/28)
-- [Present a live decision cube and adjust it from a bottom drawer](https://github.com/driftframestudios/fractal-two-by-two/issues/11)
+- [Share a clean Showcase view and adjust the decision during a call](https://github.com/driftframestudios/fractal-two-by-two/issues/11)
 
 ## Explore connected decisions
 
@@ -25,7 +25,7 @@ Start with the catalog and a usable first paint. The first demonstration is comp
 - [Open a quadrant as its own decision cube](https://github.com/driftframestudios/fractal-two-by-two/issues/14)
 - [Open a choice into named activities and technologies](https://github.com/driftframestudios/fractal-two-by-two/issues/27)
 - [Preview and apply scenario presets](https://github.com/driftframestudios/fractal-two-by-two/issues/15)
-- [Guide visitors through one complete decision](https://github.com/driftframestudios/fractal-two-by-two/issues/16)
+- [Follow three questions through the live cube in the Guide](https://github.com/driftframestudios/fractal-two-by-two/issues/16)
 - [Connect the rule builder and the cube](https://github.com/driftframestudios/fractal-two-by-two/issues/17)
 
 ## Compare options and carry a decision forward

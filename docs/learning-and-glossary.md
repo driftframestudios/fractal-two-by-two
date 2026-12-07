@@ -6,13 +6,15 @@ The built site serves independent HTML at `/docs/`, with real child pages for it
 
 ## Guide sequence
 
-Offer **Watch walkthrough**, **Explore step by step**, and direct exploration after the first settled view. The walkthrough changes a cube constraint and opens its child, compares the business and engineering readings for one funded option, and estimates human work before opening the scenario summary. A current scene request owns camera, focus and playback. Start each reading interval after the correct scene and overlay settle. Manual input pauses or takes control, then **Show this step** rejoins on request. Provide Back, Next, Close and replay from the shell. Use an isolated guide example and explicit **Use this scenario** to transfer a draft, preserving the visitor's approved and unfinished work.
+The [Guide](research/guide.md) lets visitors compare decision areas, inspect a software change and estimate the workload of reviewing a draft. Choosing a question opens it for manual exploration. **Watch walkthrough** advances through the working cube after each view settles. The playhead, Back and Next reach the same steps. Reduced motion opens the step-by-step route.
+
+A turn or edit gives the visitor control. **Show this step** returns to the demonstration. **Return to my setup** restores the visitor’s earlier selection, nested example and unfinished rates. The sample lives in memory for the walkthrough. A future **Use this scenario** command can transfer it as a draft with a separate way back.
 
 ## Shared language and credit
 
-Use the [English catalog](../study/copy.mjs) for the Guide, decision prompts, messages, estimates and docs credit. Keep a stable key for each meaning. Compose whole sentences from named values and units so an editor can change word order or replace a technical example in one place. Render plain text through the DOM or escaped static HTML. A new locale can supply its own messages and number formats. Give long labels a readable fallback and preserve their full accessible names.
+Edit the [questions and step captions](../study/guide-words.mjs) together. The [English catalog](../study/copy.mjs) owns the shared actions, decision prompts, messages, estimates and credit. Keep a stable key for each meaning. Compose whole sentences from named values and units so an editor can change word order or replace a technical example in one place. Render plain text through the DOM or escaped static HTML. A new locale can supply its own messages and number formats. Give long labels a readable fallback and preserve their full accessible names.
 
-The Guide’s closing section and the learning page each render the same credit once. It names the human creator, studio and AI collaboration behind this study. Keep it out of the cube, site header, slide chrome and repeated page footers. Update the collaboration line when the production build has its own history.
+The Guide introduction and the learning page each render the same credit once. It names the human creator, studio and AI collaboration behind this study. Keep it out of the cube, site header, slide chrome and repeated page footers. Update the collaboration line when the production build has its own history.
 
 Read the [decision axes](decision-axes.md) for worked examples. See [type and writing](research/typography.md) for readable headings, role-based type and comparison examples.
 
@@ -44,7 +46,8 @@ Read the [decision axes](decision-axes.md) for worked examples. See [type and wr
 | Retrieval/grounding, RAG and reranking | Finding context, connecting a response to supporting material, using retrieved context during generation, and reordering results |
 | Access scope, approval and tenant isolation | The resources an actor may access, a named authority's decision on a proposal, and separation between customer or organizational data boundaries |
 | Throughput, latency and evaluation | Completed work per unit of time, elapsed response time, and a check against explicit criteria |
-| Presentation mode and briefing | A live cube that can be edited during a call, and a fixed reading of one accepted scenario |
+| Workspace and [Showcase](research/showcase.md) | Explore the decision in Workspace. In Showcase the cube or flat square stands alone above the controls. Select a block to discuss its reading. |
+| Snapshot and briefing | A PNG captures one view. A briefing records the assumptions and evidence behind an accepted scenario. |
 | HUD, yaw and pitch | On-screen controls, the angle turned left or right, and the angle tilted up or down |
 | Composite and visitor | Groups and conditions in a rule tree, and operations that read each kind of node |
 | LLMOps | The work of deploying, evaluating, monitoring and updating applications that use large language models |

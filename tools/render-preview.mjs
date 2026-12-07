@@ -13,7 +13,7 @@ try {
   await page.goto(root.href)
   await page.waitForSelector('.active [data-square=review]')
   await page.addStyleTag({content:`
-    #decision-stage > :not(.field), #decision-stage .field > :not(.world,.cover),
+    #decision-stage > :not(.scene-book), #decision-stage .field > :not(.world,.cover),
     #decision-stage .grips { display:none }
     #decision-stage .field { height:630px; --size:363px; grid-template-columns:48% 52%; padding:0 58px }
     #decision-stage .cover { font-family:var(--display); max-width:490px }

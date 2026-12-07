@@ -1,10 +1,14 @@
+import {lessonFor, technology} from './technology.mjs'
+import {mountSolid, rollLabels, sliceControls} from './solid.mjs'
 import {comparePeriods, examplesFor, methods, methodText, shelfWords as labels} from './methods.mjs'
 
 export function mountFocus(root, words, onChoose, onOpen, onBack) {
+  const showing = () => root.classList.contains('presenting')
+  const clearReading = () => root.classList.remove('show-reading')
   const scene = root.querySelector('.closeup')
   const find = selector => scene.querySelector(selector)
   let layer = 0, pinned, area, selected, view, entries
-  let frames = []
+  let level = null, held = false, readingId, rotations = {}, saved, colors, motionSequence = []
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   const shelf = root.querySelector('.method-shelf')
   const title = root.querySelector('.method-current')
@@ -18,7 +22,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     let hasResult = false
     for (const btn of bank.children) {
       const m = methods[btn.dataset.method]
-      const description = [m.name,m.fit,m.alternative,m.proof].join(' ').toLowerCase()
+      const description = [m.name,m.fit,m.alternative,m.proof,...Object.values(technology[btn.dataset.method])].join(' ').toLowerCase()
       btn.hidden = !description.includes(query)
       hasResult ||= !btn.hidden
     }
@@ -49,7 +53,10 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   })
   scene.innerHTML = `
     <div class="close-top">
-      <button type="button" data-return>← ${labels.back}</button>
+      <div class="return-tools">
+        <button type="button" data-return>← ${labels.back}</button>
+        <button type="button" data-root hidden>${labels.seeAll}</button>
+      </div>
       <div class="focus-name"><small></small><h2></h2></div>
       <div class="point-mode" role="group" aria-label="${labels.pointLayer}">
         <button type="button" data-layer="0">${labels.activities}</button>
@@ -59,168 +66,305 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     <div class="inspection">
       <nav class="parked" aria-label="${labels.related}"></nav>
       <div class="space">
-        <div class="point-cube">
-          <div class="point-top"></div><div class="point-right"></div>
+        <div class="zoom-box">
           <div class="point-grid" role="group" aria-label="${labels.pointHelp}"></div>
         </div>
         <div class="conditions"></div>
+        ${sliceControls()}
       </div>
       <svg class="leader" aria-hidden="true"><path fill="none"/><circle r="3"/></svg>
       <section class="point-card">
-        <small></small><h3></h3><p></p>
+        <div class="pin-state"><small></small><button type="button" data-hold></button></div>
+        <h3></h3><p></p>
+        <div class="implementation"></div>
         <div class="point-cost"></div>
-        <div class="point-path"></div>
+        <div class="point-path">
+          <button type="button" data-dive class="primary">${labels.openCube} ↗</button>
+          <button type="button" data-inside></button>
+        </div>
         <details><summary>${labels.detail}</summary><div></div></details>
       </section>
     </div>`
   const grid = find('.point-grid')
   const card = find('.point-card')
   const pointById = id => grid.querySelector('[data-point="' + id + '"]')
-  const entry = id => entries.find(row => row[2] === id)
+  const rowFor = id => entries.find(row => row[2] === id)
   const conditions = () => view.cells.find(c => c.id === selected).conditions
-  let readingId
+  const stated = id => rotations[id] ?? layer
+  const textFor = id => rowFor(id)[stated(id)]
+  const activeMethod = () => level || readingId
+  const instance = mountSolid(grid,find('.slice-tools'),{
+    onTwist(move) {
+      const before = entries.map(e=>({id:e[2]}))
+      rotations = rollLabels(before,Object.fromEntries(before.map(({id})=>[id,stated(id)])),move,2)
+      instance.announce(move,drawPoints(move))
+    },
+    onReset() { switchLayer(0) },
+    onEdge:key=>{clearReading();switchLayer(Number(key))},
+    onOrbit:move=>{clearReading();switchLayer(layer ? 0 : 1,move)},
+    onSettle:()=>requestAnimationFrame(connect)
+  })
   function connect() {
-    if (scene.hidden || !readingId) return
-    const point = pointById(readingId).getBoundingClientRect()
+    if (scene.hidden || !readingId || instance.moving()) return
+    const point = pointById(readingId)
+    if (!point) return
+    const tip = point.querySelector('.wire-origin').getBoundingClientRect()
     const panel = card.getBoundingClientRect(), rect = find('.inspection').getBoundingClientRect()
-    // Follow the seam to keep the line clear of every label.
-    const cube = grid.getBoundingClientRect()
-    const x = point.right - rect.left - 4
-    const y = (point.top + point.bottom)/2 - rect.top
-    const end = panel.left - rect.left, tip = panel.top - rect.top + 20
-    const edge = cube.right - rect.left + 12
-    const bend = cube.top - rect.top + cube.height/2
-    const via = point.right + 12 < cube.right ? ' L' + x + ' ' + bend + ' H' + edge : ' H' + edge
-    find('.leader path').setAttribute('d','M' + x + ' ' + y + via + ' L' + end + ' ' + tip)
+    const x = tip.x - rect.left, y = tip.y - rect.top
+    const end = panel.left - rect.left, top = panel.top - rect.top + 25
+    const neighbor = pointById(entries[Number(point.dataset.slot) | 1][2])
+    const edge = grid.getBoundingClientRect().right - rect.left + 20
+    const seam = neighbor.getBoundingClientRect()
+    const bend = (Number(point.dataset.slot)<2 ? seam.bottom - 4 : seam.top + 5) - rect.top
+    const via = neighbor === point ? '' : ' V' + bend
+    find('.leader path').setAttribute('d','M' + x + ' ' + y + via + ' H' + edge + ' L' + end + ' ' + top)
     find('.leader circle').setAttribute('cx',x)
     find('.leader circle').setAttribute('cy',y)
   }
-  function explain(id) {
-    const [activity,tech,method] = entry(id)
-    const [,description] = area.choices[selected]
-    for (const point of grid.children) {
-      point.setAttribute('aria-pressed',String(point.dataset.point === pinned))
-      point.classList.toggle('tracking', point.dataset.point === id)
+  function explain(id,refresh=false) {
+    if (!rowFor(id)) return
+    const [activity,term,,context] = rowFor(id)
+    const method = level || id
+    const tool = technology[method]
+    for (const point of grid.querySelectorAll('[data-point]')) {
+      const match = point.dataset.point === id
+      point.setAttribute('aria-pressed',String(held && match))
+      point.classList.toggle('tracking',match && (held || !showing()))
     }
-    find('.space .conditions').textContent = conditions()
-    card.querySelector('small').textContent = layer ? activity : tech
-    card.querySelector('h3').textContent = entry(id)[layer]
-    const primary = id === entries[0][2] && !layer
-    card.querySelector('p').textContent = primary ? description : methods[method].fit
-    if (readingId !== id) {
+    find('.conditions').textContent = conditions()
+    const mode = stated(id)
+    const caption = level ? labels.facets[id] : (mode ? activity : term)
+    card.querySelector('small').textContent = (held ? labels.pinned : labels.preview) + ' · ' + caption
+    const hold = find('[data-hold]')
+    hold.textContent = held ? labels.unpin : labels.pin
+    hold.setAttribute('aria-pressed',String(held))
+    card.querySelector('h3').textContent = textFor(id)
+    card.querySelector('p').textContent = context
+    find('.implementation').textContent = labels.useTool + ' · ' + tool.name
+    find('[data-dive]').hidden = Boolean(level)
+    find('[data-dive]').setAttribute('aria-description',activity)
+    const next = area.choices[selected][2]
+    find('[data-inside]').hidden = !next || Boolean(level)
+    if (next) find('[data-inside]').textContent = words.open(onOpen.label(next))
+    if (readingId !== id || refresh) {
       const detail = card.querySelector('details div')
       detail.innerHTML = methodText(method)
-      if (!primary) detail.querySelector('p').remove()
+      if (level === method && id === 'implementation') detail.querySelector('h4 + p')?.remove()
     }
-    card.querySelector('.point-cost').hidden = selected !== 'review'
+    find('.point-cost').hidden = selected !== 'review'
     readingId = id
     requestAnimationFrame(connect)
   }
-  function drawPoints() {
-    readingId = undefined
-    for (const b of scene.querySelectorAll('[data-layer]')) b.setAttribute('aria-pressed',String(Number(b.dataset.layer) === layer))
-    const colors = ['gold','coral','tiffany','cobalt']
-    grid.innerHTML = entries.map((row,i) =>
-      '<button type="button" data-point="' + row[2] + '" class="pin ' + colors[i] +
-      '" aria-description="' + conditions() + '"><span>' + row[layer] + '</span></button>').join('')
-    explain(pinned)
+  function drawPoints(move) {
+    const tones = ['gold','coral','tiffany','cobalt']
+    const items = entries.map((row,i)=>({
+      kind:'pin',id:row[2],tone:tones[i],title:textFor(row[2]),
+      kicker:level ? labels.facets[row[2]] : '',
+      selected:held && row[2]===pinned,description:row[3]
+    }))
+    for (const btn of scene.querySelectorAll('[data-layer]')) {
+      btn.setAttribute('aria-pressed',String(items.every(e=>stated(e.id)===Number(btn.dataset.layer))))
+    }
+    const edges = {right:{label:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
+    instance.paint(items,edges,move,items.some(e=>stated(e.id)!==0))
+    explain(held ? pinned : (rowFor(readingId) ? readingId : pinned),true)
+    return items
+  }
+  function switchLayer(next,move) {
+    rotations = {}
+    layer = next
+    drawPoints(move || {axis:'y',sign:next ? -1 : 1})
+    root.querySelector('[role=status]').textContent = textFor(readingId) + '. ' + rowFor(readingId)[3]
   }
   function cancelMotion() {
-    for (const animation of frames) animation.cancel()
-    frames = []
+    for (const m of motionSequence) m.cancel()
+    motionSequence = []
+    instance.cancel()
     scene.classList.remove('opening')
   }
-  function reveal(origin, prior) {
+  function reveal(origin,prior,reverse=false) {
     if (reduce() || !origin?.width) return
-    const object = find('.point-cube')
-    const dest = object.getBoundingClientRect()
-    const dx = origin.x + origin.width/2 - dest.x - dest.width/2
-    const dy = origin.y + origin.height/2 - dest.y - dest.height/2
-    const arrival = [
-      {translate:dx + 'px ' + dy + 'px',scale:String(Math.max(.18,origin.width/dest.width)),rotate:'-8deg'},
-      {translate:'0px 0px',scale:'1.045',rotate:'1deg',offset:.74},
-      {translate:'0px 0px',scale:'1',rotate:'0deg'}
-    ]
-    const timing = {duration:490,easing:'cubic-bezier(.19,.7,.32,1)'}
-    scene.classList.add('opening')
-    const batch = [object.animate(arrival,timing)]
+    instance.burst(origin,reverse)
+    const group = []
     for (const sibling of find('.parked').querySelectorAll('button')) {
       const start = prior?.[sibling.dataset.sibling]
       if (!start) continue
       const box = sibling.getBoundingClientRect()
-      batch.push(sibling.animate([
-        {transform:`translate(${start.x-box.x}px,${start.y-box.y}px) scale(1.2)`,opacity:.35},
+      group.push(sibling.animate([
+        {transform:'translate(' + (start.x-box.x) + 'px,' + (start.y-box.y) + 'px) scale(1.35)',opacity:.34},
         {transform:'translate(0,0) scale(1)',opacity:1}
-      ],timing))
+      ],{duration:465,easing:'cubic-bezier(.2,.8,.23,1.08)'}))
     }
-    frames = batch
-    Promise.allSettled(batch.map(animation=>animation.finished)).then(()=>{
-      if (frames !== batch) return
-      scene.classList.remove('opening')
-      connect()
-    })
+    motionSequence = group
   }
-  function open(spec, matrix, id, colors, origin, prior) {
+  function showChoices() {
+    const heading = area.choices[selected][0]
+    const peers = level ? examplesFor(area,selected).map((r,i)=>({
+      id:r[2],title:r[layer],tone:['gold','coral','tiffany','cobalt'][i]
+    })).filter(c=>c.id!==level)
+      : view.cells.filter(c=>c.id!==selected).map(c=>({...c,tone:colors[c.id]}))
+    find('.focus-name small').textContent = level ? heading : area.label
+    find('.focus-name h2').textContent = level ? examplesFor(area,selected).find(r=>r[2]===level)[0] : heading
+    find('[data-return]').textContent = '← ' + (level ? words.home(heading) : labels.back)
+    find('[data-root]').hidden = !level
+    find('.parked').innerHTML = '<small>' + labels.related + '</small>' + peers.map(c =>
+      '<button type="button" data-sibling="' + c.id + '" class="' + c.tone + '"><i aria-hidden="true"></i>' +
+        '<span>' + c.title + '</span></button>').join('')
+  }
+  function open(spec,matrix,id,paints,origin,prior) {
     cancelMotion()
-    area = spec
-    view = matrix
-    selected = id
-    entries = examplesFor(area,id)
-    pinned = entries[0][2]
+    clearReading()
+    area=spec
+    view=matrix
+    selected=id
+    colors=paints
+    level=null
+    layer=0
+    held=false
+    saved=null
+    rotations={}
+    readingId=undefined
+    entries=examplesFor(area,id)
+    pinned=entries[0][2]
     read(pinned)
-    const next = area.choices[id][2]
-    card.querySelector('.point-path').innerHTML = next
-      ? '<button type="button" data-inside>' + words.open(onOpen.label(next)) + '</button>' : '' 
-    scene.hidden = false
+    scene.hidden=false
     root.classList.add('in-focus')
     scene.style.setProperty('--selection','var(--' + colors[id] + ')')
-    find('.focus-name small').textContent = area.label
-    find('.focus-name h2').textContent = area.choices[id][0]
-    find('.parked').innerHTML = '<small>' + labels.related + '</small>' + view.cells.filter(c=>c.id !== id).map(c =>
-      '<button type="button" data-sibling="' + c.id + '" class="' + colors[c.id] + '"><i aria-hidden="true"></i>' +
-        '<span>' + c.title + '</span></button>').join('')
-    card.querySelector('details').open = false
+    showChoices()
+    card.querySelector('details').open=false
+    instance.explode(false,false)
     drawPoints()
-    reveal(origin, prior)
-    find('[data-return]').focus({preventScroll:true})
-    if (scene.getBoundingClientRect().top < 0) scene.scrollIntoView({block:'start'})
-    root.querySelector('[role=status]').textContent = area.choices[id][0] + '. ' + conditions()
+    reveal(origin,prior)
+    ;(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]')).focus({preventScroll:true})
+    if(!root.classList.contains('following') && scene.getBoundingClientRect().top<0) scene.scrollIntoView({block:'start'})
+    root.querySelector('[role=status]').textContent=area.choices[id][0] + '. ' + conditions()
+  }
+  function dive(id,source) {
+    clearReading()
+    const row = examplesFor(area,selected).find(r=>r[2]===id)
+    if (!row) return
+    const origin = source.getBoundingClientRect()
+    if (!level) saved = {layer,rotations,split:instance.isOpen(),detail:card.querySelector('details').open}
+    level=id
+    entries=lessonFor(row)
+    pinned='implementation'
+    held=true
+    layer=0
+    rotations={}
+    readingId=undefined
+    read(id)
+    cancelMotion()
+    showChoices()
+    card.querySelector('details').open=false
+    instance.explode(false,false)
+    drawPoints()
+    reveal(origin)
+    ;(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]')).focus({preventScroll:true})
+    root.querySelector('[role=status]').textContent = row[0] + '. ' + technology[id].name + '. ' + technology[id].fit
+  }
+  function back() {
+    if (!level) {onBack();return}
+    const origin = grid.getBoundingClientRect()
+    cancelMotion()
+    entries=examplesFor(area,selected)
+    pinned=level
+    level=null
+    held=true
+    readingId=undefined
+    layer=saved.layer
+    rotations=saved.rotations
+    showChoices()
+    card.querySelector('details').open=saved.detail
+    instance.explode(saved.split,false)
+    drawPoints()
+    reveal(origin,null,true)
+    pointById(pinned).focus({preventScroll:true})
+    root.querySelector('[role=status]').textContent=area.choices[selected][0] + '. ' + textFor(pinned)
+  }
+  function select(id,lock=true) {
+    pinned=id
+    held=lock
+    explain(id)
+    read(activeMethod())
+    root.querySelector('[role=status]').textContent=textFor(pinned) + '. ' + rowFor(pinned)[3]
   }
   scene.addEventListener('click',e=>{
-    const btn = e.target.closest('button')
+    const btn=e.target.closest('button')
     if (!btn) return
-    if (btn.hasAttribute('data-return')) onBack()
+    if (btn.hasAttribute('data-return')) back()
+    else if (btn.hasAttribute('data-root')) onBack()
+    else if (btn.hasAttribute('data-hold')) select(readingId,!held)
+    else if (btn.hasAttribute('data-dive')) dive(readingId,pointById(readingId))
     else if (btn.hasAttribute('data-inside')) onOpen.enter()
-    else if (btn.dataset.sibling) onChoose(btn.dataset.sibling,btn)
-    else if (btn.dataset.layer) {
-      layer = Number(btn.dataset.layer)
-      drawPoints()
-    } else if (btn.dataset.point) {
-      pinned = btn.dataset.point
-      explain(pinned)
-      read(pinned)
-      root.querySelector('[role=status]').textContent = entry(pinned)[layer] + '. ' + conditions()
+    else if (btn.dataset.sibling) {
+      if (level) dive(btn.dataset.sibling,btn)
+      else onChoose(btn.dataset.sibling,btn)
+    }
+    else if (btn.dataset.layer) switchLayer(Number(btn.dataset.layer))
+    else if (btn.dataset.point) {
+      const id = btn.dataset.point
+      if (showing() && !root.classList.contains('show-reading')) {
+        root.classList.add('show-reading')
+        select(id)
+      } else if (!level && held && pinned === id) dive(id,btn)
+      else select(id)
     }
   })
-  for (const event of ['pointermove','focusin']) grid.addEventListener(event,e=>{
-    const btn = e.target.closest('button')
-    if (btn && btn.dataset.point !== readingId && (event === 'focusin' || (e.pointerType === 'mouse' && !scene.classList.contains('opening')))) explain(btn.dataset.point)
+  // A committed reading is stable across pointer travel, focus movement and redraws.
+  for (const name of ['pointermove','focusin']) grid.addEventListener(name,e=>{
+    if (showing() || root.classList.contains('following') || held || instance.moving()) return
+    const btn=e.target.closest('button')
+    if (btn && btn.dataset.point!==readingId && (name==='focusin' || e.pointerType==='mouse')) explain(btn.dataset.point)
   })
   scene.addEventListener('pointerleave',e=>{
-    if (e.pointerType === 'mouse' && readingId !== pinned) explain(pinned)
+    if (!showing() && !held && e.pointerType==='mouse' && readingId!==pinned) explain(pinned)
+  })
+  card.querySelector('details').addEventListener('toggle',e=>{
+    if (e.target.open && !held) select(readingId)
   })
   new ResizeObserver(connect).observe(find('.inspection'))
   return {
-    open, read, active:()=>!scene.hidden,
+    open,read,back,flip:()=>switchLayer(layer ? 0 : 1),active:()=>!scene.hidden,abort:instance.abort,
     escape() {
-      if (readingId !== pinned) explain(pinned)
-      else onBack()
+      if (!held && readingId!==pinned) explain(pinned)
+      else back()
     },
-    setCost(value) {card.querySelector('.point-cost').textContent = value},
-    close() {cancelMotion(); scene.hidden = true; root.classList.remove('in-focus')},
+    setCost(value) {card.querySelector('.point-cost').textContent=value},
+    close() {cancelMotion();scene.hidden=true;root.classList.remove('in-focus')},
     update(viewModel) {
       if (scene.hidden) return
-      view = viewModel
+      view=viewModel
+      showChoices()
+      drawPoints()
+    },
+    showExample(step) {
+      if(step==='review') return
+      if(step==='pin') {
+        if(level) back()
+        select('release')
+      } else {
+        const id=step==='harness' ? 'harness' : 'release'
+        dive(id,pointById(id) || find('[data-sibling="'+id+'"]') || grid)
+      }
+    },
+    capture() {return scene.hidden ? null : {level,pinned,held,layer,rotations,split:instance.isOpen(),
+      detail:card.querySelector('details').open, parent:saved}}, 
+    restore(state) {
+      if (scene.hidden || !state) return
+      if (state.level && rowFor(state.level)) {
+        if (state.parent) {
+          layer=Number(state.parent.layer===1)
+          rotations=Object.fromEntries(entries.filter(r=>[0,1].includes(state.parent.rotations?.[r[2]])).map(r=>[r[2],state.parent.rotations[r[2]]]))
+          instance.explode(Boolean(state.parent.split),false)
+          card.querySelector('details').open=Boolean(state.parent.detail)
+        }
+        dive(state.level,pointById(state.level))
+      }
+      card.querySelector('details').open=Boolean(state.detail)
+      layer=Number(state.layer===1)
+      rotations=Object.fromEntries(entries.filter(r=>[0,1].includes(state.rotations?.[r[2]])).map(r=>[r[2],state.rotations[r[2]]]))
+      if (rowFor(state.pinned)) select(state.pinned,Boolean(state.held))
+      instance.explode(Boolean(state.split),false)
       drawPoints()
     }
   }

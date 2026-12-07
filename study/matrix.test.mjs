@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {areas, comparisons} from './copy.mjs'
-import {examplesFor} from './methods.mjs'
+import {rollLabels, sliceTurn} from './solid.mjs'
+import {examplesFor, faceLabel} from './methods.mjs'
 import {project, rearrange} from './matrix.mjs'
 
 test('The reviewed draft follows its two conditions when a presenter rearranges the face', () => {
@@ -11,7 +12,11 @@ test('The reviewed draft follows its two conditions when a presenter rearranges 
   assert.equal(cell.id, 'review')
   assert.equal(cell.conditions, 'Verification effort · Low / Determinism · Low')
   assert.equal(areas.use.choices[cell.id][2], 'model')
-  assert.deepEqual(examplesFor(areas.use,cell.id)[0], ['Check a reply','Cited draft','draft'])
+  const turned = rollLabels(view.cells, {}, sliceTurn('bottom'), 4)
+  const technical = rollLabels(view.cells, turned, sliceTurn('bottom'), 4)
+  assert.equal(faceLabel(areas.use,cell,technical.review), 'Cited draft')
+  const upper = view.cells.find(c => c.row === 1 && c.column === 1)
+  assert.equal(faceLabel(areas.use,upper,technical[upper.id]), 'Use rules')
   // An unrelated comparison has its own recommendation at the same position.
   assert.equal(project(comparisons.exposure).cells.find(c => c.row === 2 && c.column === 1).title, 'Try a draft')
 })

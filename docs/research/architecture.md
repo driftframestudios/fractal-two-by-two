@@ -14,7 +14,15 @@ The geometry check projected the corners of a unit cube, rotated around Y then X
 | Front view, 18° and 12° | 93% | 109 px |
 | Compact view, 10° and 8° | 98% | 122 px |
 
-For yaw and pitch between 0° and 90°, the retained fraction is the product of their cosines. Scale the projected corners uniformly to fit the larger screen span. Half a scaled edge times the cosine of yaw gives the tile width along the screen's horizontal axis. Check real line wraps with the longest label and zoom. Fit the moving silhouette above the open presentation drawer, using the [upright camera's corner fitting](https://github.com/driftframestudios/source-of-truth-systems/blob/4f9f3d345d6b9ed97f2e3b6ff1a7ba69a55a9182/src/app/components/plate/plateGeometry.ts) with the cube's bounds and projection.
+For yaw and pitch between 0° and 90°, the retained fraction is the product of their cosines. Scale the projected corners uniformly to fit the larger screen span. Half a scaled edge times the cosine of yaw gives the tile width along the screen's horizontal axis. Check real line wraps with the longest label and zoom. Fit the moving silhouette above the Showcase controls, using the [upright camera's corner fitting](https://github.com/driftframestudios/source-of-truth-systems/blob/4f9f3d345d6b9ed97f2e3b6ff1a7ba69a55a9182/src/app/components/plate/plateGeometry.ts) with the cube's bounds and projection.
+
+## How the solid pieces turn
+
+The [study renderer](../../study/solid.mjs) puts the camera transform, shared pivot, piece translation and six surface planes on separate DOM nodes. It keeps the three-dimensional chain intact. The [CSS Transforms specification](https://www.w3.org/TR/css-transforms-2/#grouping-property-values) explains why opacity, clipping and filters on a grouping ancestor can flatten its children. Fade a departing label or sibling independently. During movement each piece owns a local pivot. At rest each visible plane carries the complete projection. This keeps lettering and edges visible in WebKit captures where nested depth alone produced a picture of the rear surfaces.
+
+Each piece has signed coordinates in a frame where positive directions point right, down and toward the visitor. A positive turn about Y maps (x, y, z) to (z, y, −x). A selected row shares one y coordinate. Rotate that subset and leave the other row in place. A whole turn uses every piece. The integer result supplies the settled geometry. [Web Animations](https://www.w3.org/TR/web-animations-1/) interpolates from the prior angle with a small overshoot. Reduced motion applies the same destination immediately. Memory and turn work stay bounded by the visible pieces. The example tree expands one choice at a time.
+
+The [pointer policy](https://www.w3.org/TR/pointerevents3/#the-touch-action-css-property) is local to the control. Workspace preserves vertical scrolling over a square on touchscreens and offers explicit column buttons. Showcase captures single-finger turns on the cube, preserves pinch zoom and leaves the surrounding page available to scroll. Snapshot rendering reads the settled geometry only when requested. See [Showcase](showcase.md).
 
 ## Renderer choices
 

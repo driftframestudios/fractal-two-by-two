@@ -4,7 +4,9 @@ A team chooses **Review together**. Someone asks, “What would the reviewer act
 
 ## From the study to a customer case
 
-In the study, **Check a reply**, **Find sources**, **Grade a reply** and **Plan reviews** open different readings. The face keeps its square boundary. An offset vertical seam lets longer words use the available room. Having a wider block carries no priority or numeric meaning. The check mark tracks a pinned example and the fine line tracks the current reading.
+In the study, **Check a reply**, **Find sources**, **Grade a reply** and **Plan reviews** open different readings. The study uses equally sized square faces with asymmetric marks. The check mark tracks a pinned example and the fine line tracks the current reading. Each choice supplies its own activities, terms and scenarios. A method can recur in different work. For example, **Review results** examines the evidence for a release while **Check services** examines the contract between services.
+
+Pin **Review results** and move to **Replay a case**. The GitHub Actions reading stays in view until the visitor selects a different block or releases the pin. Selecting the pinned block again opens a [method cube](zoom-and-return.md) with its own tasks and neighboring methods.
 
 The following alternative gives all four actions to one person handling a refund.
 
@@ -21,7 +23,7 @@ The example follows the [Field Guide’s writing practice](https://github.com/dr
 
 ## Make the distinction visible
 
-**Draw a flat Mondrian composition.** Try equal-area hit regions inside the outer square if people read the current staggered seam as a ranking. Use straight ink seams, solid color fields and asymmetric accents in the margins. Print each name directly on its field. Place a crisp inner keyline and a written selection cue on the pinned tile. Give keyboard focus a separate outer outline. Keep the geometry constant as cost, priority and confidence change.
+**Draw a flat Mondrian composition.** Keep the hit regions equal so people can point to an option without inferring rank from area. Use straight ink seams, solid color fields and asymmetric accents in the margins. Print each name directly on its field. Place a crisp inner keyline and a written selection cue on the pinned tile. Give keyboard focus a separate outer outline. Keep the geometry constant as cost, priority and confidence change.
 
 The [Field Guide’s visual route](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/field-guide/src/visual-data-communication/README.md) asks what the reader needs to compare. The [Jobs-to-be-Done Treemap](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/core-architectures-chimeric-prototype-current-pack-v0.1/jobs-to-be-done-treemap-chimeric-prototype-v0.1.4.html) computes area from consequence weights. Here the visitor is choosing a subject. Use its named selection and leave the weighting algorithm with the treemap.
 
