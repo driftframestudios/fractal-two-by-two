@@ -150,6 +150,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
         '<strong>' + item.title + '</strong><span class="amount"></span><i aria-hidden="true" class="wire-origin"></i>'
       if (item.title.length > 15) btn.classList.add('long')
       if (item.title.length > 21) btn.classList.add('longer')
+      if (/[^\s-]{12}/u.test(item.title)) btn.classList.add('wide-word')
       plane.append(btn)
     } else {
       const side = neighbors[dir]
