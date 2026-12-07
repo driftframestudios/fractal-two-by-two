@@ -61,7 +61,7 @@ export function mountDecisionTools(container: HTMLElement, scene: DecisionScene,
   const role=get<HTMLSelectElement>('[data-role]'), share=get<HTMLInputElement>('[data-assumptions]'), file=get<HTMLInputElement>('[data-file]')
   function render(state:Scenario) {
     const frame=frameAt(state),pair=catalog.pairs.get(frame.pair)!, choice=cellFor(pair,frame.outcome)
-    role.value=state.role
+    role.value=state.role;share.checked=browser.sharesAssumptions()
     const condition=choice && [choice.x,choice.y].map(e=>{
       const axis=catalog.axes.get(e.dimension)!
       return axis.label+' · '+axis.endpoints.find(([v])=>v===e.value)![1]
