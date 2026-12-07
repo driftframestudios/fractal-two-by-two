@@ -117,8 +117,8 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
     const recovered = (await send(server,'Save',{cookie,variables:first})).workspace
     assert.deepEqual([recovered.kind,recovered.receiptRevision,recovered.revision],['replayed',1,1])
     const pilot=createDecisionStore({investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}})
-    const setup={version:1,example:'receipts',variant:1,topic:'recall'}
-    assert.ok(pilot.dispatch({type:'apply-setup',setup,inputs:{...setups.receipts.a,pace:18}}).ok)
+    const pilotSetup={version:1,example:'receipts',variant:1,topic:'recall'}
+    assert.ok(pilot.dispatch({type:'apply-setup',setup:pilotSetup,inputs:{...setups.receipts.a,pace:18}}).ok)
     const next = {commandId:'proof-next-saved-00002',expectedRevision:1,scenario:pilot.exportScenario()}
     const updated = (await send(server,'Save',{cookie,variables:next})).workspace
     assert.deepEqual([updated.kind,updated.revision],['saved',2])
@@ -138,7 +138,7 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
     const reopened = (await send(server,'Load',{cookie})).workspace
     assert.equal(reopened.revision,2)
     const restored=pilot.openScenario(reopened.scenario).value
-    assert.deepEqual(restored.setup,setup)
+    assert.deepEqual(restored.setup,pilotSetup)
     assert.deepEqual(restored.selections,{data:'combine',retrieval:'filter',access:'approve'})
     assert.equal(restored.work.pace,18)
 
