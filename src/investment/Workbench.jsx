@@ -59,7 +59,7 @@ export function InvestmentWorkbench({store,showLauncher=true}) {
   },[isOpen])
   useEffect(()=>{if(content.current)content.current.scrollTop=0},[s.panel])
   return <div className="iw-shell" data-investment-workbench="">
-    {showLauncher && <section className="iw-launch" aria-label="Investment and handoff"><div><span className="iw-eyebrow">Investment &amp; handoff</span>
+    {showLauncher && <section className="iw-launch" aria-label="Investment and handoff"><div><span className="iw-eyebrow">Investment and handoff</span>
       <p>{money(s.receipt.known)}{s.receipt.complete?'':' known'} a month <span>·</span> {paidHours(s.receipt.human.totalHours)}</p></div>
       <nav aria-label="Investment readings"><button type="button" onClick={e=>store.open('receipt',e.currentTarget)}>Operating receipt</button>
         <button type="button" onClick={e=>store.open('brief',e.currentTarget)}>Decision brief</button>
@@ -67,6 +67,7 @@ export function InvestmentWorkbench({store,showLauncher=true}) {
         <button type="button" onClick={e=>store.open('proposals',e.currentTarget)}>Try a proposal</button>
         <button type="button" onClick={e=>store.open('report',e.currentTarget)}>Scenario summary</button></nav></section>}
     <dialog className="iw-sheet" ref={dialog} aria-labelledby="iw-heading" aria-describedby="iw-subheading"
+      onKeyDown={e=>{if(e.key==='Escape' && !e.defaultPrevented){e.preventDefault();e.stopPropagation();store.close()}}}
       onCancel={e=>{e.preventDefault();store.close()}} onClick={e=>{if(e.target===dialog.current){
         const box=dialog.current.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)store.close()
       }}}>
@@ -76,7 +77,7 @@ export function InvestmentWorkbench({store,showLauncher=true}) {
       <div className="iw-content" ref={content}>
         {s.preview && s.panel!=='report' && <div className="iw-draft-note"><span className="iw-badge">Draft preview</span> {s.preview.label}
           {s.preview.changes.length>0 && <details><summary>Review changed assumptions</summary><ul>{s.preview.changes.map(c=><li key={c.path}>{describe(c.path)} · {val(c.from)} → {val(c.to)}</li>)}</ul></details>}
-          {s.preview.full && <p>The full example replaces this scenario’s investment assumptions and selected cube choice.</p>}</div>}
+          {s.preview.full && <p>The full example replaces the current route, rules, audience and investment assumptions. Undo can restore this revision.</p>}</div>}
         {s.panel && <Component s={s} store={store}/>}
       </div>
       {s.panel && <PreviewBar s={s} store={store}/>}

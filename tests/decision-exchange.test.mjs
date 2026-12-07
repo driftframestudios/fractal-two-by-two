@@ -50,3 +50,32 @@ test('A proposal changes the face and finances in one revision or leaves the ear
   assert.deepEqual([r.value.revision,r.value.work.pace,r.value.investment.units,r.value.selections.delivery],[1,16,5,'plan'])
   assert.equal(store.undo().value,old)
 })
+
+test('A whole example clears the earlier rule and audience in one accepted revision; Undo returns every part',()=>{
+  const store=createDecisionStore()
+  store.commit([{type:'role',role:'engineering'},{type:'rule',rule:{kind:'is',dimension:'approval',value:'granted'}}])
+  const saved=store.getSnapshot()
+  assert.equal(store.commit([{type:'reset-example'},{type:'select',outcome:'not-a-choice'}]).error.code,'outcome')
+  assert.equal(store.getSnapshot(),saved)
+  const r=store.commit([{type:'reset-example'},{type:'browse',area:'delivery'},{type:'select',outcome:'plan'}])
+  assert.deepEqual([r.value.revision,r.value.area,r.value.role,r.value.rules],[saved.revision+1,'delivery','business',undefined])
+  assert.equal(store.undo().value,saved)
+})
+
+test('A rack-only link restores its workload; contradictory full work and investment inputs can never become an accepted revision',()=>{
+  const options={investment:{
+    initial:()=>({incoming:100000}), decode:v=>({incoming:v.incoming}),
+    acceptRack:(_,work)=>({work,investment:{incoming:work.monthly*10}}),
+    validatePair:(work,investment)=>{if(work.monthly*10!==investment.incoming)throw new Error('Check the incoming work and review share.')}
+  }}
+  const author=createDecisionStore(),receiver=createDecisionStore(options)
+  author.dispatch({type:'work',work:{monthly:6000,rate:100,pace:16}})
+  assert.ok(receiver.openScenario(author.exportScenario()).ok)
+  const accepted=receiver.getSnapshot()
+  assert.equal(accepted.investment.incoming,60000)
+  const corrupt=JSON.parse(receiver.exportScenario())
+  corrupt.assumptions.investment.incoming=81000
+  assert.equal(receiver.openScenario(JSON.stringify(corrupt)).error.code,'investment')
+  assert.equal(receiver.commit([{type:'financials',work:accepted.work,investment:{incoming:81000}}]).error.code,'investment')
+  assert.equal(receiver.getSnapshot(),accepted)
+})

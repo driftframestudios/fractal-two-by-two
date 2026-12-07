@@ -1,3 +1,4 @@
+import type {Rule} from './rules.ts'
 // IDs are scoped to their author. "high" alone cannot identify an endpoint.
 export interface Endpoint {dimension: string; value: string}
 export interface Axis {id: string; label: string; endpoints: readonly (readonly [string, string])[]}
@@ -15,7 +16,7 @@ export interface Catalog {
   edges: ReadonlyMap<string, Edge>; parents: ReadonlyMap<string, Edge>
 }
 export interface Layout {rows?: boolean; cols?: boolean; transpose?: boolean}
-export interface Frame {area: string; pair: string; layout: Layout; outcome?: string}
+export interface Frame {area: string; pair: string; layout: Layout; outcome?: string; rule?: Rule}
 export interface Step {edge: string; from: Frame}
 export interface Work {rate: number | null; pace: number | null; monthly: number | null}
 export type Role = 'business' | 'engineering'
@@ -23,7 +24,7 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | {[key: 
 export interface Scenario {
   revision: number; area: string; comparison: string; role: Role; work: Work
   selections: Record<string, string>; layouts: Record<string, Layout>; paths: Record<string, Step[]>
-  investment?: JsonValue
+  investment?: JsonValue; rules?: Record<string,Rule>
 }
 export type SceneCommand =
   | {type: 'select' | 'visit'; outcome: string}
@@ -34,7 +35,7 @@ export type SceneCommand =
   | {type: 'work'; work: Work}
   | {type: 'role'; role: Role}
 export type CoreCommand = SceneCommand
-export type Command = CoreCommand | {type: 'financials'; work: Work; investment: unknown}
+export type Command = CoreCommand | {type: 'reset-example'} | {type: 'financials'; work: Work; investment: unknown} | {type: 'rule'; rule: unknown}
 export type RecoveryCode = 'catalog' | 'destination' | 'mapping' | 'cycle' | 'pair' | 'outcome' | 'path' | 'work' | 'role' | 'format' | 'limit' | 'version' | 'rule' | 'investment'
 export interface Recovery {code: RecoveryCode; area: string; field: string; message: string; next: string}
 export type Result<T> = {ok: true; value: T} | {ok: false; error: Recovery}

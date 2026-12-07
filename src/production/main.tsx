@@ -3,7 +3,9 @@ import type {OpenTool, mountTools} from './tools'
 const scene = document.getElementById('decision-stage')
 
 if (scene) {
-  void import('../../study/scene.mjs').catch(error => {
+  void import('../../study/scene.mjs').then(()=>import('./session').then(m=>m.session()).catch(()=>{
+    scene.querySelector('[role=status]')!.textContent='The cube is ready. Open Rules and sharing to retry the saved decision.'
+  })).catch(error => {
     window.dispatchEvent(new Event('decision-startup-error'))
     console.error(error)
   })
@@ -25,6 +27,13 @@ function startToolHost(scene: HTMLElement) {
   close.textContent = 'Close'
   host.append(message, retry, close)
   host.hidden = true
+  function theme() {
+    host.dataset.theme=scene.dataset.theme
+    for (const name of Array.from(scene.style)) if (name.startsWith('--'))
+      host.style.setProperty(name,scene.style.getPropertyValue(name))
+  }
+  theme()
+  new MutationObserver(theme).observe(scene,{attributes:true,attributeFilter:['data-theme']})
 
   let pending: OpenTool | undefined
   let activate: ReturnType<typeof mountTools> | undefined

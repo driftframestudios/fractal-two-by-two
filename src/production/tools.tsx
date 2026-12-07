@@ -12,7 +12,11 @@ export interface ProductionTool {
   load: (attempt: number) => Promise<{default: ComponentType<ToolProps>}>
 }
 
-export const tools: readonly ProductionTool[] = []
+export const tools: readonly ProductionTool[] = [
+  {id:'decision',label:'Rules and sharing',load:()=>import('./DecisionPanel')},
+  {id:'investment',label:'Cost and funding',load:()=>import('./InvestmentPanel')},
+  {id:'field',label:'Technical lab',load:()=>import('./FieldPanel')}
+]
 
 export type OpenTool = {id: string; opener: HTMLElement}
 type PanelState = {status: 'loading'} | {status: 'failed'} |
@@ -55,7 +59,12 @@ function ToolPanel({tool, scene, close}: ToolProps & {tool: ProductionTool}) {
   }
 
   return <section aria-labelledby="production-tool-title" onKeyDown={event => {
-    if (event.key === 'Escape' && !event.defaultPrevented) close()
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    const details=event.target instanceof Element ? event.target.closest<HTMLDetailsElement>('details[open]'):null
+    event.preventDefault()
+    event.stopPropagation()
+    if (details) { details.open=false; details.querySelector('summary')?.focus() }
+    else close()
   }}>
     <h2 id="production-tool-title" tabIndex={-1} ref={heading}>{tool.label}</h2>
     <button type="button" onClick={close}>Close</button>

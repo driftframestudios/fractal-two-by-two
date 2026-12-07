@@ -54,6 +54,7 @@ export const guideWords = {
   manual: 'Explore step by step',
   takeover: 'Explore on my own',
   rejoin: 'Show this step',
+  adopt: 'Use this example…',
   close: 'Close Guide',
   paused: 'Tour paused.',
   restored: 'Your previous setup is restored.',

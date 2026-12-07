@@ -1,4 +1,5 @@
 import React from 'react'
+import {PreviewCube} from './PreviewCube.jsx'
 import {Field,Grid,Group,Metric} from './fields.jsx'
 import {presets} from './proposals.mjs'
 import {money,paidHours} from './model.mjs'
@@ -9,6 +10,7 @@ export function Proposals({s,store}) {
   const field=(path,label,props)=><Field {...{s,store,path,label,...props}}/>
   return <>
     <p className="iw-intro">Try a change against revision {s.revision}. The cube and accepted receipt keep their current assumptions until you apply it.</p>
+    {s.preview && <PreviewCube s={s}/>}
     <div className="iw-preset-grid">{Object.entries(presets).map(([id,p])=><button type="button" className="iw-preset" key={id} disabled={Boolean(s.preview)} onClick={()=>store.stage(id)}>
       <small>{p.kind} · v1</small><strong>{p.label}</strong><span>{p.summary}</span></button>)}</div>
     {s.preview && <p className="iw-note">Apply or cancel the current preview to start a different example.</p>}

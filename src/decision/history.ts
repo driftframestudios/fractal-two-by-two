@@ -20,9 +20,9 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
       loadedAddress=here.href; status='valid'
     } catch {store.report({code:'limit',area:store.getSnapshot().area,field:'history',message:'The browser could not save this history entry.',next:'Save a scenario file before leaving this page.'})}
   }
-  function load(initial=false) {
+  function load(initial=false,fromPop=false) {
     const href=browser.location.href, hash=browser.location.hash
-    if (!initial && href===loadedAddress) return
+    if (!initial && !fromPop && href===loadedAddress) return
     loadedAddress=href
     const memory=browser.history.state?.[key]
     if (isRecord(memory) && memory.hash===hash && typeof memory.text==='string' && memory.text.length<=MAX_FILE) {
@@ -30,9 +30,9 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
       const r=store.openScenario(memory.text,'history'); status=r.ok ? 'valid' : 'invalid'; return
     }
     if (hash.startsWith('#scenario=')) {
+      includeAssumptions=false
       const r=store.openScenario(hash,'history'); status=r.ok ? 'valid' : 'invalid'
       if (r.ok) {
-        includeAssumptions=false
         // Keep the exact shared URL on first open, including its explicit assumptions.
         save('replace',true)
       }
@@ -40,18 +40,19 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
     else {
       // A previously untracked navigation to the app starts at the opening decision.
       const fresh=browser.history.state?.[key]
-      if (!fresh && !hash) {store.startAgain(); return}
+      if (!fresh && !hash) {store.startAgain('history');save('replace',true);return}
     }
   }
   load(true)
   const stop=store.subscribe((_, event)=>{
     if (event.origin!=='history') save(status==='invalid' ? 'replace':'push')
   })
-  const onNavigate=()=>load()
-  browser.addEventListener('popstate',onNavigate); browser.addEventListener('hashchange',onNavigate)
+  const onPop=()=>load(false,true), onHash=()=>load()
+  browser.addEventListener('popstate',onPop); browser.addEventListener('hashchange',onHash)
   return {
-    setShareAssumptions(value:boolean) {includeAssumptions=value},
+    sharesAssumptions() {return includeAssumptions},
+    setShareAssumptions(value:boolean) {includeAssumptions=value;save('replace')},
     keep() {store.keep();save('replace')},
-    destroy() {stop();browser.removeEventListener('popstate',onNavigate);browser.removeEventListener('hashchange',onNavigate)}
+    destroy() {stop();browser.removeEventListener('popstate',onPop);browser.removeEventListener('hashchange',onHash)}
   }
 }

@@ -24,7 +24,7 @@ export function createInvestmentStore(options={}) {
   function accepted() {
     const s=decision.getSnapshot()
     if(knownAccepted?.scenario===s)return knownAccepted.value
-    const value={revision:s.revision,work:{...s.work},investment:decodeInvestment(s.investment??initialInvestment())}
+    const value=freeze({revision:s.revision,work:{...s.work},investment:decodeInvestment(s.investment??initialInvestment())})
     knownAccepted={scenario:s,value}
     return value
   }
@@ -37,8 +37,9 @@ export function createInvestmentStore(options={}) {
     const validErrors={...materialErrors(next.work,next.investment),...errors}
     const changes=[...ops].filter(([key,value])=>!same(key.startsWith('work.')?readPath(base,key):readPath(base.investment,key),value)).map(([path,to])=>({
       path,from:path.startsWith('work.')?readPath(base,path):readPath(base.investment,path),to}))
-    const fresh=accepted()
-    return {id,label,target:cubeEffect(id),baseRevision:base.revision,stale:base.revision!==fresh.revision || !same(base.work,fresh.work) || !same(base.investment,fresh.investment),
+    const route=cubeEffect(id)
+    const layout=presets[id]?.kind==='Full example'?{}:pending.baseIdentity.layouts?.[route?.area==='use'?'task':route?.area]??{}
+    return {id,label,target:route?{...route,layout}:null,baseRevision:base.revision,stale:pending.baseIdentity!==decision.getSnapshot(),
       ...project(next),changes,raw:{...raw},errors:validErrors,base:project(base),full:presets[id]?.kind==='Full example'}
   }
   function publish() {
@@ -58,7 +59,7 @@ export function createInvestmentStore(options={}) {
   }
   function begin(id,label) {
     const base=clone(accepted())
-    pending={base,id,label,ops:new Map(),raw:{},errors:{}}
+    pending={base,baseIdentity:decision.getSnapshot(),id,label,ops:new Map(),raw:{},errors:{}}
     return pending
   }
   const api={
@@ -66,25 +67,46 @@ export function createInvestmentStore(options={}) {
     setContext(partial){const next={...ctx,...structuredClone(partial)};if(!same(next,ctx)){ctx=next;publish()}},
     open(id='receipt',opener){if(!panels.includes(id))return; if(!panel)origin=opener??globalThis.document?.activeElement;panel=id;publish()},
     close(){panel=null;publish();const target=origin;origin=null;if(target?.isConnected)target.focus({preventScroll:true})},
-    openRack(){api.close();options.onOpenRack?.()},
+    openRack(){api.close();queueMicrotask(()=>options.onOpenRack?.())},
     acceptRack(changes) {
-      const cur=accepted(),next=acceptRack(cur,{...cur.work,...changes})
-      if(write(next,'Apply Human work'))notice='Review assumptions applied.'
+      const cur=accepted()
+      try {
+        const next=acceptRack(cur,{...cur.work,...changes})
+        if(write(next,'Apply Human work'))notice='Review assumptions applied.'
+      } catch(error){notice=error.message}
       publish()
     },
     setLens(id){if(Object.hasOwn(lenses,id)){viewLens=id;publish()}},
+    acceptLens(){
+      if(!viewLens || !Object.hasOwn(lenses,viewLens))return false
+      const current=accepted(),id=viewLens
+      if(id===current.investment.lens)return false
+      viewLens=null
+      try {write({work:current.work,investment:{...current.investment,lens:id}},'Use interpretive lens')}
+      catch(error){viewLens=id;notice=error.message;publish();return false}
+      notice=pending?'Lens saved. Compare the pending preview with the latest revision.':'Lens saved in the accepted scenario.'
+      publish();return true
+    },
     setPersona(value){options.onPersonaChange?.(value);api.setContext({persona:value})},
     edit(path,value,{raw,error,label='Edit scenario assumptions'}={}) {
       if(!pending)begin('custom',label)
       if(raw!==undefined)pending.raw[path]=raw
       else delete pending.raw[path]
       if(error) pending.errors[path]=error
-      else {delete pending.errors[path];pending.ops.set(path,value)}
+      else {
+        const saved=new Map(pending.ops)
+        delete pending.errors[path];pending.ops.set(path,value)
+        try {candidate(pending.base,pending.id,[...pending.ops])}
+        catch {pending.ops=saved;pending.errors[path]='This value produces a workload outside the supported range. Enter a smaller value or leave it open.'}
+      }
       notice='';publish()
     },
     editMany(entries,label='Edit scenario assumptions') {
       if(!pending)begin('custom',label)
+      const saved=new Map(pending.ops)
       for(const [path,v] of entries){pending.ops.set(path,v);delete pending.raw[path];delete pending.errors[path]}
+      try {candidate(pending.base,pending.id,[...pending.ops])}
+      catch {pending.ops=saved;pending.errors[entries[0][0]]='These values produce a workload outside the supported range.'}
       notice='';publish()
     },
     stage(id) {
@@ -93,7 +115,7 @@ export function createInvestmentStore(options={}) {
       for(const [k,v] of p.operations??[])pending.ops.set(k,v)
       notice='Preview ready. The accepted scenario is unchanged.';publish();return true
     },
-    rebase(){if(!pending)return;pending.base=clone(accepted());notice='Compared with the latest accepted revision.';publish()},
+    rebase(){if(!pending)return;pending.base=clone(accepted());pending.baseIdentity=decision.getSnapshot();notice='Compared with the latest accepted revision.';publish()},
     apply() {
       const p=preview()
       if(!p || p.stale || Object.keys(p.errors).length)return false

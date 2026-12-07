@@ -1,3 +1,4 @@
+import {downloadText} from './file.ts'
 import {architectureFor} from './architecture.ts'
 import {catalog, cellFor, projectFrame} from './catalog.ts'
 import {MAX_FILE} from './bounds.ts'
@@ -23,22 +24,18 @@ export function bindDecisionScene(scene: DecisionScene, store: DecisionStore) {
   scene.restore(projected)
   const toScene=store.subscribe((state,event)=>{
     const next=sceneSnapshot(state)
-    if (event.origin!=='scene' && !jsonEqual(next,projected)) scene.restore(next)
+    if (event.origin==='scene') scene.align?.(next)
+    else if (!jsonEqual(next,projected)) scene.restore(next)
     projected=next
   })
   return ()=>{fromScene();toScene()}
-}
-export function downloadText(text: string, name: string, doc: Document = document) {
-  const url=URL.createObjectURL(new Blob([text],{type:'application/json'}))
-  const a=doc.createElement('a'); a.href=url; a.download=name; doc.body.append(a); a.click(); a.remove()
-  setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 const staticUI = `
   <h2>Decision and sharing</h2>
   <p data-accepted aria-live="polite"></p>
   <label>Reading for <select data-role><option value="business">Business</option><option value="engineering">Engineering</option></select></label>
   <p data-reading></p>
-  <details data-architecture hidden><summary>Read the terminal architecture</summary><div></div></details>
+  <details data-architecture hidden><summary>Read the architecture</summary><div></div></details>
   <details data-share><summary>Share or reopen a decision</summary>
     <p>Share the selected square, its conditions and the route back to the earlier decision.</p>
     <ol data-trail aria-label="Decision route"></ol>
@@ -51,7 +48,7 @@ const staticUI = `
     <label>Open a scenario file <input type="file" accept=".json,application/json" data-file></label>
     <p role="status" data-share-status></p>
   </details>
-  <div data-rule-slot></div>
+  <details data-rule-panel><summary>View rule</summary><div data-rule-slot></div></details>
   <aside data-problem role="alert" hidden>
     <p></p><div class="decision-actions"><button type="button" data-keep>Keep current decision</button>
     <button type="button" data-recover hidden>Open recoverable decision</button><button type="button" data-again>Start again</button></div>
@@ -65,7 +62,7 @@ export function mountDecisionTools(container: HTMLElement, scene: DecisionScene,
   const role=get<HTMLSelectElement>('[data-role]'), share=get<HTMLInputElement>('[data-assumptions]'), file=get<HTMLInputElement>('[data-file]')
   function render(state:Scenario) {
     const frame=frameAt(state),pair=catalog.pairs.get(frame.pair)!, choice=cellFor(pair,frame.outcome)
-    role.value=state.role
+    role.value=state.role;share.checked=browser.sharesAssumptions()
     const condition=choice && [choice.x,choice.y].map(e=>{
       const axis=catalog.axes.get(e.dimension)!
       return axis.label+' · '+axis.endpoints.find(([v])=>v===e.value)![1]
@@ -119,6 +116,19 @@ export function mountDecisionTools(container: HTMLElement, scene: DecisionScene,
   get('[data-keep]').addEventListener('click',()=>browser.keep())
   get('[data-recover]').addEventListener('click',()=>store.recover())
   get('[data-again]').addEventListener('click',()=>store.startAgain())
+  const rulePanel=get<HTMLDetailsElement>('[data-rule-panel]'), ruleSlot=get('[data-rule-slot]')
+  let ruleCleanup:(()=>void)|undefined, loading=false, disposed=false
+  const loadRule=async()=>{
+    if(!rulePanel.open || ruleCleanup || loading)return
+    loading=true;ruleSlot.textContent='Opening rule editor…'
+    try {
+      const {mountRuleEditor}=await import('./rule-editor.ts')
+      if(!disposed)ruleCleanup=mountRuleEditor(ruleSlot,store)
+    } catch {
+      if(!disposed)ruleSlot.textContent='The editor could not open. Close View rule and reopen it to try again. Your decision is still available.'
+    } finally {loading=false}
+  }
+  rulePanel.addEventListener('toggle',loadRule)
   render(store.getSnapshot());showProblem(store.getProblem(),store.canRecover());onReady?.(store)
-  return ()=>{changes();notices();detach();browser.destroy();host.remove()}
+  return ()=>{disposed=true;ruleCleanup?.();changes();notices();detach();browser.destroy();host.remove()}
 }

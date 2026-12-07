@@ -1,0 +1,7 @@
+# Rule evaluation and editing
+
+The [cohort rule service](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/src/app/services/cohortRules.ts) and [Boolean builder](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/src/app/components/views/BooleanBuilderView.tsx) at revision `fc86666d8a4b01e0624b3231aa42546632b8fa95` supplied the bounded predicate/group model, exhaustive visitor and native condition, grouping and negation controls. Their [MIT notice](LICENSE.cohort) accompanies this adaptation. The receiver uses its own decision dimensions, native fieldsets and qualified endpoint IDs. It carries no specimen data or clinical predicates.
+
+The source evaluator uses two truth values. Here a missing case input remains unknown until another branch decides the result. A formatted expression visits every branch. The evaluator can stop at a known false in AND or a known true in OR. An empty group remains an unfinished edit. Applying the rule requires at least one condition in each group.
+
+A rule can select a square when its dimensions and evidence describe exactly one authored intersection. Additional approval conditions or multiple matching choices keep the full rule on the accepted scenario. The cube preview and test inputs are local. Export saves the accepted expression and its return route.

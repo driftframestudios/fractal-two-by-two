@@ -52,6 +52,8 @@ const record = value => value !== null && typeof value === 'object' && !Array.is
 function admit(template,raw,path='') {
   if (record(template)) {
     if (!record(raw)) throw new TypeError('Missing investment settings for '+(path || 'scenario'))
+    const extra=Object.keys(raw).find(k=>!Object.hasOwn(template,k))
+    if(extra!==undefined)throw new TypeError('Unsupported investment field '+(path?path+'.':'')+extra)
     const result = {}
     for (const key of Object.keys(template)) {
       if (!Object.hasOwn(raw,key)) throw new TypeError('Missing investment field '+key)
@@ -106,7 +108,15 @@ export function acceptRack(prior,next) {
     if (work.monthly === 0 && op.reviewShare === null) op.reviewShare=100
     op.incoming=work.monthly === null ? null : (op.reviewShare ? work.monthly * 100/op.reviewShare : 0)
   }
-  return {work,investment}
+  return {work,investment:decodeInvestment(investment)}
+}
+export function validatePair(work,investment) {
+  const rack=decodeWork(work),i=decodeInvestment(investment)
+  const equivalent=(a,b)=>a===b || (a!==null && b!==null && Math.abs(a-b)<=Number.EPSILON*8*Math.max(1,Math.abs(a),Math.abs(b)))
+  if(!equivalent(rack.monthly,reviews(i.operating)))
+    throw new TypeError('Monthly reviews differ from incoming requests times the review share. Reopen matching workload assumptions.')
+  if(!equivalent(rack.pace,effectivePace(i.human,rack)))
+    throw new TypeError('The paid-hour pace differs from the entered time basis. Reopen the matching Human work assumptions.')
 }
 export function normalizeEditing(work,investment) {
   const inputs=decodeInvestment(investment), rack=decodeWork(work)

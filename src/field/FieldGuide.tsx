@@ -1,11 +1,12 @@
 import {useId, useMemo, useState} from 'react'
 import {
-  fieldCases, fieldCaseFor, fieldContext, fieldDefaults, fieldEvidence, resourcesFor, runFieldCase,
+  fieldCases, fieldContext, fieldDefaults, fieldEvidence, resourcesFor, runFieldCase,
   type FieldEvidence, type FieldTable, type FieldValues
 } from '../../study/field-guide.mjs'
 import './field.css'
 export type {FieldEvidence} from '../../study/field-guide.mjs'
 export interface FieldGuideProps {
+  activityId?:string
   areaId:string
   outcomeId?:string
   pairId?:string
@@ -21,15 +22,15 @@ function EvidenceTable({table}:{table:FieldTable}) {
   </table></div>
 }
 const formatElapsed=(ms:number)=>ms<1?'under 1 ms':Math.round(ms)+' ms'
-export function FieldGuide({areaId,outcomeId='',pairId='',audience='business',initialCase,onPreviewReview,onEvidence}:FieldGuideProps) {
+export function FieldGuide({areaId,outcomeId='',pairId='',activityId,audience='business',initialCase,onPreviewReview,onEvidence}:FieldGuideProps) {
   const uid=useId()
   const origin=JSON.stringify([areaId,pairId,outcomeId,initialCase])
   const [choices,choose]=useState<Record<string,string>>({})
   const [drafts,edit]=useState<Record<string,FieldValues>>({})
   const [receipt,setReceipt]=useState<{stamp:string;text:string}|null>(null)
   const [timing,time]=useState<{stamp:string;ms:number}|null>(null)
-  const context=fieldContext(areaId,outcomeId,pairId)
-  const id=choices[origin] || (initialCase && Object.hasOwn(fieldCases,initialCase)?initialCase:fieldCaseFor(areaId,outcomeId))
+  const context=fieldContext(areaId,outcomeId,pairId,activityId)
+  const id=choices[origin] || (initialCase && Object.hasOwn(fieldCases,initialCase)?initialCase:context.id)
   const item=fieldCases[id]!
   const key=origin+'|'+id
   const values=useMemo(()=>({...fieldDefaults(id,areaId,outcomeId),...drafts[key]}),[id,areaId,outcomeId,drafts,key])

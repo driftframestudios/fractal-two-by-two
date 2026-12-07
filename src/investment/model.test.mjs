@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialInvestment,initialWork,acceptRack,normalizeEditing} from './contract.mjs'
+import {createDecisionStore} from '../decision/store.ts'
+import {initialInvestment,initialWork,acceptRack,normalizeEditing,validatePair,decodeInvestment} from './contract.mjs'
 import {operatingReceipt,bridge,netReading,money,changeReading} from './model.mjs'
 
 test('A productive sample accounts for paid time once, and cache hits leave the review queue intact',()=>{
@@ -10,6 +11,9 @@ test('A productive sample accounts for paid time once, and cache hits leave the 
   Object.assign(i.human,{basis:'productive',unit:'minutes',entry:3,utilization:80})
   const {work}=normalizeEditing(w,i), productive=operatingReceipt(work,i)
   assert.equal(work.pace,16)
+  assert.doesNotThrow(()=>validatePair(work,i))
+  assert.throws(()=>validatePair({...work,monthly:8000},i),/Monthly reviews/)
+  assert.throws(()=>validatePair({...work,pace:20},i),/paid-hour pace/)
   assert.deepEqual([productive.human.hours,money(productive.human.costPerReview),money(productive.human.cost)],[625,'$6','$62,500'])
   assert.equal(changeReading(base.human.hours,productive.human.hours),'125 more paid hours a month')
   const direct=acceptRack({work,investment:i},{...work,pace:20})
@@ -52,6 +56,7 @@ test('Coverage leaves avoided days open until an independent exposure assumption
 })
 
 import {createInvestmentStore} from './store.mjs'
+import {previewFace} from './preview-face.mjs'
 import {fundingComparison,financing} from './funding.mjs'
 test('A stale proposal is compared against the changed workload before Apply and one Undo restores that workload',()=>{
   const s=createInvestmentStore()
@@ -66,6 +71,10 @@ test('A stale proposal is compared against the changed workload before Apply and
   s.rebase();assert.equal(s.getSnapshot().preview.receipt.human.hours,1250)
   s.apply();assert.equal(s.getSnapshot().rack.pace,16)
   s.undo();assert.deepEqual(s.getSnapshot().rack,{monthly:20000,rate:100,pace:20})
+  s.stage('stage-pilot/v1')
+  const face=previewFace(s.getSnapshot().context,s.getSnapshot().preview)
+  assert.equal(face.title,'Plan a rollout');assert.match(face.conditions,/Change coupling · Linked/)
+  assert.equal(s.getSnapshot().investment.change.accepted,false)
 })
 test('The pilot buys only uncovered capacity, keeps unpriced training open and finances the purchase once',()=>{
   const i=initialInvestment(),w={...initialWork(),pace:16}
@@ -80,16 +89,31 @@ test('The pilot buys only uncovered capacity, keeps unpriced training open and f
   assert.ok(interest.withInterest>49500 && interest.withInterest<50500)
   i.funding.pilot.training=null
   assert.equal(pilot().total,null);assert.equal(pilot().known,45500);assert.ok(pilot().missing.includes('Training'))
+  i.human.secondShare=10;i.human.secondRate=null
+  assert.equal(pilot().known,45500)
+  assert.equal(pilot().extra,null)
 })
 
 import {captureReport,sectionRows,reportHtml} from './report.mjs'
 test('A saved briefing keeps the decision, its conditions and the original paid-hour comparison through later edits',()=>{
-  const s=createInvestmentStore()
+  const codec={investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}}
+  const shared=createDecisionStore(codec),s=createInvestmentStore({decisionStore:shared})
+  shared.dispatch({type:'select',outcome:'review'})
   s.setContext({path:['AI use cases'],outcome:'Review together',conditions:'Low verification effort · Low determinism',
     axes:[{label:'Verification effort',endpoints:['High','Low']},{label:'Determinism',endpoints:['High','Low']}],
     matrixRows:[{row:'Low',column:'Low',outcome:'Review together'}]})
   s.stage('review-pace/v1');s.apply()
+  const accepted=shared.getSnapshot()
   s.setLens('finance/v1')
+  assert.equal(shared.getSnapshot(),accepted)
+  assert.equal(s.acceptLens(),true)
+  assert.equal(shared.getSnapshot().revision,accepted.revision+1)
+  const reopened=createDecisionStore(codec)
+  assert.equal(reopened.openScenario(shared.exportScenario({includeAssumptions:true,includeMemory:true})).ok,true)
+  const resumed=createInvestmentStore({decisionStore:reopened}).getSnapshot()
+  assert.equal(resumed.investment.lens,'finance/v1')
+  assert.deepEqual(reopened.getSnapshot().selections,accepted.selections)
+  assert.deepEqual([resumed.receipt.human.hours,resumed.receipt.human.cost],[625,62500])
   const field={id:'field-example',title:'Trial comparison',claim:'Three sample reviews were held.',
     owner:'Review lead',assumptions:'One reviewer per case',conditions:['Window · pilot'],sourceUrl:'https://example.org/review',
     evidenceUrl:'learn.html#field-example',standing:'Local synthetic replay',facts:[['Held cases','3 of 8']],

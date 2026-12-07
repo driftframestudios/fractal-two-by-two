@@ -1,6 +1,7 @@
+import {applyRule, reflectCubeChoice} from './rule-commands.ts'
 import {readLink, writeLink, MAX_FILE} from './bounds.ts'
-import {acceptInvestment, initialWithOptions, jsonEqual, readScenario, writeScenario, type Admission, type ExportOptions, type StoreOptions} from './exchange.ts'
-import {readWork, reduceScenario} from './reducer.ts'
+import {acceptFinancials, fromRack, initialWithOptions, jsonEqual, readScenario, writeScenario, type Admission, type ExportOptions, type StoreOptions} from './exchange.ts'
+import {frameAt, reduceScenario} from './reducer.ts'
 import {failure, success, type Command, type Recovery, type Result, type Scenario} from './types.ts'
 
 export type Origin = 'external' | 'scene' | 'history' | 'import' | 'undo'
@@ -18,7 +19,7 @@ export interface DecisionStore {
   shareHash(includeAssumptions?: boolean): Result<string>
   openScenario(text: string, origin?: Origin): Admission
   recover(): Result<Scenario>
-  startAgain(): Result<Scenario>
+  startAgain(origin?: Origin): Result<Scenario>
   keep(): void
   report(problem: Recovery): void
 }
@@ -51,22 +52,23 @@ export function createDecisionStore(options: StoreOptions = {}): DecisionStore {
     getProblem: ()=>problem, canRecover: ()=>Boolean(recoverable),
     commit(commands,label='Change decision',origin='external') {
       let next=state
-      for (const command of commands) {
-        if (command.type === 'financials' || (command.type === 'work' && options.investment?.acceptRack)) {
-          let values: {work: unknown; investment: unknown}
-          try {
-            values=command.type === 'financials' ? command : options.investment!.acceptRack!({work:next.work,investment:next.investment},command.work)
-          } catch(e) {
-            const r=failure('investment',next.area,'investment',e instanceof Error ? e.message : 'The work assumptions are invalid.','Correct the field and apply the change again.'); notice(r.error); return r
-          }
-          const work=readWork(values.work,next.area), investment=acceptInvestment(values.investment,options,next.area)
-          if (!work.ok) {notice(work.error); return work}
-          if (!investment.ok) {notice(investment.error); return investment}
-          if (!jsonEqual(work.value,next.work) || !jsonEqual(investment.value,next.investment)) next={...next,work:work.value,investment:investment.value}
+      for (const [index,command] of commands.entries()) {
+        if (command.type==='reset-example') {
+          if (index!==0) {const r=failure('format',state.area,'commands','A full example must start the change.','Apply the complete example from its preview.');notice(r.error);return r}
+          next=initialWithOptions(options)
+        } else if (command.type==='rule') {
+          const r=applyRule(next,command.rule)
+          if (!r.ok) {notice(r.error);return r}
+          next=r.value
+        } else if (command.type === 'financials' || (command.type === 'work' && options.investment?.acceptRack)) {
+          const result=command.type==='financials' ? acceptFinancials(command.work,command.investment,options,next.area) : fromRack(next,command.work,options)
+          if(!result.ok){notice(result.error);return result}
+          const v=result.value
+          if (!jsonEqual(v.work,next.work) || !jsonEqual(v.investment,next.investment)) next={...next,...v}
         } else {
           const r=reduceScenario(next,command)
           if (!r.ok) {notice(r.error); return r}
-          next=r.value
+          next=command.type==='select' || command.type==='visit' ? reflectCubeChoice(r.value,frameAt(next).pair,command.outcome) : r.value
         }
       }
       return accept(next,origin,label,true)
@@ -93,7 +95,7 @@ export function createDecisionStore(options: StoreOptions = {}): DecisionStore {
       if (!recoverable) return failure('version',state.area,'catalog','No recoverable choice is available.','Keep this decision or start again.')
       return accept(recoverable,'import','Open recovered decision',true)
     },
-    startAgain() {return accept(initialWithOptions(options),'import','Start a new decision',true)},
+    startAgain(origin='import') {return accept(initialWithOptions(options),origin,'Start a new decision',origin!=='history')},
     keep() {notice()},
     report(p) {notice(p)}
   }

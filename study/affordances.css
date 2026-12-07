@@ -1,4 +1,75 @@
 /* The focus ring sits outside the button. Selection and disclosure stay inside. */
+#decision-stage .leaving-cube { position:absolute; pointer-events:none; z-index:2 }
+#decision-stage .leaving-cube * { pointer-events:none }
+#decision-stage .example-proposal {
+  margin:var(--s12); padding:var(--s16); border:2px solid var(--link); border-radius:var(--s12);
+}
+#decision-stage .example-proposal p { margin-block:var(--s8) var(--s12) }
+@media (min-width:82rem) {
+  #decision-stage.open:not(.presenting,.guiding) .scene-book { margin-inline-end:min(25vw,22rem) }
+  #decision-stage.open:not(.presenting,.guiding) .field { --size:min(25cqi,314px); grid-template-columns:21% minmax(0,1fr) 23% }
+  #decision-stage.open:not(.presenting,.guiding) .drawer {
+    position:absolute; top:var(--s64); inset-inline-end:0; width:min(25vw,22rem);
+    max-height:76svh; overflow:auto; border-inline-start:2px solid var(--line)
+  }
+  #decision-stage.open:not(.presenting,.guiding) .inputs { grid-template-columns:1fr }
+}
+@media (max-width:35rem) {
+  #decision-stage.open:not(.guiding) .drawer { position:sticky; bottom:0; z-index:5; max-height:72dvh; overflow:auto }
+}
+#decision-stage .lab-tools { display:flex; flex-wrap:wrap; gap:var(--s8) }
+#decision-stage .lab-tools[hidden] { display:none }
+body #production-tools { background:var(--stage); color:var(--ink); border-block-start:2px solid var(--line) }
+#production-tools > section { max-width:72rem; margin:auto }
+#production-tools button { cursor:pointer }
+#production-tools a { color:var(--link) }
+#production-tools select {
+  appearance:none;
+  box-sizing:border-box; min-block-size:var(--s44,2.75rem); max-inline-size:100%;
+  padding-inline-end:var(--s44,2.75rem);
+  background-image:linear-gradient(45deg,transparent 47%,currentColor 48% 68%,transparent 69%),
+    linear-gradient(-45deg,transparent 47%,currentColor 48% 68%,transparent 69%);
+  background-position:right calc(var(--s20,1.25rem) + 4px) center,right var(--s20,1.25rem) center;
+  background-size:5px 7px;background-repeat:no-repeat;
+  font-size:1rem;
+}
+#production-tools :is(.field-eyebrow,.iw-eyebrow) { text-transform:none;letter-spacing:normal }
+@media (forced-colors:active) {
+  #production-tools select { appearance:auto; background-image:none }
+}
+#production-tools :focus-visible { outline:3px solid var(--focus); outline-offset:3px }
+#decision-stage .audience-reading { border-block-start:1px solid var(--line); margin-top:var(--s16); padding-top:var(--s8) }
+#decision-stage .audience-tabs { display:flex; gap:var(--s4); flex-wrap:wrap; margin-block:var(--s4) var(--s8) }
+#decision-stage .audience-tabs button { padding-inline:var(--s8); font-size:.9rem }
+#decision-stage .audience-tabs [aria-pressed=true]::before { content:"✓ " / "" }
+#decision-stage .edge-station { width:min(100%,27rem); justify-self:center; text-align:center }
+#decision-stage .edge-triggers, #decision-stage .native-edges, #decision-stage .edge-options,
+#decision-stage .mode-slot { display:flex; align-items:end; flex-wrap:wrap; justify-content:center; gap:var(--s8) }
+#decision-stage .edge-options { position:relative; isolation:isolate; padding:var(--s16) var(--s8) var(--s4) }
+#decision-stage .edge-options::before {
+  position:absolute; content:""; z-index:-1; inset:var(--s4) 7% 0;
+  border-block-start:2px solid var(--line); border-radius:50%; transform:rotate(-4deg)
+}
+#decision-stage .edge-options button { flex:1 1 8rem; background:var(--panel); line-height:1.25 }
+#decision-stage .edge-options small { display:block; margin-top:var(--s4); color:var(--muted) }
+#decision-stage .edge-options [aria-pressed=true] strong::before { content:"✓ " / "" }
+#decision-stage .native-edges[hidden], #decision-stage .edge-options[hidden],
+#decision-stage .edge-station[hidden], #decision-stage.presenting .edge-station { display:none }
+#decision-stage[data-projection=isometric] :is(.field,.space) {
+  --yaw:-45deg; --tilt:-35.2644deg; --size:min(26cqi,290px)
+}
+#decision-stage[data-projection=isometric] :is(.map,.zoom-box) { --depth:1.65 }
+#decision-stage[data-projection=isometric] .zoom-box { width:calc(var(--size)*1.48); height:calc(var(--size)*1.65) }
+#decision-stage[data-projection=isometric] .edge-word { transform:translate(-50%,-50%); }
+#decision-stage[data-projection=isometric] .right .edge-word { transform:translate(-50%,-50%) rotate(90deg) }
+#decision-stage.presenting[data-projection=isometric] :is(.field,.space) { --size:min(52cqi,48svh,440px) }
+@container (max-width:760px) {
+  #decision-stage[data-projection=isometric] :is(.field,.space) { --size:min(60cqi,260px) }
+}
+@container (max-width:560px) {
+  #decision-stage .edge-options button { flex-basis:7rem }
+  #decision-stage .mode-slot { justify-content:start }
+}
 [data-offsite]::after {
   content:"" / "";
   display:inline-block;
