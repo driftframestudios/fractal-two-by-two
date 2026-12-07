@@ -1,0 +1,22 @@
+name: Work item
+description: Propose an outcome with observable acceptance.
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Name the visitor or maintainer and the capability this work creates.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and dependencies
+      description: Name the owning repository contracts, fixtures, or related issues.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance evidence
+      description: Describe the behavior, the observation, and the expected result.
+    validations:
+      required: true
