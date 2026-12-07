@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import type {DecisionStore} from '../decision/store.ts'
 
 interface WorkspaceResult {
@@ -63,11 +63,15 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
   const [busy,setBusy] = useState(true)
   const [needsLoad,setNeedsLoad] = useState(false)
   const active = useRef(true)
-  const mounted = useRef(false)
+  const mountedStore = useRef<DecisionStore>()
+
+  useLayoutEffect(() => {
+    mountedStore.current = store
+    return () => { mountedStore.current = undefined }
+  },[store])
 
   useEffect(() => {
     let current = true
-    mounted.current = true
     void workspace('Status').then(result => {
       if (!current) return
       if (['expired','none'].includes(result.kind)) pendingSaves.delete(store)
@@ -83,7 +87,7 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
       active.current = false
       setBusy(false)
     })
-    return () => { current = false; mounted.current = false }
+    return () => { current = false }
   },[store])
 
   async function send(operation: Operation, save?: Save) {
@@ -99,7 +103,7 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
       if ((save && result.kind !== 'unavailable') || ['expired','reset','none'].includes(result.kind)) {
         pendingSaves.delete(store)
       }
-      if (!mounted.current) return
+      if (mountedStore.current !== store) return
       if (result.kind !== 'unavailable' && result.kind !== 'invalid') setKnown(result)
       if (['stale','conflict'].includes(result.kind)) setNeedsLoad(true)
       if ((operation === 'Start' && result.kind === 'ready') || ['reset','expired'].includes(result.kind)) setNeedsLoad(false)
@@ -123,12 +127,12 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
           : messages[result.kind] ?? messages.unavailable)
       }
     } catch {
-      if (!mounted.current) return
+      if (mountedStore.current !== store) return
       setProblem(true)
       setNotice(save ? 'The save result is uncertain. Retry the same save or export the current decision.' : messages.unavailable)
     } finally {
       active.current = false
-      if (mounted.current) setBusy(false)
+      if (mountedStore.current === store) setBusy(false)
     }
   }
 

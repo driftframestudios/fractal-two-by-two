@@ -132,6 +132,33 @@ async function releaseInfo(port) {
   return response.json()
 }
 
+async function dismissPendingLoad(page, scenario) {
+  const workspaceCall = request => request.url().endsWith('/api/workspace') &&
+    request.postDataJSON()?.operationName === 'Load'
+  let deliver
+  const held = new Promise(resolve => { deliver = resolve })
+  await page.route('**/api/workspace',async route => {
+    const load = workspaceCall(route.request())
+    if (load) await held
+    await route.fulfill({json:{data:{workspace:{
+      kind:load ? 'loaded' : 'ready',revision:1,receiptRevision:null,
+      expiresAt:new Date(Date.now()+3600000).toISOString(),scenario:load ? scenario : null
+    }}}})
+  })
+  await page.getByRole('button',{name:'Rules and sharing'}).first().click()
+  await page.getByText('Save for this browser',{exact:true}).click()
+  const started = page.waitForRequest(workspaceCall)
+  await page.getByRole('button',{name:'Open saved decision'}).click()
+  await started
+  await page.locator('#production-tools').getByRole('button',{name:'Close',exact:true}).first().click()
+  await page.locator('#hosted-workspace-heading').waitFor({state:'detached'})
+  const received = page.waitForResponse(response => workspaceCall(response.request()))
+  deliver()
+  await (await received).finished()
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  assert.equal(await page.locator('.rig [aria-pressed=true][data-square]').getAttribute('data-square'),'group')
+}
+
 const setup = extract(latestDirectory,latest,'setup','extracted-setup')
 const forward = extract(latestDirectory,latest,'ordinary','extracted-latest')
 const previous = extract(priorDirectory,prior,'ordinary','extracted-previous')
@@ -171,6 +198,7 @@ try {
     await newcomer.locator('.rig [data-square=join][aria-pressed=true]').waitFor()
     await newcomer.getByRole('button',{name:'Back to Models'}).click()
     assert.equal(await newcomer.locator('.rig [data-square=group][aria-pressed=true]').getAttribute('data-square'),'group')
+    await dismissPendingLoad(newcomer,decision.scenario)
     await checkStaticEntry(browser,url)
   } finally {await browser.close()}
 
