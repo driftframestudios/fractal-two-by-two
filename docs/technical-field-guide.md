@@ -1,12 +1,16 @@
 # How to follow a decision into the technical details
 
-A customer asks why a fee changed. The fee schedule determines the amount. A prediction might move an urgent case up the queue. A language model can help explain the calculation. A person reviews the explanation and resolves an exception. Treating the entire request as one AI task would hide the most important design choices.
+Open **Engineering guide** from a cube activity or the Workspace controls. Compare **Recall at top N** in **Institutional finance**, **Actuarial and insurance** and **Freight operations**. The same heading asks about applicable contract versions, later cost increases and a correct shipment. The measurement unit determines what a miss means.
+
+On a phone, use the arrows to change scenario or open **Scenario** to choose one directly. The engineering topic stays selected. **Technical details** explains how the method works and what a team should verify. The Registry entry, skill and repository example connect that work to a public precedent. [Research and sources](research/field-tools.md) explain the choices and their limits.
+
+Choose **Add plan to report**, then open **Cost and funding → Scenario summary**. The plan belongs to this visit. Changing readings leaves that plan in place until you replace or remove it. A frozen report keeps its copy. The scenario in the Engineering guide supplies a proposed approach. Your work estimates and accepted cube settings remain separate.
 
 ## A path through the study
 
 1. Open **Use rules**. Switch between the action and its technology. Compare the policy lookup with a learned score. Ask which part has a correct answer before a model runs.
 2. Choose **Review together** from **Other choices**. Open **Find sources**. The applicable date and access scope matter as much as relevance. See [when an exact lookup is enough](research/method-shelf.md).
-3. Pin **Grade a reply** and open **Technical details**. A model grader can assess support for a claim. Check the amount and applicable policy with code. Have a reviewer resolve conflicting evidence. [How agents work](research/agents-and-evaluation.md) explains the distinction.
+3. Select **Grade a reply** and open **Technical details**. A model grader can assess support for a claim. Check the amount and applicable policy with code. Have a reviewer resolve conflicting evidence. [How agents work](research/agents-and-evaluation.md) explains the distinction.
 4. Open **Human work**. If the reviewer needs longer, compare the extra paid hours with the time available. **Apply** changes the accepted estimate. [The two readings](research/shared-decisions.md) show what a team lead and an engineer can do with that result.
 5. Use **Compare methods** to find “harness”, “episodic”, “parallel”, “SDLC” or “workload”. Each entry explains the fit, another approach and a check a team can actually perform. The [learning page](../study/learn.html) carries the readings in HTML.
 

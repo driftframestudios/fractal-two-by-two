@@ -1,9 +1,10 @@
+import {guideExample} from '../../study/field-location.mjs'
 import type {decisionScene} from '../../study/scene.mjs'
 import type {Session} from './session'
 import {baseView,choiceReading,guideQuestions,readView,readingView,returnView,viewAddress,type ViewRoute} from './view-url.ts'
 import {currentView,displayView,onViewRequest,requestView} from './view-state.ts'
 
-const toolFor={rules:'decision',lab:'field',cost:'investment'} as const
+const toolFor={rules:'decision',engineering:'field',cost:'investment'} as const
 export interface ToolHost {
   reveal(id:string|null,opener?:HTMLElement):void
   connect(fn:(id:string,opener:HTMLElement)=>void):void
@@ -23,13 +24,14 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     applying=true
     try {
       let rewrite=false
-      if(route.view==='lab') {
-        const actual=scene.labReading(route.method)
+      if(route.view==='engineering') {
+        const actual=scene.engineeringReading(route.method)
         if(!actual) {
           route=baseView(route);rewrite=true
-          note('This lab method is unavailable for the accepted choice. Open its Technical lab to explore the available readings.')
-        } else if(!route.case) {
-          route={...route,...actual};rewrite=true
+          note('This method is unavailable for the accepted choice. Open its Engineering guide to explore related topics.')
+        } else if(!route.topic || !route.example) {
+          const topic=route.topic??actual.topic, {area,outcomeId}=scene.describe()
+          route={...route,topic,example:route.example??guideExample(topic,area,outcomeId,route.method)};rewrite=true
         }
       }
       const show=(r:ViewRoute)=>{
@@ -46,7 +48,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
         try{win.history.replaceState(win.history.state,'',viewAddress(here,route,here.hash).href)}catch {/* The decision remains available. */}
       }
       displayView(route)
-      const tool=route.view==='rules'||route.view==='lab'||route.view==='cost'?toolFor[route.view]:null
+      const tool=route.view==='rules'||route.view==='engineering'||route.view==='cost'?toolFor[route.view]:null
       if(tool!==previousTool || (tool && opener)){
         toolOpener=tool?(opener??buttonFor(tool,route)):undefined
         tools.reveal(tool,toolOpener)
@@ -81,15 +83,15 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
   onViewRequest(navigate)
   restore()
   tools.connect((id,opener)=>{
-    const view=id==='decision'?'rules':id==='field'?'lab':id==='investment'?'cost':undefined
+    const view=id==='decision'?'rules':id==='field'?'engineering':id==='investment'?'cost':undefined
     if(!view)return
     const current=currentView(),origin=current.view==='choice'?current:current.from==='choice'?returnView(current):undefined
     let next=readingView(current,view)
     if(origin)next={...next,from:'choice',...choiceReading(origin)}
-    if(view==='lab') {
-      // Opening the activity's own lab selects that reading. Hover elsewhere has no effect.
+    if(view==='engineering') {
+      // Open the selected activity even when the pointer has moved to another tile.
       const method=origin?.activity??(opener.closest('.point-card')?scene.describe().activityId:undefined)
-      const actual=scene.labReading(method)
+      const actual=scene.engineeringReading(method)
       if(actual)next={...next,...actual}
     }
     navigate(next,opener)
@@ -114,7 +116,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     const r=currentView(),old=toolOpener
     navigate(returnView(r))
     const fallback=root.querySelector<HTMLElement>(baseView(r).view==='showcase'?'.showcase-strip .handle':'.lab-tools button')
-    const authored=r.from==='choice' && r.view==='lab'?buttonFor('field',r):undefined
+    const authored=r.from==='choice' && r.view==='engineering'?buttonFor('field',r):undefined
     const focusTarget=[old,authored,fallback].find(el=>el?.getClientRects().length)
     focusTarget?.focus({preventScroll:true})
   })

@@ -54,7 +54,7 @@ function panelLoader(name:PanelFile, first:()=>Promise<PanelModule>):ProductionT
 export const tools: readonly ProductionTool[] = [
   {id:'decision',label:'Rules and sharing',load:panelLoader('DecisionPanel',()=>import('./DecisionPanel'))},
   {id:'investment',label:'Cost and funding',load:panelLoader('InvestmentPanel',()=>import('./InvestmentPanel'))},
-  {id:'field',label:'Technical lab',load:panelLoader('FieldPanel',()=>import('./FieldPanel'))}
+  {id:'field',label:'Engineering guide',load:panelLoader('FieldPanel',()=>import('./FieldPanel'))}
 ]
 
 export type OpenTool = {id: string; opener: HTMLElement}

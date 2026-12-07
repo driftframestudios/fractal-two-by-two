@@ -10,7 +10,8 @@ On [AI use cases](https://driftframestudios.com/), choose **Review together**, t
 - Open **Guide** to explore a question step by step or watch a walkthrough. **Return to my setup** restores your earlier choice and unfinished edits.
 - Use **Rules and sharing** to read the decision for a business or engineering audience, inspect its rule, and copy a decision link or save a scenario file. Include assumptions only when they are suitable to share.
 - Open **Cost and funding** to compare an operating estimate, funded capacity and proposed assumptions. A preview shows the accepted and proposed values before you apply it. Undo restores the previous edit.
-- Open **Technical lab** to explore a worked case and its evidence. **Showcase** enlarges the cube or matrix for a shared screen and can save an image.
+- Open **Engineering guide** to see how a team could build and check a solution. Select **Recall at top N** and switch from insurance to freight to see how the measure changes. Add a plan to **Cost and funding → Scenario summary**.
+- **Showcase** enlarges the cube or matrix for a shared screen and can save an image.
 
 Copy the address of a view to open the same tool, Guide question or Showcase on another screen. To share the accepted decision and choose which assumptions to include, use **Rules and sharing**. See [how view links work](docs/view-links.md).
 
@@ -38,7 +39,7 @@ Open [the built preview](http://localhost:4173/). With Chrome installed, run `np
 
 ## Architecture and deployment
 
-The opening page and cube live in `study/index.html` and `study/scene.mjs`. The TypeScript entry in `src/production` mounts the scene and loads the decision, investment and field tools when requested. `src/decision` owns scenario state, rules and interchange. `src/investment` owns estimates and proposals. `src/field` supplies the technical lab. The learning page remains readable without scripts.
+The opening page and cube live in `study/index.html` and `study/scene.mjs`. The TypeScript entry in `src/production` mounts the scene and loads the decision, investment and field tools when requested. `src/decision` owns scenario state, rules and interchange. `src/investment` owns estimates and proposals. `src/field` renders the [Engineering guide](docs/technical-field-guide.md) from the [scenario catalog](study/engineering/). The learning page remains readable without scripts.
 
 The Node receiver serves the built site and an optional browser workspace backed by MySQL. A workspace lasts 24 hours from creation. Anyone using that browser profile can open it during that period. Public pages remain available when the database is unavailable.
 

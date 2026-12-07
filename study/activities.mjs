@@ -146,12 +146,12 @@ export const activities = {
   find: [
     ['Explore text','Vector search','retrieval','Search eligible text for passages related to the question.'],
     ['Protect the corpus','Data policy','isolate','Restrict the searchable collection to the reader’s authorized scope.'],
-    ['Measure coverage','Benchmark','benchmark','Check whether known relevant passages appear in the results.'],
+    ['Measure coverage','Recall at top N','benchmark','Check whether known relevant passages appear in the results.'],
     ['Review candidates','Review queue','labor','Give a person time to inspect ambiguous matches.']
   ],
   cite: [
     ['Rank matches','Filtered search','retrieval','Rank passages within the authorized category by how well they answer the question.'],
-    ['Check relevance','Precision at k','benchmark','For a chosen cutoff k, measure the share of the first k passages that reviewers marked relevant.'],
+    ['Check relevance','Precision at top N','benchmark','For a chosen cutoff N, measure the share of the first N passages that reviewers marked relevant.'],
     ['Resolve disagreements','Review queue','labor','Ask a reviewer to resolve uncertain relevance labels.'],
     ['Verify a claim','Source check','judge','Check separately whether the cited passage supports the specific claim in the answer.']
   ],

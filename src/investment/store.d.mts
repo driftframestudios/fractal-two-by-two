@@ -1,11 +1,11 @@
-import type {FieldEvidence} from '../../study/field-guide.mjs'
+import type {EngineeringPlan} from '../../study/field-guide.mjs'
 import type {DecisionStore} from '../decision/store.ts'
 import type {Command,Work} from '../decision/types.ts'
 import type {Amount,Branch,Investment,Lens} from './contract.mjs'
 export type Panel='receipt'|'brief'|'funding'|'proposals'|'report'
 export interface InvestmentContext {
   path:string[]; axes:{label:string;endpoints:string[]}[]; outcome:string; conditions:string;ruleStatus:string
-  matrixRows:{row:string;column:string;outcome:string;selected?:boolean}[];persona:string;fieldEvidence?:FieldEvidence|null
+  matrixRows:{row:string;column:string;outcome:string;selected?:boolean}[];persona:string;engineeringPlan?:EngineeringPlan|null
 }
 export interface HumanReading {demand:Amount;effective:Amount;hours:Amount;cost:Amount;costPerReview:Amount;minutesPerPaidReview:Amount;batchCost:Amount;secondDemand:Amount;secondHours:Amount;secondCost:Amount;totalHours:Amount;totalCost:Amount;blendedCost:Amount;gap:Amount;status:string}
 export interface Receipt {human:HumanReading;known:number;total:Amount;model:Amount;missing:string[];missingInputs:{path:string;label:string}[];complete:boolean;prompt:string;rows:{id:string;label:string;value:Amount;basis:string;edit:string}[];calls:Amount}
