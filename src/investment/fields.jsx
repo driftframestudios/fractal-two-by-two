@@ -8,7 +8,7 @@ export function Group({title,children,open=false}) {
   return <details className="iw-group" open={open || undefined}><summary>{title}</summary><div className="iw-group-body">{children}</div></details>
 }
 export function Grid({children}) {return <div className="iw-fields">{children}</div>}
-export function Field({s,store,path,label,hint,kind='number',choices,wide=false}) {
+export function Field({s,store,path,label,hint,kind='number',choices,wide=false,onChoice}) {
   const p=s.preview, data=p??s
   const current=path.startsWith('work.')?readPath(data,path):readPath(data.investment,path)
   const raw=p?.raw?.[path]??current??'',error=p?.errors?.[path]
@@ -16,6 +16,7 @@ export function Field({s,store,path,label,hint,kind='number',choices,wide=false}
   const props={id,'aria-invalid':error?'true':undefined,'aria-describedby':[hint?id+'-hint':null,error?id+'-error':null].filter(Boolean).join(' ')||undefined}
   function input(e) {
     const value=e.target.value
+    if(choices && onChoice){onChoice(value);return}
     if(choices || kind==='text') store.edit(path,value,{raw:value,error:value.length>1200?'Use at most 1,200 characters.':''})
     else {
       const trimmed=value.trim(), n=trimmed===''?null:Number(trimmed)

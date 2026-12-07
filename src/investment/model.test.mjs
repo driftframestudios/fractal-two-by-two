@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialInvestment,initialWork,acceptRack,normalizeEditing} from './contract.mjs'
+import {initialInvestment,initialWork,acceptRack,normalizeEditing,validatePair} from './contract.mjs'
 import {operatingReceipt,bridge,netReading,money,changeReading} from './model.mjs'
 
 test('A productive sample accounts for paid time once, and cache hits leave the review queue intact',()=>{
@@ -10,6 +10,9 @@ test('A productive sample accounts for paid time once, and cache hits leave the 
   Object.assign(i.human,{basis:'productive',unit:'minutes',entry:3,utilization:80})
   const {work}=normalizeEditing(w,i), productive=operatingReceipt(work,i)
   assert.equal(work.pace,16)
+  assert.doesNotThrow(()=>validatePair(work,i))
+  assert.throws(()=>validatePair({...work,monthly:8000},i),/Monthly reviews/)
+  assert.throws(()=>validatePair({...work,pace:20},i),/paid-hour pace/)
   assert.deepEqual([productive.human.hours,money(productive.human.costPerReview),money(productive.human.cost)],[625,'$6','$62,500'])
   assert.equal(changeReading(base.human.hours,productive.human.hours),'125 more paid hours a month')
   const direct=acceptRack({work,investment:i},{...work,pace:20})
@@ -80,6 +83,9 @@ test('The pilot buys only uncovered capacity, keeps unpriced training open and f
   assert.ok(interest.withInterest>49500 && interest.withInterest<50500)
   i.funding.pilot.training=null
   assert.equal(pilot().total,null);assert.equal(pilot().known,45500);assert.ok(pilot().missing.includes('Training'))
+  i.human.secondShare=10;i.human.secondRate=null
+  assert.equal(pilot().known,45500)
+  assert.equal(pilot().extra,null)
 })
 
 import {captureReport,sectionRows,reportHtml} from './report.mjs'
