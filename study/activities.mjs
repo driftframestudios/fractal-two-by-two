@@ -108,7 +108,7 @@ export const activities = {
     ['Hand off a failure','Handoff log','handoff','Give the change owner the failing case and its observed result.']
   ],
   trace: [
-    ['Find drift','Isolation Forest','detect','Flag unusual patterns for an analyst to investigate.'],
+    ['Find drift','Anomaly detection','detect','Flag unusual patterns for an analyst to investigate.'],
     ['Inspect alerts','Review queue','labor','Allow analyst time to distinguish real incidents from false alarms.'],
     ['Compare periods','Failure rate','workload','Compare failure rates and case volumes over clearly defined periods.'],
     ['Pass the incident','Handoff log','handoff','Carry the evidence and next owner into the incident investigation.']
@@ -276,7 +276,7 @@ export const activities = {
     ['Prepare rollback','Handoff log','handoff','Give the operator the revision, owner and rollback condition.']
   ],
   trial: [
-    ['Try a draft','Template','rules','Use an approved template for a small, easily corrected task.'],
+    ['Fill a template','Template','rules','Use an approved template for a small, easily corrected task.'],
     ['Prepare a variation','Language model','draft','Draft an alternative for a person to inspect before use.'],
     ['Compare the work','Baseline','baseline','Compare the trial with the current process on the same task.'],
     ['Check the result','Review queue','labor','Record the time needed to review and correct the trial.']

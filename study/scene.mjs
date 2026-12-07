@@ -1,7 +1,7 @@
 import {saveSnapshot} from './snapshot.mjs'
-import {mountSolid, sliceControls, rollLabels} from './solid.mjs'
+import {mountSolid, sliceControls, turnReadings} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
-import {examplesFor,methodText, shelfWords, faceLabel} from './methods.mjs'
+import {examplesFor,methodText, shelfWords, outcomeReading} from './methods.mjs'
 import {guideTopic} from './field-location.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
@@ -250,15 +250,17 @@ const labelTurns = {}
 const mainCube = mountSolid(get('.rig'),get('.mast .slice-tools'),{
   onTwist(move) {
     const items = matrix().cells
-    labelTurns[keyOf()] = rollLabels(items,labelTurns[keyOf()] || {},move,4)
+    labelTurns[keyOf()] = turnReadings(items.map(c=>c.id),labelTurns[keyOf()] ?? {},move)
     const values = paintMain(matrix(),move)
     updateEstimate()
+    inspect(inspecting)
     mainCube.announce(move,values)
   },
   onReset() {
     delete labelTurns[keyOf()]
     paintMain(matrix(),{axis:'y',sign:1})
     updateEstimate()
+    inspect(inspecting)
   },
   onSettle:()=>requestAnimationFrame(thread),
   onOrbit:move=>turn(move.axis === 'y' ? (move.sign>0 ? 'left' : 'right') : (move.sign>0 ? 'down' : 'up'),move.offset),
@@ -270,10 +272,10 @@ function paintMain(view,move) {
   const order = Object.keys(entries.choices)
   const labels = labelTurns[keyOf()] || {}
   const values = view.cells.map(c=>{
-    const type = labels[c.id] || 0
-    const title = faceLabel(entries,c,type)
+    const type = labels[c.id]?.[0] ?? 0
+    const {title,context} = outcomeReading(entries,c.id,type)
     return {kind:'tile',id:c.id,title,kicker:w.facet[type],tone:swatches[order.indexOf(c.id)],
-      selected:c.id === selection(),description:(type ? c.title + '. ' : '') + c.conditions}
+      selected:c.id === selection(),description:(type ? c.title + '. ' + context+' ' : '') + c.conditions}
   })
   const edges = {}
   for(const [face,key] of [['top','up'],['right','right'],['left','left'],['bottom','down']]) {
@@ -342,7 +344,9 @@ function inspect(id) {
   const parent = previousArea()
   get('aside small').textContent = choice() ? (id === undefined || id === selection() ? w.select : w.look) : w.area
   get('aside h3').textContent = title
-  get('aside p').textContent = description
+  const active=id ?? selection(), side=labelTurns[keyOf()]?.[active]?.[0]
+  const reading=side && outcomeReading(current(),active,side)
+  get('aside p').textContent = reading ? reading.title+' · '+reading.context : description
   const actions = (presenting && selection() ? action('open-selected',w.deeper,'primary') : '') + (next ? action('child', w.open(areas[next].short)) : '') +
     (parent ? action('parent',w.home(areas[parent].short)) : '') +
     (id !== undefined && id !== selection() ? action('select', w.use) : '')
@@ -460,7 +464,7 @@ function updateEstimate() {
   const review = get('.active [data-square=review] .amount')
   if (review) {
     const price = combined && !preview ? combined.amount : total===undefined ? 'Estimate open' : leading + w.perMonth(total)
-    review.textContent = labelTurns[keyOf()]?.review ? '' : price
+    review.textContent = labelTurns[keyOf()]?.review?.[0] ? '' : price
     detailView.setCost(w.sample + ' · ' + price)
   }
 }

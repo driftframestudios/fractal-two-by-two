@@ -154,7 +154,7 @@ export const comparisons = {
 }
 
 export const words = {
-  facet:['','Activity','Technology','Example tool'],
+  facet:['','Activity','Technology','Example tool','Activity','Activity'],
   transpose: 'Swap axes', breakdown:'Read the matrix', compareBy:'Compare by',
   compareLabels:{task:'Determinism and verification effort', workload:'Daily request volume and verification effort', risk:'Determinism and error blast radius', exposure:'Daily request volume and error blast radius'},
   previewChoice:'Choose a square to compare conditions.', row:'Rows', column:'Columns',
@@ -181,7 +181,7 @@ export const words = {
   close: 'Close', undo: 'Undo',
   rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
   modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
-  guideBody: 'Choose a square to open its activity cube. Drag a row or column to turn its pieces. Choose an activity to keep its explanation in view. Select a different tile to change the reading. Choose See implementation and checks to open the final panel. Each tile changes the reading in place. Back returns to your activity. In Showcase, swipe to turn the cube or use Controls.',
+  guideBody: 'Choose a square to open its activity cube. Turn a row for the method, example tool and check. Turn a column for evidence and an owner. Four turns bring the same side back. Choose an activity to keep its explanation in view. Select a different tile to change the reading. Choose See implementation and checks to open the final panel. Each tile changes the reading in place. Back returns to your activity. In Showcase, swipe to turn the cube or use Controls.',
   learn: 'Learning & developer docs',
   work: 'Human work', sample: 'Checking AI replies', apply: 'Apply', cancel: 'Cancel',
   rack:'Time and cost to check AI replies', previousControl:'Previous control', nextControl:'Next control',

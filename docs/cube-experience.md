@@ -31,6 +31,14 @@ Leave a gap between the cube and each axis. On a wide display the study adds spa
 
 Select a square to zoom in. [Named blocks](research/inside-a-quadrant.md) unpack the work. Related parent choices separate to the side. See [zoom, expansion and return](research/zoom-and-return.md) for alternate transitions, physical pieces and measured points. **Back to cube** closes inspection. **Explore** enters a new decision where Back retraces the actual path. The [studio rack](research/studio-rack.md) adjusts the same review workload from either view.
 
+### Read a piece from six sides
+
+A turn changes the explanation attached to a choice. The decision square keeps its outcome, a leading activity, a technical term, an implementation example and two related activities. Choose the square to explore its activity cube. Each activity has six readings of its own. For **Prepare options**, a rightward row turn shows **Language model**, then **Claude citations**, then **Supported options**. A fourth turn returns to **Prepare options**. From the starting side, turn the column in either direction to find **Source passages** or **Decision maker**.
+
+The [turn model](../study/solid.mjs) tracks the position of each side through mixed turns. A reverse turn retraces the last movement. Other pieces and the accepted choice stay put. The flat implementation panel marks the end of the path. **Back** restores the activity and its orientation. Turns are local to the tab. The shared decision carries the choices and the technical topic.
+
+When several outcomes use the same product, name the operation that distinguishes the decision. For retrieval, [nearest-neighbor search](https://www.elastic.co/docs/solutions/search/vector/knn) finds candidates, [Boolean filters](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-bool-query) restrict eligible documents and [reranking](https://www.elastic.co/docs/solutions/search/ranking/semantic-reranking) changes the order of the candidates.
+
 ## What moves
 
 | Action | Feedback during movement | What settles |
