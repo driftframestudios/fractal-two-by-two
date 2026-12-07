@@ -163,7 +163,7 @@ export const words = {
   axisHelp:'Press a labeled edge to reverse its order. Swap axes exchanges the rows and columns. Compare by gives the first face a different question.',
   all: 'All areas', previous: 'Previous decision area', next: 'Next decision area',
   compare: 'Review time', same: 'Review hours stay the same.',
-  sameCost: 'Monthly cost stays the same.',
+  sameCost: 'Monthly cost is about the same.',
   costPending: time => time + ' per month. Enter the hourly cost to estimate the monthly cost.',
   costChange: (amount, direction) => amount + (direction > 0 ? ' more' : ' less') + ' a month',
   moreTime: (hours, direction) => hours + (direction > 0 ? ' more' : ' fewer') + (hours === '1' ? ' paid hour' : ' paid hours') + ' a month',
@@ -230,6 +230,7 @@ export function timeChange(base, proposed) {
 export function reviewChange(base, proposed) {
   const monthlyCost = work => work.rate * (work.monthly / work.pace)
   const delta = monthlyCost(proposed) - monthlyCost(base)
-  const price = delta ? words.costChange(cost(Math.abs(delta)), delta) : words.sameCost
+  const amount = Math.round(Math.abs(delta))
+  const price = amount ? words.costChange(cost(amount), delta) : words.sameCost
   return timeChange(base, proposed) + ' · ' + price
 }
