@@ -5,6 +5,7 @@ import {methods,periods} from '../../study/methods.mjs'
 
 export const formats={briefing:'Briefing',evidence:'Evidence review',report:'Report'}
 export const sectionNames={decision:'Decision and owner',work:'Operating estimate',evidence:'Evidence and exposure',funding:'Initiative funding'}
+const sourceHref=v=>{try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}}
 const present=v=>v===null||v===undefined||v===''?'Open':String(v)
 const allFrozen=v=>{if(v && typeof v==='object' && !Object.isFrozen(v)){Object.values(v).forEach(allFrozen);Object.freeze(v)}return v}
 const standing=(total,known)=>total===null?money(known)+' known · partial':money(total)
@@ -55,6 +56,19 @@ export function captureReport(s,at=new Date().toISOString()) {
     row('support','Planned support',change.support,change.people+' · '+change.process,'Planned'),
     row('readiness','Observed readiness',change.readiness,'Review checkpoint · '+change.checkpoint,/^No readiness|^$/.test(change.readiness)?'Open':'Supplied observation'),
     ...periods.map((t,j)=>row('period-'+j,t.name+' · failed tests',number(t.failed)+' of '+number(t.tested)+' ('+number(100*t.failed/t.tested)+'%)',methods.workload.reference+(j===0?' · partial month':' · full month'),'Published dataset'))]
+  const field=c.fieldEvidence??null
+  if(field) {
+    const scoped=(id,label,value,reference)=>({...row('field-'+id,label,value,reference,field.standing),conditions:field.conditions.join(' · '),fieldId:field.id})
+    const scope=field.conditions.join(' · ')||'No additional conditions'
+    evidenceRows.unshift(scoped('claim',field.title,field.claim,scope),
+      scoped('owner','Finding owner',field.owner,'Evidence standing · '+field.standing),
+      scoped('source','Finding source',field.sourceUrl,'Learning reference · '+field.evidenceUrl),
+      scoped('assumptions','Finding assumptions',field.assumptions,scope),
+      ...field.facts.map(([name,value],n)=>scoped('fact-'+n,name,value,scope)),
+      ...field.trace.map((step,n)=>scoped('trace-'+n,'Trace step '+(n+1),step,scope)),
+      scoped('next','Next evidence check',field.next,field.owner))
+    if(field.sharedReading)evidenceRows.push(scoped('shared','Related reading',field.sharedReading,scope))
+  }
   const fundingRows=[
     ...Object.entries(s.funding).map(([id,plan])=>row('branch-'+id,stages[id]+' additional investment',standing(plan.total,plan.known),quantity(plan.months,'months','month')+' · '+(plan.owner||'Owner open')+(plan.complete?'':' · Open '+plan.missing.join(', ')),plan.complete?'Estimate':'Partial')),
     row('gap','Pilot capacity gap',paidHours(s.funding.pilot.gap)+' per month',paidHours(s.funding.pilot.hours)+' required · '+paidHours(i.funding.fundedHours)+' funded','Estimate'),
@@ -68,17 +82,18 @@ export function captureReport(s,at=new Date().toISOString()) {
     title:outcome==='Open'?'Scenario summary':outcome,headline:changeReading(b.human.totalHours,h.totalHours),
     context:c,sections:{decision:firstRows,work:workRows,evidence:evidenceRows,funding:fundingRows},matrix,
     comparison:{baseline:{hours:b.human.totalHours,cost:b.human.totalCost},accepted:{hours:h.totalHours,cost:h.totalCost},basis:'Opening pace on the same current workload and loaded rate'},
+    fieldEvidence:field,
     evidence:{source:methods.workload.reference,url:methods.workload.url,periods,limitation:'July covers part of the month.'},
     interpretation:{activeLens:s.lens,acceptedLens:i.lens,proposal:i.lastProposal||null,changeStanding:change.accepted?'accepted':'planned'},
     assumptions:{work:w,investment:i},operatingReceipt:{known:r.known,total:r.total,missing:r.missing},
-    sources:[{label:methods.workload.reference,url:methods.workload.url,note:'Failure-rate and workload comparison only.'}]}))
+    sources:[{label:methods.workload.reference,url:methods.workload.url,note:'Failure-rate and workload comparison only.'},...(field && sourceHref(field.sourceUrl)?[{label:field.title+' · external source',url:sourceHref(field.sourceUrl),note:field.owner+' · '+field.standing}]:[])]}))
 }
 const focusIds={decision:['selection','path','choice','owner'],work:['review-time','review-cost','operating-total','basis','capacity'],evidence:['scope','break-even','net','causal'],funding:['branch-baseline','branch-pilot','branch-rollout','gap','change']}
 export function sectionRows(report,format,section) {
   const rows=report.sections[section]??[]
-  return format==='briefing'?rows.filter(r=>focusIds[section].includes(r.id)):rows
+  return format==='briefing'?rows.filter(r=>(focusIds[section].includes(r.id) || r.id.startsWith('field-'))):rows
 }
-export const summaryRows=r=>['selection','path','axis-0','axis-1','rule','audience','lens','preset','owner','review-time','review-cost','operating-total','scope','net','branch-pilot']
+export const summaryRows=r=>['selection','path','axis-0','axis-1','rule','audience','lens','preset','owner','review-time','review-cost','operating-total','scope','net','field-claim','field-owner','branch-pilot']
   .map(id=>Object.values(r.sections).flat().find(x=>x.id===id)).filter(Boolean)
 const safe=str=>String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const htmlTable=(caption,headers,rows)=>'<table><caption>'+safe(caption)+'</caption><thead><tr>'+headers.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+safe(r[0])+'</th>'+r.slice(1).map(v=>'<td>'+safe(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
@@ -86,6 +101,7 @@ export function reportHtml(report,format='report') {
   const head=Object.hasOwn(formats,format)?formats[format]:formats.report
   return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+safe(head+' · '+report.title)+'</title><style>body{max-width:64rem;margin:auto;padding:1.5rem;font:1rem/1.5 system-ui;color:#17273d}h1,h2,caption{line-height:1.15}table{width:100%;border-collapse:collapse;margin-block:1.3rem 2rem;table-layout:fixed;font-variant-numeric:tabular-nums}caption,th{text-align:left}caption{font-weight:700;padding:.5rem 0}th,td{padding:.5rem .4rem;border-bottom:1px solid #95a0ab;overflow-wrap:anywhere;vertical-align:top}a{color:#184098;overflow-wrap:anywhere}@media print{body{font-size:10pt}thead{display:table-header-group}tr,h2{break-inside:avoid}h2,caption{break-after:avoid}}</style><main><p>Adjustable 2×2 · Frozen '+safe(head)+'</p><h1>'+safe(report.title)+'</h1><p>Accepted revision '+safe(report.revision)+' · '+safe(report.capturedAt)+'</p><p>'+safe(report.headline)+'</p>'+
     Object.entries(sectionNames).map(([k,title])=>'<section><h2>'+safe(title)+'</h2>'+htmlTable(title,['Setting','Current value','Baseline or evidence','Standing'],sectionRows(report,format,k).map(r=>[r.setting,r.value,r.reference,r.standing]))+'</section>').join('')+
+    (report.fieldEvidence?.tables??[]).map(t=>htmlTable(t.caption,t.columns,t.rows)).join('')+
     (report.matrix.length?htmlTable('Selected face · row and column conditions',['Row condition','Column condition','Outcome'],report.matrix.map(m=>[m.row,m.column,m.outcome])):'')+
     '<h2>Sources</h2>'+report.sources.map(src=>'<p><a href="'+safe(src.url)+'">'+safe(src.label)+'</a> · '+safe(src.note)+'<br>'+safe(src.url)+'</p>').join('')+'</main></html>'
 }
