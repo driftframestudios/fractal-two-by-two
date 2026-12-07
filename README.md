@@ -2,7 +2,27 @@
 
 **Where would AI help, and who would check its work?** Turn the cube to explore a decision, open a choice and see how a change affects the people doing the work.
 
-From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the cube](http://127.0.0.1:8000/study/) or [the learning page](http://127.0.0.1:8000/study/learn.html). The prototype runs locally with the examples included here.
+## Run the site
+
+Use Node 22.23.5 and its bundled npm 10.9.9. With nvm, run `nvm install` from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+The development site opens at [the web root](http://localhost:5173/) and serves the [learning page](http://localhost:5173/learn.html) directly. Use the same root mount for production.
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run preview
+```
+
+Open [the built preview](http://localhost:4173/). With Chrome installed, run `npm run test:browser` in another terminal. Set `CHROME_PATH` to select a Chrome executable.
+
+For the standalone study, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the cube](http://127.0.0.1:8000/study/) or [the learning page](http://127.0.0.1:8000/study/learn.html). The prototype runs locally with the examples included here.
 
 ## Try a decision
 
@@ -17,9 +37,9 @@ Open **All areas** and pick several questions. The list stays open while the cub
 
 ## Continue the work
 
-The [product plan](docs/decision-engine.md) covers the full catalog, rule builder, briefing and hosted sandbox. Start with the [decision catalog](https://github.com/driftframestudios/fractal-two-by-two/issues/2). The [production build](https://github.com/driftframestudios/fractal-two-by-two/issues/3) can proceed alongside it.
+The [product plan](docs/decision-engine.md) covers the full catalog, rule builder, briefing and hosted sandbox. Start with the [decision catalog](https://github.com/driftframestudios/fractal-two-by-two/issues/2). To attach a React tool to the running scene, use [the production integration](docs/maintainer-runbook.md#attach-a-production-tool).
 
-Run `node --test study/*.test.mjs` to check the decisions and estimates. The [maintainer runbook](docs/maintainer-runbook.md#check-the-prototype) explains the Chrome check and how to get a checked preview from GitHub Actions.
+The [maintainer runbook](docs/maintainer-runbook.md#check-the-build) explains the Chrome check and how to get a checked preview from GitHub Actions.
 
 - [How the Guide works](docs/research/guide.md) · [Showcase and snapshots](docs/research/showcase.md) · [Opening a block and returning](docs/research/zoom-and-return.md)
 - [Technical field guide](docs/technical-field-guide.md) · [Method comparisons](docs/research/method-shelf.md) · [Evidence and benchmarks](docs/research/evaluation-evidence.md)

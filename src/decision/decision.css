@@ -1,0 +1,13 @@
+.decision-tools{max-width:60rem;margin-inline:auto;padding:clamp(1rem,3vw,2rem);line-height:1.5;color:inherit;overflow-wrap:anywhere}
+.decision-tools [hidden]{display:none!important}
+.decision-tools h2,.decision-tools h3{margin:.3em 0}
+.decision-tools p{margin:.6em 0 1em}
+.decision-tools details,.decision-tools [data-problem]{border:1px solid currentColor;border-radius:.7rem;margin-block:.75rem;padding:.65rem 1rem}
+.decision-tools summary{cursor:pointer;padding:.45rem 0;font-weight:650}
+.decision-tools label{display:block;margin:.6rem 0}
+.decision-tools input:not([type=checkbox]),.decision-tools select,.decision-tools textarea{display:block;box-sizing:border-box;max-width:100%;font:inherit;margin-top:.25rem;padding:.4rem .55rem}
+.decision-tools input[type=text],.decision-tools textarea{width:min(100%,46rem)}
+.decision-tools button{font:inherit;min-height:2.75rem;padding:.35rem .75rem;cursor:pointer}
+.decision-tools .decision-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.decision-tools dt{font-weight:650;margin-top:.5rem}.decision-tools dd{margin-inline-start:0}
+.decision-tools :focus-visible{outline:3px solid currentColor;outline-offset:3px}

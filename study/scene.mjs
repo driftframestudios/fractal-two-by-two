@@ -1,4 +1,3 @@
-import {mountGuide} from './guide.mjs'
 import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, rollLabels} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
@@ -7,6 +6,7 @@ import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
 import {applyDesign} from './design.mjs'
+import {markOffsiteLinks} from './offsite.mjs'
 
 const root = document.getElementById('decision-stage')
 const get = selector => root.querySelector(selector)
@@ -84,7 +84,7 @@ root.innerHTML = `
     <nav class="navigator" aria-label="${w.area}">
       <span class="field-label">${w.area}</span>
       <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
-      <button type="button" class="read-card" data-do="areas" aria-expanded="false"><strong></strong><span>${w.all} ↗</span></button>
+      <button type="button" class="read-card" data-do="areas" aria-expanded="false"><strong></strong><span>${w.all}</span></button>
       <button type="button" data-do="next" aria-label="${w.next}">→</button>
     </nav>
     <div class="tools">${action('work', w.work)}${action('flat', w.square)}<div class="mode-slot"></div></div>
@@ -106,7 +106,7 @@ root.innerHTML = `
     ${action('drawer',w.controls,'handle')}${action('snapshot',w.save,'primary')}
   </nav>
   <div class="snapshot-message" role="alert" hidden></div>
-  <section class="drawer" hidden>
+  <section class="drawer" id="decision-drawer" hidden>
     <div class="drawer-head"><h3></h3>${action('close', w.close)}</div>
     <div class="showcase-rotation">
       <span>${w.rotate}</span>
@@ -115,7 +115,7 @@ root.innerHTML = `
     </div>
     <div class="presentation-tools"></div>
     <label class="snapshot-options"><input type="checkbox" name="include-axes"> ${w.labeled}</label>
-    <form>
+    <form id="human-work" hidden>
       <div class="inputs">${fieldKeys.map(key => `<div><label for="review-${key}">${w[key]}</label>
         <input id="review-${key}" type="number" min="${key === 'pace' ? 1 : 0}" step="1"
           inputmode="numeric" required name="${key}" aria-describedby="error-${key}">
@@ -130,6 +130,7 @@ root.innerHTML = `
 
 get('[data-do=present]').setAttribute('aria-description',w.showcaseHint)
 get('.handle').setAttribute('aria-expanded','false')
+get('.handle').setAttribute('aria-controls','decision-drawer')
 const rack = mountRack(get('form'), w)
 // Browsing changes the visible area. Only following a decision replaces its return path.
 let paths = {}
@@ -191,6 +192,10 @@ get('.area-slot').innerHTML = areaSelect + action('areas', w.all)
 get('.mode-slot').innerHTML = modeSelect
 get('.presentation-tools').innerHTML = areaSelect + action('areas', w.all, 'present-areas') + modeSelect + action('work',w.work) + action('guide',w.guide) +
   action('rows',w.rows) + action('cols',w.cols) + action('transpose', w.transpose) + action('flat',w.square)
+for (const button of all('[data-do=work]')) {
+  button.setAttribute('aria-expanded','false')
+  button.setAttribute('aria-controls','human-work')
+}
 const labelTurns = {}
 const mainCube = mountSolid(get('.rig'),get('.mast .slice-tools'),{
   onTwist(move) {
@@ -386,6 +391,7 @@ function show(key,quiet=false) {
   root.classList.toggle('open', Boolean(key))
   get('.drawer-head h3').textContent = key === 'controls' ? w.showControls : w.sample
   get('form').hidden = key !== 'work'
+  for (const button of all('[data-do=work]')) button.setAttribute('aria-expanded',String(key === 'work'))
   if (key === 'work') fieldKeys.forEach(k => {get('[name=' + k + ']').value = Number.isFinite(draft[k]) ? draft[k] : ''})
   updateEstimate()
   if (quiet) return
@@ -504,8 +510,20 @@ function perform(key) {
     const origin = detailView.active() ? get('.pin[aria-pressed=true]') : activeTile()
     origin?.focus({preventScroll:true})
   }
-  if (key === 'guide') walkthrough.open()
-  if (key === 'work') { lastTool = key; show(key) }
+  if (key === 'guide') {
+    if (guideHost.hidden) openGuide()
+    else if (walkthrough) walkthrough.close()
+    else closeGuideLoading()
+  }
+  if (key === 'retry-guide') openGuide()
+  if (key === 'close-guide-loading') closeGuideLoading()
+  if (key === 'work') {
+    lastTool = key
+    if (panel === 'work' && presenting) {
+      show('controls',true)
+      get('.presentation-tools [data-do=work]').focus({preventScroll:true})
+    } else show(panel === 'work' ? '' : key)
+  }
   if (key === 'drawer') show(panel ? '' : 'controls')
   if (key === 'close') show('')
   if (key === 'preset') { draft.pace = 16; get('[name=pace]').value = 16; updateEstimate() }
@@ -563,7 +581,7 @@ get('.field').addEventListener('pointerleave', e => {
 })
 root.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return
-  if (walkthrough.escape()) {e.preventDefault();return}
+  if (walkthrough?.escape() || closeGuideLoading()) {e.preventDefault();return}
   if (!directory.hidden) {
     showAreas(false)
   }
@@ -681,7 +699,50 @@ function demoReady(step) {
   if (step.id==='implementation' || step.id==='harness') return closeup.level===(step.id==='implementation'?'release':'harness')
   return !closeup.level && (step.id==='review' || closeup.held && closeup.pinned==='release')
 }
-const walkthrough=mountGuide(root,{capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady})
+const guideHost = get('.guide-shell')
+const guideButtons = all('[data-do=guide]')
+const showGuideLoading = open => {
+  guideHost.hidden = !open
+  for (const button of guideButtons) button.setAttribute('aria-expanded', String(open))
+}
+let walkthrough, guideLoading, guideOpener, guideAttempt = 0
+guideHost.id = 'walkthrough'
+guideHost.setAttribute('aria-label', w.guide)
+for (const button of guideButtons) button.setAttribute('aria-controls', guideHost.id)
+showGuideLoading(false)
+
+function closeGuideLoading() {
+  if (walkthrough || guideHost.hidden) return false
+  showGuideLoading(false)
+  guideOpener?.focus({preventScroll:true})
+  return true
+}
+
+function openGuide() {
+  if (walkthrough) return walkthrough.open()
+  if (guideHost.hidden) guideOpener = guideButtons.find(button => button.getClientRects().length)
+  showGuideLoading(true)
+  if (guideLoading) return
+  guideHost.innerHTML = `<div class="invitation">
+    <p role="status">${w.guideLoading}</p>
+    <div class="guide-actions">${action('close-guide-loading', w.close)}</div>
+  </div>`
+  const url = new URL(root.dataset.guideModule || './guide.mjs', document.baseURI)
+  // Give a failed module address a fresh browser module-map key on retry.
+  if (guideAttempt > 0) url.searchParams.set('retry', String(guideAttempt))
+  guideAttempt++
+  guideLoading = import(/* @vite-ignore */ url.href).then(({mountGuide}) => {
+    const open = !guideHost.hidden
+    showGuideLoading(false)
+    walkthrough = mountGuide(root, {capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady})
+    if (open) walkthrough.open()
+  }).catch(() => {
+    guideHost.innerHTML = `<div class="invitation">
+      <p role="alert">${w.guideUnavailable}</p>
+      <div class="guide-actions">${action('retry-guide', w.retry)}${action('close-guide-loading', w.close)}</div>
+    </div>`
+  }).finally(() => { guideLoading = undefined })
+}
 
 const grips = get('.grips')
 function stopDrag() {
@@ -721,3 +782,4 @@ for (const event of ['lostpointercapture','pointercancel']) grips.addEventListen
 showAreas(false,false)
 new ResizeObserver(() => { if (drag) stopDrag(); revealArea(); thread() }).observe(get('.field'))
 draw()
+markOffsiteLinks(document.body)

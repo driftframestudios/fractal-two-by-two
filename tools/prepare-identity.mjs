@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {credit} from '../study/copy.mjs'
 import {methods, methodText} from '../study/methods.mjs'
 import {site} from '../study/identity.mjs'
+import {isOffsite} from '../study/offsite.mjs'
 
 const asset = name => new URL(name,site.origin).href
 const image = await readFile(new URL('../study/' + site.image,import.meta.url))
@@ -51,6 +52,11 @@ for (const [file, page] of Object.entries(site.pages)) {
     })
     output = output.replace(readings,()=>['<!-- Method readings -->',...content,'<!-- End method readings -->'].join('\n    '))
   }
+  // Learning and no-script pages carry the same link cues before JavaScript loads.
+  output = output.replace(/<a\s+([^>]*?)href="([^"]*)"([^>]*)>/gi,(_,before,href,after)=>{
+    const attrs=(before+'href="'+href+'"'+after).replace(/\s+data-offsite\b/g,'')
+    return '<a '+attrs+(isOffsite(href,url) ? ' data-offsite' : '')+'>'
+  })
   await writeFile(target,output)
 }
 await writeFile(new URL('../study/llms.txt',import.meta.url),
