@@ -7,7 +7,7 @@ export default function FieldPanel() {
   const {store}=session()
   const scenario=useSyncExternalStore(store.subscribe,store.getSnapshot)
   const d=decisionScene.describe()
-  return <FieldGuide areaId={d.area} pairId={d.comparison} outcomeId={d.outcomeId} audience={scenario.role}
+  return <FieldGuide areaId={d.area} pairId={d.comparison} outcomeId={d.outcomeId} activityId={d.activityId} audience={scenario.role}
     onPreviewReview={pace=>moneyTools().edit('work.pace',pace,{label:'Preview review staffing'})}
     onEvidence={fieldEvidence=>moneyTools().setContext({fieldEvidence})}/>
 }

@@ -59,7 +59,12 @@ function ToolPanel({tool, scene, close}: ToolProps & {tool: ProductionTool}) {
   }
 
   return <section aria-labelledby="production-tool-title" onKeyDown={event => {
-    if (event.key === 'Escape' && !event.defaultPrevented) close()
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    const details=event.target instanceof Element ? event.target.closest<HTMLDetailsElement>('details[open]'):null
+    event.preventDefault()
+    event.stopPropagation()
+    if (details) { details.open=false; details.querySelector('summary')?.focus() }
+    else close()
   }}>
     <h2 id="production-tool-title" tabIndex={-1} ref={heading}>{tool.label}</h2>
     <button type="button" onClick={close}>Close</button>

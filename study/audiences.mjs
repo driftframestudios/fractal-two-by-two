@@ -6,12 +6,12 @@ const owners={
   use:'The process owner',model:'The service owner',scale:'The on-call lead',data:'The data owner',
   eval:'The release owner',access:'The access owner',retrieval:'The knowledge owner',governance:'The approver',delivery:'The release owner'
 }
-export function audienceReading({area,face,id,role,work}) {
+export function audienceReading({area,face,id,role,work,combined}) {
   const entry=face.choices[id]
   if (!entry) return null
   const [,term,method,activity]=examplesFor(face,id)[0], m=methods[method], owner=owners[area]
   const result=estimate(work)
-  const estimateText=result.reading || 'Enter a paid-hour rate and review pace to estimate this workload.'
+  const estimateText=combined || result.reading || 'Enter a paid-hour rate and review pace to estimate this workload.'
   return {
     reading:id==='review' && area==='use'
       ? role==='business' ? 'The review team needs capacity for the replies it checks. '+estimateText

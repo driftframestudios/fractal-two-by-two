@@ -30,6 +30,7 @@ function accept(command) {
   for (const subscriber of subscribers) subscriber(command)
 }
 let draft = {...state.work}
+let allReviews
 let prior, inspecting, drag
 let panel = '', presenting = false
 const areaIds = Object.keys(areas)
@@ -178,7 +179,8 @@ function chooseRole(role) { state.role=role;accept({type:'role',role});refreshRe
 const audienceViews=all('.audience-reading').map(host=>mountAudience(host,chooseRole))
 function refreshReadings() {
   const example=walkthrough?.sample() && panel==='work'
-  for (const update of audienceViews) update({area:state.area,face:current(),id:inspecting ?? selection(),role:state.role,work:example ? draft:state.work})
+  for (const update of audienceViews) update({area:state.area,face:current(),id:inspecting ?? selection(),role:state.role,
+    work:example ? draft:state.work,combined:walkthrough?.sample()?undefined:allReviews?.reading})
 }
 pairs.querySelector('div').innerHTML = Object.entries(w.compareLabels).map(([id, label]) =>
   '<button type="button" data-pair="' + id + '">' + label + '</button>').join('')
@@ -409,7 +411,8 @@ function updateEstimate() {
   }
   const preview = !result.invalid && panel === 'work' && fieldKeys.some(k => draft[k] !== state.work[k])
   const {unit, total, reading} = preview ? result : estimate(state.work)
-  const leading = preview ? w.preview + ' · ' : ''
+  const combined=walkthrough?.sample()?undefined:allReviews
+  const leading = (preview ? w.preview + ' · ' : '')+(combined?'First review · ':'')
   const line = get('.result')
   if (result.invalid) {
     line.textContent = result.time ? w.costPending(result.time) :
@@ -421,11 +424,16 @@ function updateEstimate() {
     change.textContent = reviewChange(state.work, draft)
     line.prepend(change)
   }
+  if (combined) {
+    const all=document.createElement('p')
+    all.textContent=combined.reading
+    line.append(all)
+  }
   get('button[type=submit]').disabled = Boolean(result.invalid)
   get('[data-do=undo]').hidden = !prior
   const review = get('.active [data-square=review] .amount')
   if (review) {
-    const price = total===undefined ? 'Review estimate open' : leading + w.perMonth(total)
+    const price = combined && !preview ? combined.amount : total===undefined ? 'Review estimate open' : leading + w.perMonth(total)
     review.textContent = labelTurns[keyOf()]?.review ? '' : price
     detailView.setCost(price)
   }
@@ -971,11 +979,12 @@ export const decisionScene = {
   },
   describe() {
     const view=matrix(), cell=view.cells.find(c=>c.id===selection())
-    return {area:state.area,comparison:keyOf(),outcomeId:selection(),outcome:cell?.title || current().label,
+    return {area:state.area,comparison:keyOf(),outcomeId:selection(),activityId:detailView.method(),outcome:cell?.title || current().label,
       question:current().prompt,conditions:cell?.conditions || '',work:{...state.work},presenting,persona:audiences[state.role],role:state.role,
       path:[...incoming().map(step=>areas[step.area].label),current().label],
       axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
       matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title,selected:c.id===selection()}))}
   },
-  openRack() { lastTool='work'; show('work') }
+  openRack() { lastTool='work'; show('work') },
+  setReviewTotals(value) {allReviews=value;updateEstimate();refreshReadings()}
 }

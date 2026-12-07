@@ -3,6 +3,7 @@ import {decisionScene} from '../../study/scene.mjs'
 import {initialInvestment,decodeInvestment,acceptRack,validatePair} from '../investment/contract.mjs'
 import type {SceneSnapshot} from '../decision/scene.ts'
 import {adoptGuide} from './adopt'
+import {humanWork,money,paidHours} from '../investment/model.mjs'
 const options={investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}}
 
 export interface Session {store:DecisionStore; parking:HTMLElement; editor:HTMLElement}
@@ -14,6 +15,15 @@ export function session():Session {
   document.body.append(parking)
   mountDecisionTools(parking,decisionScene,store=>{
     running={store,parking,editor:parking.querySelector('.decision-tools')!}
+    const reviewTotals=()=>{
+      const s=store.getSnapshot(),i=decodeInvestment(s.investment ?? initialInvestment())
+      if (i.human.secondShare===0) {decisionScene.setReviewTotals();return}
+      const h=humanWork(s.work,i)
+      decisionScene.setReviewTotals({reading:'All review work · '+paidHours(h.totalHours)+' · '+money(h.totalCost)+' per month',
+        amount:h.totalCost===null?'Review estimate open':money(h.totalCost)+' / month'})
+    }
+    reviewTotals()
+    store.subscribe(reviewTotals)
     const showRecovery=()=>{
       const opener=document.querySelector<HTMLButtonElement>('.lab-tools [data-tool=decision]')
       if (store.getProblem() && opener && running?.editor.parentElement===parking) opener.click()

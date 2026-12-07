@@ -331,6 +331,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   new ResizeObserver(connect).observe(find('.inspection'))
   return {
     open,read,back,flip:()=>switchLayer(layer ? 0 : 1),active:()=>!scene.hidden,abort:instance.abort,
+    method:()=>scene.hidden ? undefined : level || (held ? pinned : readingId),
     escape() {
       if (!held && readingId!==pinned) explain(pinned)
       else back()
