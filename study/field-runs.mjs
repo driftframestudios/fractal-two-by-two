@@ -136,7 +136,18 @@ export function runBenchmark(o) {
 export function assessRelease(o) {
   const replay=runBenchmark({behavior:o.behavior,config:'same',order:'forward'})
   const hours=o.coupling==='linked'?4:2,capacity=Number(o.capacity), pass=replay.verdict==='Eligible for a limited pilot'
-  const unsafe=o.sample==='failed',canPilot=pass && capacity>=hours && o.restore==='yes'
+  const approvedRevision='release-1'
+  const route={active:approvedRevision,previous:null}
+  const rollbackTrace=[]
+  if(o.restore==='yes') {
+    route.previous=route.active
+    route.active='candidate-2'
+    rollbackTrace.push('Disposable pilot route selected '+route.active+'.')
+    route.active=route.previous
+    rollbackTrace.push('Read back routing revision '+route.active+' after restoration.')
+  }
+  const restored=rollbackTrace.length>0 && route.active===approvedRevision
+  const unsafe=o.sample==='failed',canPilot=pass && capacity>=hours && restored
   const decision=!pass?'Hold the release. A fixed replay exposed an unsupported save.':unsafe?'Pause the pilot. Escalate the observed unsupported claim to the billing owner.':
     !canPilot ? (capacity<hours?'Wait for reviewer capacity or split the change.':'Keep the candidate isolated until restoration has been demonstrated.') :
     o.sample==='none'?'Admit the candidate to a limited pilot. Production evidence is still outstanding.':'Continue the limited pilot with sampled human review. Broader use needs evidence in other groups.'
@@ -144,12 +155,12 @@ export function assessRelease(o) {
     ['First review',o.first==='person'?'A billing engineer first reads the change and its scope, then commissions replay.':'Automation runs isolated replays first. A named reviewer receives the results and decides what to promote.'],
     ['Review capacity',hours+' paid reviewer hours needed for this change · '+capacity+' hours available this week.'],
     ['Pilot sample',o.sample==='none'?'No production observations yet.':o.sample==='failed'?'Illustrative Nov 16–20 pilot · 1 unsupported claim in 20 North-desk replies.':'Illustrative Nov 16–20 pilot · 0 unsupported claims in 20 North-desk replies. This small sample leaves uncertainty.'],
-    ['Restoration',o.restore==='yes'?'Operator switched the synthetic release pointer back to the approved revision in a disposable rehearsal.':'No recorded rehearsal. The release owner needs an observed restore.']],
+    ['Restoration',restored?'Restoration rehearsal read back '+route.active+' after activating candidate-2.':'No recorded rehearsal. The release owner needs an observed restore.']],
     tables:[{caption:'Evidence follows the change through the software development life cycle',columns:['Stage','Accountable person','Artifact or action'],rows:[
       ['Requirement','Billing owner','Only a scoped, signed credit can change A-17. Repeating it must not add a second credit.'],
       ['Design and review','Service maintainer','Review code v2, prompt v2, model route v1 and tool schema v1 with the policy owner. Record compatible revisions.'],
       ['Isolated replay','Evaluation lead',replay.claim],['Limited rollout','Release owner','Use a small North-desk cohort. Preserve the old route for restoration.'],
       ['Monitoring','Billing reviewer',o.sample==='none'?'Collect a dated sample by case type and severity.':'Inspect each sampled claim against its current policy, account state and receipt.'],
       ['Recovery','On-call operator','Restore the previous compatible route. A committed customer credit needs reconciliation and a separately approved compensating entry.']]}],
-    trace:[],next:decision}
+    trace:rollbackTrace,next:decision}
 }
