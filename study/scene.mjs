@@ -1,3 +1,4 @@
+import {readingLine} from './reading-line.mjs'
 import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, turnReadings} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
@@ -179,6 +180,7 @@ function syncPaths(next) {
 }
 const incoming = () => paths[state.area] || []
 const previousArea = () => incoming().at(-1)?.area || current().parent
+const connectChoice = readingLine(get('.thread'))
 const detailView = mountFocus(root, w, choose, {
   enter:() => perform('child'),
   label:key => areas[key].label
@@ -382,9 +384,8 @@ function thread() {
   const anchor = tile.querySelector('.wire-origin').getBoundingClientRect()
   const x = anchor.x - box.left, y = anchor.y - box.top
   const end = b.left - box.left, bottom = b.top + 12 - box.top
-  get('path').setAttribute('d', `M${x} ${y} C${x + 48} ${y},${end - 52} ${bottom},${end} ${bottom}`)
-  get('circle').setAttribute('cx', x)
-  get('circle').setAttribute('cy', y)
+  connectChoice(keyOf() + '/' + tile.dataset.square,x,y,
+    `M${x} ${y} C${x + 48} ${y},${end - 52} ${bottom},${end} ${bottom}`)
 }
 
 let entrySide = 0

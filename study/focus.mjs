@@ -1,3 +1,4 @@
+import {readingLine} from './reading-line.mjs'
 import {lessonFor, technology} from './technology.mjs'
 import {mountSolid, turnReadings, sliceControls} from './solid.mjs'
 import {activityReadings} from './face-readings.mjs'
@@ -103,6 +104,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     </div>`
   const grid = find('.point-grid')
   const card = find('.point-card')
+  const connectActivity = readingLine(find('.leader'))
   const pointById = id => grid.querySelector('[data-point="' + id + '"]')
   const rowFor = id => entries.find(row => row[2] === id)
   const conditions = () => view.cells.find(c => c.id === selected).conditions
@@ -138,9 +140,8 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     const seam = neighbor.getBoundingClientRect()
     const bend = (Number(point.dataset.slot)<2 ? seam.bottom - 4 : seam.top + 5) - rect.top
     const via = neighbor === point ? '' : ' V' + bend
-    find('.leader path').setAttribute('d','M' + x + ' ' + y + via + ' H' + edge + ' L' + end + ' ' + top)
-    find('.leader circle').setAttribute('cx',x)
-    find('.leader circle').setAttribute('cy',y)
+    connectActivity([selected,level,readingId,stated(readingId)].join('/'),x,y,
+      'M' + x + ' ' + y + via + ' H' + edge + ' L' + end + ' ' + top)
   }
   function explain(id,refresh=false) {
     if (!rowFor(id)) return
