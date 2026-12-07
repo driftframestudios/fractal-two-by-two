@@ -8,7 +8,7 @@ const url = new URL(process.argv[2] || 'http://127.0.0.1:4173/')
 if (!['127.0.0.1','localhost'].includes(url.hostname)) throw new Error('Serve the preview on loopback first.')
 const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
 try {
-  const page = await browser.newPage({reducedMotion:'reduce'})
+  const page = await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:900}})
   page.setDefaultTimeout(8000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -33,6 +33,9 @@ try {
 
   const work = page.locator('.bar [data-do=work]')
   await work.click()
+  const drawer=await page.locator('.drawer').boundingBox()
+  const cube=await page.locator('.rig').boundingBox()
+  assert.ok(drawer.y>=cube.y+cube.height-1 && drawer.x<=cube.x,'Human work opens below the cube with the decision still in view')
   const pace = page.getByLabel('Reviews per paid hour',{exact:true})
   await pace.fill('16')
   assert.equal(await work.getAttribute('aria-expanded'),'true')
@@ -101,6 +104,14 @@ try {
   const png = await readFile(await image.path())
   assert.equal(png.toString('ascii',1,4),'PNG')
   assert.ok(png.readUInt32BE(20) > png.readUInt32BE(16),'The labeled picture needs room above the square for the question and axes')
+  await page.goto(url.href)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await command('areas');await click('[data-destination=data]');await command('close-areas')
+  for (let turn=0;turn<3;turn++) await click('.mast [data-slice=bottom]')
+  const name=page.locator('.rig [data-square=lookup] strong')
+  assert.equal(await name.innerText(),'Elasticsearch')
+  assert.ok(await name.evaluate(el=>el.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+    el.scrollWidth<=el.clientWidth),'The full tool name fits on one line inside its face')
   assert.deepEqual(errors,[])
 
   const phone = await browser.newPage({
