@@ -17,7 +17,7 @@ Edit [shared copy](study/copy.mjs), [Guide questions](study/guide-words.mjs), [c
 
 The [Guide](docs/research/guide.md) runs a separate example. Preserve the visitor’s return point across direct seeks, question changes and interruptions. In All areas, selecting a question keeps the panel open.
 
-Run `node tools/prepare-identity.mjs` after changing shared readings or metadata. The [identity guide](docs/research/site-identity.md) covers icon and preview rendering. Keep examples tied to outcomes, preserve the incoming path and use a visible name on each detail block. Report which comparison or action a test protects. A tally of controls, strings or files gives weak evidence for those claims.
+Run `node tools/prepare-identity.mjs` after changing shared readings or metadata. The [identity guide](docs/research/site-identity.md) covers icon and preview rendering. Use [outcome tools](study/outcome-tools.mjs) for a choice’s specific implementation and [activity readings](study/face-readings.mjs) for its checks, evidence and responsible person. Keep examples tied to outcomes, preserve the incoming path and use a visible name on each detail block. Report which comparison or action a test protects. A tally of controls, strings or files gives weak evidence for those claims.
 
 ## Maintain the Engineering guide
 

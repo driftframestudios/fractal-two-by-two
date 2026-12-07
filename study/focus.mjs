@@ -1,5 +1,6 @@
 import {lessonFor, technology} from './technology.mjs'
-import {mountSolid, rollLabels, sliceControls} from './solid.mjs'
+import {mountSolid, turnReadings, sliceControls} from './solid.mjs'
+import {activityReadings} from './face-readings.mjs'
 import {comparePeriods, examplesFor, methods, methodText, shelfWords as labels} from './methods.mjs'
 
 export function mountFocus(root, words, onChoose, onOpen, onBack) {
@@ -105,18 +106,23 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   const pointById = id => grid.querySelector('[data-point="' + id + '"]')
   const rowFor = id => entries.find(row => row[2] === id)
   const conditions = () => view.cells.find(c => c.id === selected).conditions
-  const stated = id => rotations[id] ?? layer
-  const textFor = id => rowFor(id)[stated(id)]
+  const stated = id => rotations[id]?.[0] ?? layer
+  function visibleReading(id) {
+    const row=rowFor(id)
+    if(level)return {title:row[layer],context:row[3],label:labels.facets[id]}
+    return activityReadings(row)[stated(id)]
+  }
+  const textFor = id => visibleReading(id).title
+  function rotate(move) {
+    rotations=turnReadings(entries.map(e=>e[2]),rotations,move,layer)
+    instance.announce(move,drawPoints(move))
+  }
   const activeMethod = () => level || readingId
   const instance = mountSolid(grid,find('.slice-tools'),{
-    onTwist(move) {
-      const before = entries.map(e=>({id:e[2]}))
-      rotations = rollLabels(before,Object.fromEntries(before.map(({id})=>[id,stated(id)])),move,2)
-      instance.announce(move,drawPoints(move))
-    },
+    onTwist:rotate,
     onReset() { switchLayer(0) },
     onEdge:key=>turnLayer(Number(key)),
-    onOrbit:move=>turnLayer(layer ? 0 : 1,move),
+    onOrbit:move=>level ? turnLayer(layer ? 0 : 1,move) : rotate(move),
     onSettle:()=>requestAnimationFrame(connect)
   })
   function connect() {
@@ -138,7 +144,8 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   }
   function explain(id,refresh=false) {
     if (!rowFor(id)) return
-    const [activity,term,,context] = rowFor(id)
+    const [activity,term] = rowFor(id)
+    const {title,context,label}=visibleReading(id)
     const method = level || id
     const tool = technology[method]
     for (const point of grid.querySelectorAll('[data-point]')) {
@@ -148,12 +155,13 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     }
     find('.conditions').textContent = conditions()
     const mode = stated(id)
-    const caption = level ? labels.facets[id] : (mode ? activity : term)
+    const caption = level ? label : label ? label+' · '+activity : (mode ? activity : term)
     card.querySelector('small').textContent = (held ? labels.selected : labels.preview) + ' · ' + caption
     find('[data-resume-preview]').hidden = !held
-    card.querySelector('h3').textContent = textFor(id)
+    card.querySelector('h3').textContent = title
     card.querySelector('p').textContent = context
     find('.implementation').textContent = labels.useTool + ' · ' + tool.name
+    find('.implementation').hidden = !level && mode===2
     find('[data-dive]').hidden = Boolean(level)
     find('[data-dive]').setAttribute('aria-description',activity)
     const next = area.choices[selected][2]
@@ -170,16 +178,15 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   }
   function drawPoints(move) {
     const tones = ['gold','coral','tiffany','cobalt']
-    const items = entries.map((row,i)=>({
-      kind:'pin',id:row[2],tone:tones[i],title:textFor(row[2]),
-      kicker:level ? labels.facets[row[2]] : '',
-      selected:held && row[2]===pinned,description:row[3]
-    }))
+    const items = entries.map((row,i)=>{
+      const id=row[2], {title,label,context}=visibleReading(id)
+      return {kind:'pin',id,tone:tones[i],title,kicker:label,selected:held && id===pinned,description:context}
+    })
     for (const btn of scene.querySelectorAll('[data-layer]')) {
       btn.setAttribute('aria-pressed',String(items.every(e=>stated(e.id)===Number(btn.dataset.layer))))
     }
     const edges = level ? {} : {right:{label:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
-    instance.paint(items,edges,move,items.some(e=>stated(e.id)!==0))
+    instance.paint(items,edges,move,layer===1 || Object.keys(rotations).length>0)
     explain(held ? pinned : (rowFor(readingId) ? readingId : pinned),true)
     return items
   }
@@ -194,7 +201,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     layer = next
     if (level) showChoices()
     drawPoints(move || {axis:'y',sign:next ? -1 : 1})
-    root.querySelector('[role=status]').textContent = textFor(readingId) + '. ' + rowFor(readingId)[3]
+    root.querySelector('[role=status]').textContent = textFor(readingId) + '. ' + visibleReading(readingId).context
   }
   function cancelMotion() {
     for (const m of motionSequence) m.cancel()
@@ -316,7 +323,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     held=lock
     explain(id)
     read(activeMethod())
-    root.querySelector('[role=status]').textContent=textFor(pinned) + '. ' + rowFor(pinned)[3]
+    root.querySelector('[role=status]').textContent=textFor(pinned) + '. ' + visibleReading(pinned).context
   }
   scene.addEventListener('click',e=>{
     const btn=e.target.closest('button')
@@ -409,7 +416,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
       if (state.level && rowFor(state.level)) {
         if (state.parent) {
           layer=Number(state.parent.layer===1)
-          rotations=Object.fromEntries(entries.filter(r=>[0,1].includes(state.parent.rotations?.[r[2]])).map(r=>[r[2],state.parent.rotations[r[2]]]))
+          rotations=state.parent.rotations ?? {}
           instance.explode(Boolean(state.parent.split),false)
           card.querySelector('details').open=Boolean(state.parent.detail)
         }
@@ -417,7 +424,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
       }
       card.querySelector('details').open=Boolean(state.detail)
       layer=Number(state.layer===1)
-      rotations=Object.fromEntries(entries.filter(r=>[0,1].includes(state.rotations?.[r[2]])).map(r=>[r[2],state.rotations[r[2]]]))
+      rotations=state.rotations ?? {}
       if (rowFor(state.pinned)) select(state.pinned,Boolean(state.held))
       instance.explode(Boolean(state.split),false)
       drawPoints()

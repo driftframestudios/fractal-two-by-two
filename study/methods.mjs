@@ -1,5 +1,6 @@
 import {activities} from './activities.mjs'
 import {implementationText, technology} from './technology.mjs'
+import {outcomeTools} from './outcome-tools.mjs'
 
 // The same readings supply the inspector and the static learning page.
 const method = (name, fit, alternative, proof, reference, url) =>
@@ -128,7 +129,7 @@ export const shelfWords = {
   activities:'Activities', technologies:'Technologies', pointLayer:'Show on the cube',
   back:'Back to cube', related:'Other choices', detail:'Technical details', jump:'Choose this option',
   opening:'Open', selected:'Selected', source:'Read more', returnPath:'Return to',
-  pointHelp:'Choose an example to see how it works.',
+  pointHelp:'Choose an example. Turn a row to see the method, tool and check. Turn a column to find evidence and an owner.',
   costBasis:'How the estimate works',
   example: (a, b) => a + ' · ' + b,
   label: (topic,what) => topic + ' · ' + what
@@ -170,12 +171,17 @@ export function methodText(id, interactive = true) {
 }
 
 // Two comparisons use the local ID “trace”. The underlying task is different.
+const activityKey = (area,id) => area.x.id === 'determinism' && id === 'trace' ? 'traceStep' : id
 export function examplesFor(area,id) {
-  const key = area.x.id === 'determinism' && id === 'trace' ? 'traceStep' : id
-  return activities[key]
+  return activities[activityKey(area,id)]
 }
 
-export function faceLabel(area, cell, turn=0) {
-  const [activity,term,method] = examplesFor(area,cell.id)[0]
-  return [cell.title,activity,term,technology[method].name][turn]
+export function outcomeReading(area, id, turn=0) {
+  const key=activityKey(area,id)
+  const [activity,term,method,context]=activities[key][0]
+  const tool=outcomeTools[key] ?? technology[method]
+  const [title,description]=area.choices[id]
+  const other=index=>({title:activities[key][index][0],context:activities[key][index][3]})
+  return [{title,context:description},{title:activity,context},{title:term,context},
+    {title:tool.name,context:tool.fit},other(1),other(2)][turn]
 }

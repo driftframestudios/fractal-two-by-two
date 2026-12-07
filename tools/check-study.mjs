@@ -39,7 +39,7 @@ try {
   await drag(...seam,52)
   assert.deepEqual(await labels(),['Decision log','Approval queue','Use rules','Review together'])
   await drag(...top,10,{dy:-65,wobble:[10,-7]})
-  assert.deepEqual((await labels()).slice(1),['Approval queue','Apply a fee','Review together'])
+  assert.deepEqual((await labels()).slice(1),['Approval queue','Compare the process','Review together'])
   assert.equal(await page.locator('.rig [data-square=review]').getAttribute('aria-pressed'),'true')
   const beforeEscape=await labels()
   await drag(...seam,-62,{cancel:true})
@@ -49,6 +49,17 @@ try {
   await page.locator('.in-focus .focus-name h2').filter({hasText:'Review together'}).waitFor()
   await page.emulateMedia({reducedMotion:'reduce'})
   await click('[data-return]');await click('.mast [data-reset-faces]')
+
+  // One activity stays selected as the row reveals its method, tool and check.
+  await click('[data-square=lead]')
+  await click('[data-point=draft]')
+  for(const name of ['Language model','Claude citations','Supported options','Prepare options']){
+    await click('.space [data-slice=bottom]')
+    assert.equal(await page.locator('.point-card > h3').innerText(),name)
+  }
+  await click('[data-return]')
+  await click('[data-square=review]')
+  await click('[data-return]')
 
   // Delivery also belongs to Evaluation. The route through Models must win on return.
   await command('child')
@@ -187,7 +198,7 @@ try {
   const start=await tile.boundingBox(), scroll=await phone.evaluate(()=>scrollY)
   await swipe(start.x+start.width/2,start.y+start.height/2,-80)
   assert.equal(await phone.evaluate(()=>scrollY),scroll,'A column swipe on a Workspace piece leaves the page in place')
-  assert.deepEqual(await phone.locator('.rig .tile strong').allTextContents(),['Audit the rule','Set terms','Use rules','Check a reply'])
+  assert.deepEqual(await phone.locator('.rig .tile strong').allTextContents(),['Audit the rule','Prepare options','Use rules','Grade a reply'])
   await touch.detach()
   const areas=phone.locator('.navigator .read-card'), next=phone.locator('.navigator [data-do=next]')
   await areas.tap()
@@ -238,7 +249,7 @@ try {
   await phone.locator('[data-do=undo-example]').tap()
   assert.equal(await question.innerText(),'How quickly does an answer need to arrive?')
   await phone.locator('.navigator [data-do=prev]').tap()
-  assert.equal(await tile.locator('strong').innerText(),'Check a reply','Undo restores the previous column labels on the original face')
+  assert.equal(await tile.locator('strong').innerText(),'Grade a reply','Undo restores the previous column labels on the original face')
   await checkStaticEntry(browser,url)
 } finally {
   await browser.close()

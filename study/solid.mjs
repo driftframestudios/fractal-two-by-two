@@ -23,14 +23,25 @@ export function sliceTurn(band, sign=1) {
   return {axis,side,sign,band}
 }
 
-// A label stays attached to its decision through a change of layout.
-export function rollLabels(items, labelsById, move, period) {
-  const next = {...labelsById}
-  for (const [i,item] of items.entries()) {
-    if (includesPiece(spaces[i],move.axis,move.side)) {
-      next[item.id] = ((labelsById[item.id] || 0) + move.sign + period) % period
-    }
-  }
+// Keep all six sides of each activity in camera order. A column turn after a
+// row turn depends on which side is above the activity as well as which faces us.
+const opening = [0,3,2,1,4,5]
+function spin(sides,move) {
+  return normals.map(normal=>{
+    const source=quarterTurn(normal,move.axis,-move.sign)
+    return sides[normals.findIndex(n=>n.every((v,i)=>v===source[i]))]
+  })
+}
+const technologyFirst = spin(opening,{axis:'y',sign:1})
+export function turnReadings(ids,orientations,move,layer=0) {
+  const base=layer===1 ? technologyFirst : opening
+  const next={...orientations}
+  ids.forEach((id,i)=>{
+    if(!includesPiece(spaces[i],move.axis,move.side))return
+    const turned=spin(orientations[id]??base,move)
+    if(turned.every((side,j)=>side===base[j]))delete next[id]
+    else next[id]=turned
+  })
   return next
 }
 
@@ -404,7 +415,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     abort:()=>{ if (!gesture) return false; endGesture(); return true },
     snap(){cancel();preview('y',0,0)},
     announce(move,values){
-      live.textContent = cubeWords[move.band] + '. ' + values.filter((_,i)=>includesPiece(spaces[i],move.axis,move.side)).map(v=>v.title).join('. ')
+      live.textContent = (cubeWords[move.band] || 'Cube') + '. ' + values.filter((_,i)=>includesPiece(spaces[i],move.axis,move.side)).map(v=>v.title).join('. ')
     }
   }
 }

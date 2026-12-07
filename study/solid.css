@@ -91,7 +91,7 @@
   align-self:stretch; margin-bottom:auto; font:560 clamp(.79rem,1.27cqi,.95rem)/1.1 var(--display);
   font-stretch:90%; text-wrap:balance; color:inherit;
 }
-#decision-stage .tile[aria-pressed=true] .facet-label { padding-inline-end:1.3rem }
+#decision-stage .sticker[aria-pressed=true] .facet-label { padding-inline-end:1.3rem }
 #decision-stage .solid:is(.steering,.rolling) :is(.sticker,.plane) { pointer-events:none }
 #decision-stage .field:has(.solid:is(.steering,.rolling)) .thread,
 #decision-stage .closeup:has(.solid:is(.steering,.rolling)) .leader { visibility:hidden }
