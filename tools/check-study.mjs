@@ -54,9 +54,11 @@ try {
   // Drag an exposed side, then pull back from the empty stage before the first turn settles.
   await page.emulateMedia({reducedMotion:'no-preference'})
   await command('present')
-  const drag=async(x,y,dx)=>{
+  const drag=async(x,y,dx,cancel=false)=>{
     await page.mouse.move(x,y);await page.mouse.down()
-    await page.mouse.move(x+dx,y,{steps:5});await page.mouse.up()
+    await page.mouse.move(x+dx,y,{steps:5})
+    if(cancel)await page.keyboard.press('Escape')
+    await page.mouse.up()
   }
   const face=page.locator('h2.showcase-title'),startOfTurn=page.url()
   const edge=await page.locator('.rig [data-edge=right]').first().boundingBox()
@@ -67,6 +69,9 @@ try {
   await drag(picture.x+9,picture.y+11,85)
   assert.equal(await face.textContent(),'How quickly does an answer need to arrive?')
   await page.locator('.rig:not(.rolling)').waitFor()
+  const beforeCancel=page.url()
+  await drag(picture.x+9,picture.y+11,85,true)
+  assert.equal(page.url(),beforeCancel,'Escape cancels a background drag even when focus leaves the cube')
   await drag(picture.x+9,picture.y+11,15)
   await page.goBack()
   assert.equal(page.url(),spikeView,'A small canceled drag leaves the prior face one Back away')

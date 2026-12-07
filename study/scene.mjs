@@ -745,6 +745,10 @@ get('.field').addEventListener('pointerleave', e => {
   // A touch release can leave the field before the browser dispatches its click.
   if (!presenting && e.pointerType === 'mouse' && !get('aside').contains(document.activeElement)) inspect()
 })
+// A press on a seam or side can move keyboard focus to the page during a captured drag.
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !root.contains(e.target) && (mainCube.abort() || detailView.abort())) e.preventDefault()
+})
 root.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return
   if (walkthrough?.escape() || closeGuideLoading()) {e.preventDefault();return}
