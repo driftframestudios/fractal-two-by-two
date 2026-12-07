@@ -31,7 +31,7 @@ export function Brief({s,store}) {
     <div className="iw-field"><label htmlFor="iw-lens">Interpretive lens</label><select id="iw-lens" value={s.lens} onChange={e=>store.setLens(e.target.value)}>
       {Object.entries(lenses).map(([id,l])=><option key={id} value={id}>{l.label}</option>)}</select>
       <span className="iw-hint">Changing emphasis preserves accepted costs, evidence and history.</span></div>
-    {s.lens!==i.lens && <button type="button" className="iw-inline" onClick={()=>store.edit('lens',s.lens,{label:'Apply interpretive lens'})}>Use this lens in the accepted scenario →</button>}
+    {s.lens!==s.investment.lens && <button type="button" className="iw-secondary" onClick={()=>store.acceptLens()}>Use this lens in the shared scenario</button>}
     <div className="iw-prompt"><small>{lens.label}</small><h4>{lens.question}</h4></div>
     <div className="iw-readings">{order.map(k=>sections[k])}</div>
     <p className="iw-note">Baseline · Manual maintenance and exception handling. Dependency · {r.dependency}</p>
@@ -41,7 +41,12 @@ export function Brief({s,store}) {
         {field('risk.owner','Accountable decision owner',{kind:'text'})}
         {field('risk.lossPerDay','Gross interruption cost (USD per outage day)')}
         {field('risk.annualProgram','Incremental program cost (USD per year)')}
-        {field('risk.incidentBasis','Basis for avoided days',{wide:true,choices:[['coverage','Coverage only · impact open'],['scenario','Illustrative sensitivity range'],['records','Supplied incident evidence']]})}
+        {field('risk.incidentBasis','Basis for avoided days',{wide:true,choices:[['coverage','Coverage only · impact open'],['scenario','Illustrative sensitivity range'],['records','Supplied incident evidence']],onChoice:value=>{
+          const entries=[['risk.incidentBasis',value]]
+          if(value==='records' && r.incidentSource.startsWith('Illustrative sensitivity'))entries.push(['risk.incidentSource',''])
+          if(value==='scenario' && !r.incidentSource)entries.push(['risk.incidentSource','Illustrative sensitivity range of one to three avoided outage days per year'])
+          store.editMany(entries)
+        }})}
         {r.incidentBasis!=='coverage' && <>
           {field('risk.avoidedLow','Lower avoided outage days per year')}{field('risk.avoidedHigh','Upper avoided outage days per year')}
           {field('risk.incidentSource','Incident evidence or causal assumption',{kind:'text',wide:true})}</>}
@@ -53,7 +58,7 @@ export function Brief({s,store}) {
     </Group>
     <Group title="Coverage evidence and review point"><Grid>
       {field('risk.covered','Hosts with an in-window patch record')}{field('risk.eligible','In-scope production hosts')}
-      {field('risk.coverageStanding','Observation standing',{choices:[['illustrative','Illustrative inventory'],['observed','Visitor-supplied observation']]})}
+      {field('risk.coverageStanding','Observation standing',{choices:[['illustrative','Illustrative inventory'],['observed','Visitor-supplied observation']],onChoice:value=>store.editMany([['risk.coverageStanding',value],...(value==='observed' && r.source==='Illustrative maintenance register'?[['risk.source','']]:[])])})}
       {field('risk.observation','What was observed',{kind:'text',wide:true})}
       {field('risk.source','Observation source',{kind:'text'})}{field('risk.scope','Coverage scope',{kind:'text'})}
       {field('risk.window','Measurement window',{kind:'text'})}{field('risk.dependency','Rollout dependency',{kind:'text'})}

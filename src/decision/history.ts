@@ -30,9 +30,9 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
       const r=store.openScenario(memory.text,'history'); status=r.ok ? 'valid' : 'invalid'; return
     }
     if (hash.startsWith('#scenario=')) {
+      includeAssumptions=false
       const r=store.openScenario(hash,'history'); status=r.ok ? 'valid' : 'invalid'
       if (r.ok) {
-        includeAssumptions=false
         // Keep the exact shared URL on first open, including its explicit assumptions.
         save('replace',true)
       }
@@ -50,7 +50,8 @@ export function bindHistory(store: DecisionStore, browser: Window = window) {
   const onPop=()=>load(false,true), onHash=()=>load()
   browser.addEventListener('popstate',onPop); browser.addEventListener('hashchange',onHash)
   return {
-    setShareAssumptions(value:boolean) {includeAssumptions=value},
+    sharesAssumptions() {return includeAssumptions},
+    setShareAssumptions(value:boolean) {includeAssumptions=value;save('replace')},
     keep() {store.keep();save('replace')},
     destroy() {stop();browser.removeEventListener('popstate',onPop);browser.removeEventListener('hashchange',onHash)}
   }

@@ -27,7 +27,7 @@ function Human({s,store}) {
         {hint:h.unit==='minutes'?quantity(quotient(60,h.entry),'reviews per '+h.basis+' hour'):quantity(quotient(60,h.entry),'productive minutes per review')})}
       {h.basis==='productive' && field('human.utilization','Paid time available for reviews (%)',{hint:'The example starts at 100%. A cleared share leaves the productive-time conversion open.'})}
       {field('human.task','Task being timed',{kind:'text',wide:true})}
-      {field('human.standing','Pace evidence',{choices:[['estimate','Planning estimate'],['sample','Observed sample']]})}
+      {field('human.standing','Pace evidence',{choices:[['estimate','Planning estimate'],['sample','Observed sample']],onChoice:value=>store.editMany([['human.standing',value],...(value==='sample' && h.source==='Planning assumption supplied for this example'?[['human.source','']]:[])])})}
       {field('human.source','Source and sample window',{kind:'text'})}
     </Grid>
     <button type="button" className="iw-secondary" onClick={()=>store.openRack()}>Open Human work rack</button>

@@ -12,9 +12,9 @@ export const presets={
 }
 export function cubeEffect(id) {
   if(id==='review-queue/v1')return {area:'use',outcome:'review',label:'AI use cases · Review together',
-    commands:[{type:'browse',area:'use'},{type:'replace',pair:'task'},{type:'select',outcome:'review'}]}
+    commands:[{type:'reset-example'},{type:'browse',area:'use'},{type:'replace',pair:'task'},{type:'select',outcome:'review'}]}
   if(id==='stage-pilot/v1' || id==='staged-patching/v1')return {area:'delivery',outcome:'plan',label:'Software delivery · Plan a rollout',
-    commands:[{type:'browse',area:'delivery'},{type:'select',outcome:'plan'}]}
+    commands:[...(id==='staged-patching/v1'?[{type:'reset-example'}]:[]),{type:'browse',area:'delivery'},{type:'select',outcome:'plan'}]}
   return null
 }
 export function example(id) {
@@ -51,6 +51,10 @@ export function candidate(base,id,operations) {
 }
 export function materialErrors(work,i) {
   const errors={}
+  if(i.human.unit==='minutes' && i.human.entry===0)errors['human.entry']='Enter a positive time per review, or leave it open.'
+  if(i.human.standing==='sample' && !i.human.source.trim())errors['human.source']='Name the source and window for this sample.'
+  if(i.risk.coverageStanding==='observed' && !i.risk.source.trim())errors['risk.source']='Name the source for the supplied observation.'
+  if(i.risk.incidentBasis==='records' && !i.risk.incidentSource.trim())errors['risk.incidentSource']='Name the evidence that supports avoided days.'
   if(i.risk.covered!==null && i.risk.eligible!==null && i.risk.covered>i.risk.eligible)
     errors['risk.covered']='Covered hosts cannot exceed in-scope hosts.'
   if(i.risk.incidentBasis!=='coverage' && i.risk.avoidedLow!==null && i.risk.avoidedHigh!==null && i.risk.avoidedLow>i.risk.avoidedHigh)
