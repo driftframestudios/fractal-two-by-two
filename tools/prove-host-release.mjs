@@ -25,10 +25,27 @@ const latest = packageHost(latestDirectory,currentRef)
 const prior = packageHost(priorDirectory,priorRef)
 assert.notEqual(latest.revision,prior.revision,'Use two tracked revisions for redeploy and rollback')
 const origin = 'https://release-proof.test'
-const env = {...process.env,HOST:'127.0.0.1',PORT:'0',APP_ORIGIN:origin,NODE_ENV:'production'}
 
-function run(binary,args,cwd,options = {}) {
-  const child = spawnSync(binary,args,{cwd,stdio:'inherit',env,...options})
+function fromEnvironment(...names) {
+  return Object.fromEntries(names.filter(name => process.env[name] !== undefined).map(name => [name,process.env[name]]))
+}
+
+const tooling = fromEnvironment('PATH','HOME','USERPROFILE','SystemRoot','TMPDIR','TMP','TEMP','LANG','LC_ALL')
+const buildEnvironment = {
+  ...tooling,
+  ...fromEnvironment('CI','NPM_CONFIG_CACHE','npm_config_cache','NPM_CONFIG_REGISTRY',
+    'NODE_EXTRA_CA_CERTS','SSL_CERT_FILE','HTTP_PROXY','HTTPS_PROXY','NO_PROXY','http_proxy','https_proxy','no_proxy'),
+  NODE_ENV:'production'
+}
+const ordinaryEnvironment = {
+  ...tooling,
+  ...fromEnvironment('DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASSWORD','DB_TLS','DB_CA'),
+  HOST:'127.0.0.1',PORT:'0',APP_ORIGIN:origin,NODE_ENV:'production'
+}
+const setupEnvironment = {...ordinaryEnvironment,...fromEnvironment('DB_SETUP_USER','DB_SETUP_PASSWORD')}
+
+function run(binary,args,cwd,env = tooling) {
+  const child = spawnSync(binary,args,{cwd,stdio:'inherit',env})
   if (child.error) throw child.error
   if (child.status !== 0) throw new Error(binary+' '+args[0]+' failed on the clean extraction.')
 }
@@ -53,11 +70,12 @@ function extract(directory, manifest, variant, destination) {
 }
 
 function build(artifact) {
-  run('npm',['ci','--omit=dev','--no-audit','--no-fund'],artifact.path)
-  run('npm',['run','build'],artifact.path)
+  run('npm',['ci','--omit=dev','--no-audit','--no-fund'],artifact.path,buildEnvironment)
+  run('npm',['run','build'],artifact.path,buildEnvironment)
 }
 
 async function start(artifact) {
+  const env = artifact.artifact.variant === 'setup' ? setupEnvironment : ordinaryEnvironment
   const child = spawn(process.execPath,[artifact.entry],{cwd:artifact.path,env,stdio:['ignore','pipe','inherit']})
   const lines = createInterface({input:child.stdout})
   const matching = new Promise((resolve,reject) => {
@@ -190,7 +208,10 @@ try {
   assert.equal(JSON.parse(reloaded.scenario).assumptions.work.pace,16)
   assert.equal(JSON.parse(reloaded.scenario).face.choice,'join')
 
-  const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
+  const browser = await chromium.launch({
+    env:{...tooling,...fromEnvironment('XDG_RUNTIME_DIR','DISPLAY','WAYLAND_DISPLAY','LD_LIBRARY_PATH')},
+    ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
+  })
   try {
     const url = new URL(`http://127.0.0.1:${running.port}/`)
     const newcomer = await browser.newPage({reducedMotion:'reduce'})

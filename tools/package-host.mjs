@@ -15,7 +15,7 @@ const sourcePaths = [
 
 function run(command,args,{cwd, input}={}) {
   const result = spawnSync(command,args,{
-    cwd, input, env:{...process.env,TZ:'UTC'}, maxBuffer:limit, encoding:null
+    cwd, input, env:{PATH:process.env.PATH,TZ:'UTC'}, maxBuffer:limit, encoding:null
   })
   if (result.error) throw result.error
   if (result.status !== 0) {
