@@ -361,7 +361,28 @@ function thread() {
 }
 
 let entrySide = 0
+let outgoing
+function depart(stage,tile) {
+  const origin=tile?.getBoundingClientRect()
+  if (!origin?.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return {}
+  const old=stage.cloneNode(true),rect=stage.getBoundingClientRect(),base=root.getBoundingClientRect()
+  const shell=document.createElement('div')
+  shell.className='leaving-cube';shell.inert=true;shell.setAttribute('aria-hidden','true')
+  for(const node of old.querySelectorAll('[id]')) node.removeAttribute('id')
+  old.classList.remove('rig','active','point-grid','steering','rolling')
+  const computed=getComputedStyle(stage)
+  for(const name of ['--size','--yaw','--tilt','--scale']) old.style.setProperty(name,computed.getPropertyValue(name))
+  Object.assign(shell.style,{left:rect.left-base.left+'px',top:rect.top-base.top+'px',width:rect.width+'px',height:rect.height+'px'})
+  shell.append(old)
+  return {origin,play() {
+    outgoing=shell;root.append(shell)
+    const leave=shell.animate([{opacity:.8,transform:'scale(1)'},{opacity:0,transform:'translateX(-12%) scale(.84)'}],
+      {duration:260,easing:'ease-out',fill:'forwards'})
+    leave.finished.then(()=>shell.remove(),()=>shell.remove())
+  }}
+}
 function browse(key, side = 0, followingEdge = false, motion) {
+  outgoing?.remove();outgoing=undefined
   hideReading()
   const from = position()
   const previous = state.area
@@ -586,6 +607,9 @@ function perform(key) {
   if (key === 'child' || key === 'parent') {
     const destination = key === 'parent' ? previousArea() : choice()?.[2]
     if (destination) {
+      const stage=detailView.active()?get('.point-grid'):get('.rig')
+      const tile=detailView.active()?stage.querySelector('.pin[aria-pressed=true]')||stage:stage.querySelector('[data-square="'+(inspecting??selection())+'"]')||stage
+      const transition=depart(stage,tile)
       let side = 0
       if (key === 'child') {
         state.selections[keyOf()] = inspecting ?? selection()
@@ -607,7 +631,8 @@ function perform(key) {
       const command = key === 'parent' ? {type:'return'} : {type:'visit',outcome:selection()}
       browse(destination,side,true)
       accept(command)
-      mainCube.burst(null,key==='parent')
+      mainCube.burst(transition.origin,key==='parent')
+      transition.play?.()
       focusChoice()
     }
   }
