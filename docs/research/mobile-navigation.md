@@ -19,6 +19,10 @@ At 844 × 390 in WebKit, stacking the open area list above the cube left only it
 
 Use a 44 CSS pixel minimum for the main touch controls. That is a product choice. [WCAG 2.2 target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) sets a 24 × 24 CSS pixel minimum with exceptions. [Apple’s design guidance](https://developer.apple.com/design/tips/) uses 44 × 44 points for native touch targets.
 
+## What a button needs to show
+
+A tap starts a move from rest. A swipe has already shown part of the turn under the visitor’s finger. [Motion and waiting](cube-motion.md) explains why each keeps its own timing.
+
 ## Where a swipe starts
 
 The browser considers the target and its ancestors when the gesture begins. Changing touch behavior after a finger starts moving comes too late. The [Pointer Events specification](https://www.w3.org/TR/pointerevents3/#the-touch-action-css-property) explains this timing.
