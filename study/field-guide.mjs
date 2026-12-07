@@ -105,13 +105,17 @@ export function resourcesFor(id,values) {
   return fieldCases[id].sources(values).map(key=>fieldSources[key])
 }
 // Uses the existing activity, method and implementation records across live and static receivers.
-export function fieldContext(areaId,outcomeId,pairId) {
-  const id=fieldCaseFor(areaId,outcomeId), c=fieldCases[id]
+export function fieldContext(areaId,outcomeId,pairId,activityId) {
+  const matching={retrieval:'sources',isolate:'access',access:'access',memory:'memory',cache:'burst',share:'burst',flow:'workflow',
+    tools:'workflow',release:'release',judge:'release',harness:'release',benchmark:'benchmark',labor:'workload'}
+  const id=matching[activityId] || fieldCaseFor(areaId,outcomeId), c=fieldCases[id]
   const key=areaId==='use'&&outcomeId==='trace'?'traceStep':outcomeId
   const examples=(activities[key]||[]).map(([task,term,methodId,context])=>({
     id:[areaId,pairId||areaId,outcomeId,methodId].join('.'),task,term,context,methodId,
     method:methods[methodId],technology:technology[methodId]
   }))
+  const index=examples.findIndex(e=>e.methodId===activityId)
+  if (index>0) examples.unshift(...examples.splice(index,1))
   const lead=examples[0]
   const actors={rules:'Billing policy owner',draft:'Customer-service reviewer',retrieval:'Policy owner',isolate:'Data owner',access:'Billing supervisor',memory:'Case worker',cache:'Service owner',share:'Service owner',tools:'Service owner',flow:'Workflow owner',release:'Release owner',judge:'Evaluation lead',benchmark:'Evaluation lead',harness:'Evaluation lead',labor:'Review lead',predict:'Triage lead',detect:'Operations analyst',handoff:'Case reviewer',durable:'Service owner',models:'Service owner',baseline:'Decision owner'}
   return {id,title:c.title,summary:c.summary,owner:actors[lead?.methodId]||c.owner,proof:lead?.technology.check||c.assumptions,technical:c.technical,examples,href:'learn.html#field-'+id}

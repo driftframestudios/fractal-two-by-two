@@ -1,9 +1,7 @@
 // Run against the production entry (serve on loopback). Install the repository's browser tools first.
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {createRequire} from 'node:module'
-const require=createRequire(new URL('../tools/package.json',import.meta.url))
-const {chromium}=require(process.env.DECISION_BROWSER_PACKAGE || 'playwright-core')
+import {chromium} from 'playwright-core'
 const address=new URL(process.argv[2] || 'http://127.0.0.1:4173/')
 if (!['localhost','127.0.0.1'].includes(address.hostname)) throw new Error('Use a local application preview.')
 const browser=await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})

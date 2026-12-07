@@ -62,7 +62,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
         <button type="button" data-return>← ${labels.back}</button>
         <button type="button" data-root hidden>${labels.seeAll}</button>
       </div>
-      <div class="focus-name"><small></small><h2></h2></div>
+      <div class="focus-name"><small></small><h2></h2><p class="parent-question"></p></div>
       <div class="point-mode" role="group" aria-label="${labels.pointLayer}">
         <button type="button" data-layer="0">${labels.activities}</button>
         <button type="button" data-layer="1">${labels.technologies}</button>
@@ -84,7 +84,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
         <div class="implementation"></div>
         <div class="point-cost"></div>
         <div class="point-path">
-          <button type="button" data-dive class="primary">${labels.openCube} ↗</button>
+          <button type="button" data-dive class="primary">${labels.openCube}</button>
           <button type="button" data-inside></button>
         </div>
         <details><summary>${labels.detail}</summary><div></div></details>
@@ -209,6 +209,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     })).filter(c=>c.id!==level)
       : view.cells.filter(c=>c.id!==selected).map(c=>({...c,tone:colors[c.id]}))
     find('.focus-name small').textContent = level ? heading : area.label
+    find('.parent-question').textContent = area.prompt
     find('.focus-name h2').textContent = level ? examplesFor(area,selected).find(r=>r[2]===level)[0] : heading
     find('[data-return]').textContent = '← ' + (level ? words.home(heading) : labels.back)
     find('[data-root]').hidden = !level
@@ -330,6 +331,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   new ResizeObserver(connect).observe(find('.inspection'))
   return {
     open,read,back,flip:()=>switchLayer(layer ? 0 : 1),active:()=>!scene.hidden,abort:instance.abort,
+    method:()=>scene.hidden ? undefined : level || (held ? pinned : readingId),
     escape() {
       if (!held && readingId!==pinned) explain(pinned)
       else back()

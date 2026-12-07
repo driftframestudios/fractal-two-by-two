@@ -5,7 +5,7 @@ const scenes = tours.flatMap(tour=>tour.steps.map(step=>({...step,tour})))
 const firstScene = id => scenes.findIndex(step=>step.tour.id===id)
 const readingTime = step => step.id==='estimate' ? 11000 : 8500
 
-export function mountGuide(root, {capture, restore, receive, matches}) {
+export function mountGuide(root, {capture, restore, receive, matches, propose}) {
   const host = root.querySelector('.guide-shell')
   const find = selector => host.querySelector(selector)
   const control = (id,label,style='') => '<button type="button" data-guide="'+id+'" class="'+style+'">'+label+'</button>'
@@ -42,7 +42,7 @@ export function mountGuide(root, {capture, restore, receive, matches}) {
           <input type="range" min="1" max="${scenes.length}" step="1" value="1" aria-label="${g.playhead}">
         </label>
         <div class="reading-track" aria-hidden="true"><i></i></div>
-        <div class="guide-return"><span></span>${control('return',g.restore)}</div>
+        <div class="guide-return"><span></span>${control('adopt',g.adopt)}${control('return',g.restore)}</div>
       </div>
     </div>`
   const invitation = find('.invitation'), player = find('.guide-player')
@@ -177,6 +177,7 @@ export function mountGuide(root, {capture, restore, receive, matches}) {
     if(firstScene(id)>=0) go(firstScene(id))
     else if(id==='start') go(0,true)
     else if(id==='questions') open()
+    else if(id==='adopt' && propose) {const example=capture();close();propose(example)}
     else if(id==='take') detached ? go(index) : take(true)
     else if(id==='play') {
       if(complete) go(0,true)

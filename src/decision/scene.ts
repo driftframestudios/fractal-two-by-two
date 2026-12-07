@@ -10,6 +10,7 @@ export interface SceneSnapshot {
 export interface DecisionScene {
   subscribe(listener: (command: SceneCommand) => void): () => void
   restore(snapshot: SceneSnapshot): void
+  align?(snapshot: SceneSnapshot): void
 }
 export function sceneSnapshot(s: Scenario): SceneSnapshot {
   const paths: SceneSnapshot['paths'] = {}

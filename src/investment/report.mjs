@@ -88,6 +88,7 @@ export function captureReport(s,at=new Date().toISOString()) {
     assumptions:{work:w,investment:i},operatingReceipt:{known:r.known,total:r.total,missing:r.missing},
     sources:[{label:methods.workload.reference,url:methods.workload.url,note:'Failure-rate and workload comparison only.'},...(field && sourceHref(field.sourceUrl)?[{label:field.title+' · external source',url:sourceHref(field.sourceUrl),note:field.owner+' · '+field.standing}]:[])]}))
 }
+const sourceIcon='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>'
 const focusIds={decision:['selection','path','choice','owner'],work:['review-time','review-cost','operating-total','basis','capacity'],evidence:['scope','break-even','net','causal'],funding:['branch-baseline','branch-pilot','branch-rollout','gap','change']}
 export function sectionRows(report,format,section) {
   const rows=report.sections[section]??[]
@@ -103,5 +104,5 @@ export function reportHtml(report,format='report') {
     Object.entries(sectionNames).map(([k,title])=>'<section><h2>'+safe(title)+'</h2>'+htmlTable(title,['Setting','Current value','Baseline or evidence','Standing'],sectionRows(report,format,k).map(r=>[r.setting,r.value,r.reference,r.standing]))+'</section>').join('')+
     (report.fieldEvidence?.tables??[]).map(t=>htmlTable(t.caption,t.columns,t.rows)).join('')+
     (report.matrix.length?htmlTable('Selected face · row and column conditions',['Row condition','Column condition','Outcome'],report.matrix.map(m=>[m.row,m.column,m.outcome])):'')+
-    '<h2>Sources</h2>'+report.sources.map(src=>'<p><a href="'+safe(src.url)+'">'+safe(src.label)+'</a> · '+safe(src.note)+'<br>'+safe(src.url)+'</p>').join('')+'</main></html>'
+    '<h2>Sources</h2>'+report.sources.map(src=>'<p><a href="'+safe(src.url)+'">'+safe(src.label)+' '+sourceIcon+'</a> · '+safe(src.note)+'<br>'+safe(src.url)+'</p>').join('')+'</main></html>'
 }

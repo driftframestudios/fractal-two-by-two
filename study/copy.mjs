@@ -191,8 +191,8 @@ export const words = {
   monthlyReviews:n => n.toLocaleString('en-US') + (n === 1 ? ' review' : ' reviews') + ' per month',
   fader:'Adjust monthly volume',
   rate: 'Cost per paid hour ($)', pace: 'Reviews per paid hour', monthly: 'Reviews per month',
-  preview: 'Preview', needPace: 'Enter at least one review per paid hour as a whole number.',
-  needAmount: 'Enter zero or a positive whole number.', small: 'Under $1', smallTime: 'Under 1 hour',
+  preview: 'Preview', needPace: 'Enter a review pace above zero.',
+  needAmount: 'Enter zero or a positive amount.', small: 'Under $1', smallTime: 'Under 1 hour',
   square: 'Square view', cube: 'Cube view', use: 'Choose this option',
   trySlower: 'Try 16 per hour',
   areaChanged: label => 'Now showing ' + label + '.',
@@ -208,11 +208,11 @@ const cost = value => value > 0 && value < 1 ? words.small : '$' + whole.format(
 
 /** @param {{rate: number, pace: number, monthly: number}} values */
 export function estimate({rate, pace, monthly}) {
-  if (!Number.isSafeInteger(monthly) || monthly < 0) return {invalid:words.needAmount}
-  if (!Number.isSafeInteger(pace) || pace < 1) return {invalid:words.needPace}
+  if (!Number.isFinite(monthly) || monthly < 0 || monthly>Number.MAX_SAFE_INTEGER) return {invalid:words.needAmount}
+  if (!Number.isFinite(pace) || pace <= 0 || pace>Number.MAX_SAFE_INTEGER) return {invalid:words.needPace}
   const hours = monthly / pace
   const time = hours > 0 && hours < 1 ? words.smallTime : words.time(whole.format(hours))
-  if (!Number.isSafeInteger(rate) || rate < 0) return {invalid:words.needAmount, time}
+  if (!Number.isFinite(rate) || rate < 0 || rate>Number.MAX_SAFE_INTEGER) return {invalid:words.needAmount, time}
   const total = cost(rate * hours)
   const perTask = rate / pace
   const unit = perTask > 0 && perTask < 1
@@ -229,6 +229,7 @@ export function timeChange(base, proposed) {
 }
 
 export function reviewChange(base, proposed) {
+  if (estimate(base).invalid || estimate(proposed).invalid) return 'Complete the review assumptions to compare the change.'
   const monthlyCost = work => work.rate * (work.monthly / work.pace)
   const delta = monthlyCost(proposed) - monthlyCost(base)
   const amount = Math.round(Math.abs(delta))
