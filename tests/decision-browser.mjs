@@ -93,5 +93,12 @@ try {
   assert.match(await rule('saved').innerText(),/OR Approval status = Granted/)
   assert.equal(await editor.locator('.rig').evaluate(el=>el.querySelector('[data-square][aria-pressed=true]')?.dataset.square??null),null)
   assert.deepEqual(errors,[])
+  const retryTab=await browser.newPage({reducedMotion:'reduce'})
+  await retryTab.route(/\/assets\/FieldPanel-[\w-]+\.js$/,route=>route.abort('failed'),{times:1})
+  await retryTab.goto(new URL('?view=lab&case=access',address).href)
+  await retryTab.getByRole('button',{name:'Try again',exact:true}).click()
+  await retryTab.locator('[data-field-case=access]').waitFor()
+  assert.equal(new URL(retryTab.url()).search,'?view=lab&case=access')
+  await retryTab.close()
   await checkViewLinks(browser,address)
 } finally {await browser.close()}

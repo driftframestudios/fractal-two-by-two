@@ -16,6 +16,7 @@ export default defineConfig(({command}) => ({
   server: {fs: {allow: [repo]}},
   build: {
     outDir: resolve(repo, 'dist'),
+    manifest: 'bundle-manifest.json',
     emptyOutDir: true,
     assetsInlineLimit: 0,
     rollupOptions: {
