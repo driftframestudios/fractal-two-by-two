@@ -39,9 +39,9 @@ Open [the built preview](http://localhost:4173/). With Chrome installed, run `np
 
 The opening page and cube live in `study/index.html` and `study/scene.mjs`. The TypeScript entry in `src/production` mounts the scene and loads the decision, investment and field tools when requested. `src/decision` owns scenario state, rules and interchange. `src/investment` owns estimates and proposals. `src/field` supplies the technical lab. The learning page remains readable without scripts.
 
-The Node receiver serves the built site and an optional browser-scoped workspace backed by MySQL. A workspace lasts 24 hours from creation. Anyone using that browser profile can open it during that period. Public pages remain available when the database is unavailable. See the [hosted sandbox guide](docs/hosted-sandbox.md#run-the-production-receiver) for environment variables, database privileges, setup, cleanup and recovery.
+The Node receiver serves the built site and an optional browser workspace backed by MySQL. A workspace lasts 24 hours from creation. Anyone using that browser profile can open it during that period. Public pages remain available when the database is unavailable.
 
-For GoDaddy Node Hosting, a human operator uploads the separate setup and ordinary source ZIPs built from the accepted revision, configures the receiving environment, and performs the installation and publication checks described in the [hosting guide](docs/hosted-sandbox.md#install-verify-and-recover). The receiving host's Node and MySQL configuration, deployment and rollback remain to be verified there. Physical-device and hosted checks remain open until observed in their receiving environments.
+GoDaddy Node.js Hosting supplies the MySQL connection. For first installation, upload the setup ZIP in Preview and save a decision. Upload the ordinary ZIP to the same app, reopen the saved decision, then publish. Use the ordinary ZIP for later updates. The [hosting guide](docs/hosted-sandbox.md#install-verify-and-recover) covers verification and recovery.
 
 
 ## Continue the work
