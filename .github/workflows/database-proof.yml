@@ -10,7 +10,14 @@ on:
       - 'src/decision/exchange.ts'
       - 'src/investment/contract.mjs'
       - '.github/workflows/database-proof.yml'
+      - 'tools/package-host.mjs'
+      - 'tools/prove-host-release.mjs'
   workflow_dispatch:
+    inputs:
+      rollback_revision:
+        description: Previous compatible commit for the optional clean ZIP and rollback proof
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -23,7 +30,7 @@ jobs:
   mysql-http:
     if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     services:
       mysql:
         image: mysql:8.4.13
@@ -52,6 +59,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: '.nvmrc'
@@ -61,3 +69,17 @@ jobs:
       - run: node --test tests/mysql-workspace-http.mjs
         env:
           DB_PORT: ${{ job.services.mysql.ports['3306'] }}
+      - name: Verify ordinary redeploy and rollback from clean ZIPs
+        env:
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}
+          REQUESTED_BASE: ${{ inputs.rollback_revision }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ -n "$REQUESTED_BASE" ]]; then
+            previous="$REQUESTED_BASE"
+          elif [[ -n "$PR_BASE" ]] && ! git diff --quiet "$PR_BASE" HEAD -- tools/package-host.mjs tools/prove-host-release.mjs; then
+            previous="$PR_BASE"
+          else
+            exit 0
+          fi
+          node tools/prove-host-release.mjs "$RUNNER_TEMP/host-proof" "$previous"

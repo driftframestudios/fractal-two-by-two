@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import type {DecisionStore} from '../decision/store.ts'
 
 interface WorkspaceResult {
@@ -63,21 +63,28 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
   const [busy,setBusy] = useState(true)
   const [needsLoad,setNeedsLoad] = useState(false)
   const active = useRef(true)
+  const mountedStore = useRef<DecisionStore>()
+
+  useLayoutEffect(() => {
+    mountedStore.current = store
+    return () => { mountedStore.current = undefined }
+  },[store])
 
   useEffect(() => {
     let current = true
+    const pending = pendingSaves.get(store)
     void workspace('Status').then(result => {
-      if (!current) return
-      if (['expired','none'].includes(result.kind)) pendingSaves.delete(store)
+      if (!current || mountedStore.current !== store) return
+      if (pendingSaves.get(store) === pending && ['expired','none'].includes(result.kind)) pendingSaves.delete(store)
       setKnown(result)
       setNotice(messages[result.kind] ?? messages.unavailable)
       setProblem(result.kind === 'unavailable')
     }, () => {
-      if (!current) return
+      if (!current || mountedStore.current !== store) return
       setNotice(messages.unavailable)
       setProblem(true)
     }).finally(() => {
-      if (!current) return
+      if (!current || mountedStore.current !== store) return
       active.current = false
       setBusy(false)
     })
@@ -91,12 +98,14 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
     setProblem(false)
     const decision = store.getSnapshot()
     if (save) pendingSaves.set(store,save)
+    const pending = pendingSaves.get(store)
     try {
       const result = await workspace(operation,save)
-      // Unavailable storage can follow an ambiguous save; keep the exact command for retry.
-      if ((save && result.kind !== 'unavailable') || ['expired','reset','none'].includes(result.kind)) {
-        pendingSaves.delete(store)
-      }
+      // A dismissed panel cannot settle the retry owned by a later panel.
+      if (mountedStore.current !== store) return
+      const current = pendingSaves.get(store)
+      if (save && current?.commandId === save.commandId && result.kind !== 'unavailable') pendingSaves.delete(store)
+      if (!save && current === pending && ['expired','reset','none'].includes(result.kind)) pendingSaves.delete(store)
       if (result.kind !== 'unavailable' && result.kind !== 'invalid') setKnown(result)
       if (['stale','conflict'].includes(result.kind)) setNeedsLoad(true)
       if ((operation === 'Start' && result.kind === 'ready') || ['reset','expired'].includes(result.kind)) setNeedsLoad(false)
@@ -120,11 +129,12 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
           : messages[result.kind] ?? messages.unavailable)
       }
     } catch {
+      if (mountedStore.current !== store) return
       setProblem(true)
       setNotice(save ? 'The save result is uncertain. Retry the same save or export the current decision.' : messages.unavailable)
     } finally {
       active.current = false
-      setBusy(false)
+      if (mountedStore.current === store) setBusy(false)
     }
   }
 

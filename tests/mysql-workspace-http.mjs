@@ -4,6 +4,7 @@ import {once} from 'node:events'
 import {request as httpRequest} from 'node:http'
 import test from 'node:test'
 import {createDecisionStore} from '../src/decision/store.ts'
+import {initialInvestment} from '../src/investment/contract.mjs'
 import {databaseOptions, setupConnection, workspacePool} from '../server/db-config.mjs'
 import {startProduction} from '../server/index.mjs'
 import {installWorkspaceSchema} from '../server/setup-schema.mjs'
@@ -108,6 +109,12 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
 
     const first = {commandId:'proof-first-saved-0001',expectedRevision:0,scenario:scenario(16)}
     assert.equal((await send(server,'Save',{cookie,variables:{...first,scenario:'{}'}})).status,422)
+    const mismatched = JSON.parse(first.scenario)
+    mismatched.assumptions.investment = initialInvestment()
+    mismatched.assumptions.investment.operating.incoming = 20000
+    assert.equal((await send(server,'Save',{cookie,variables:{
+      ...first,scenario:JSON.stringify(mismatched)
+    }})).status,422,'The server keeps the accepted review count paired with the incoming workload')
     assert.equal((await send(server,'Save',{cookie,variables:first,dropReply:true})).status,200)
     assert.equal((await send(server,'Status',{cookie})).workspace.revision,1)
     const recovered = (await send(server,'Save',{cookie,variables:first})).workspace
