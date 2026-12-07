@@ -133,11 +133,11 @@ export const shelfWords = {
   label: (topic,what) => topic + ' · ' + what
 }
 
-const periods = [
+export const periods = [
   {name:'July 19–31',failed:14,tested:63},
   {name:'August 1–31',failed:51,tested:555}
 ]
-const readings = {
+export const readings = {
   rate:['Failure rate','July had the higher failure rate. Its records cover part of the month.'],
   volume:['Workload','August had more failures to review. Staffing also depends on time per case.']
 }

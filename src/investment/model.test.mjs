@@ -44,3 +44,34 @@ test('Coverage leaves avoided days open until an independent exposure assumption
   assert.equal(netReading(scenario.lowNet),'$50,000 net annual cost')
   assert.equal(netReading(scenario.highNet),'$50,000 net annual benefit')
 })
+
+import {createInvestmentStore} from './store.mjs'
+import {fundingComparison,financing} from './funding.mjs'
+test('A stale proposal is compared against the changed workload before Apply and one Undo restores that workload',()=>{
+  const s=createInvestmentStore()
+  s.stage('review-pace/v1')
+  assert.equal(s.getSnapshot().preview.receipt.human.hours,625)
+  assert.equal(s.getSnapshot().receipt.human.hours,500)
+  s.cancel()
+  assert.equal(s.getSnapshot().rack.pace,20)
+  s.stage('review-pace/v1')
+  s.acceptRack({monthly:20000})
+  assert.equal(s.apply(),false); assert.equal(s.getSnapshot().preview.stale,true)
+  s.rebase();assert.equal(s.getSnapshot().preview.receipt.human.hours,1250)
+  s.apply();assert.equal(s.getSnapshot().rack.pace,16)
+  s.undo();assert.deepEqual(s.getSnapshot().rack,{monthly:20000,rate:100,pace:20})
+})
+test('The pilot buys only uncovered capacity, keeps unpriced training open and finances the purchase once',()=>{
+  const i=initialInvestment(),w={...initialWork(),pace:16}
+  const pilot=()=>fundingComparison(w,i).pilot
+  assert.deepEqual([pilot().gap,pilot().extra,pilot().total],[125,12500,49500])
+  i.change.accepted=true; assert.equal(pilot().total,50300)
+  i.change.funding='funded';assert.equal(pilot().total,49500)
+  i.funding.finance=true;i.funding.apr=0
+  assert.deepEqual([financing(i.funding,pilot().total).payment,financing(i.funding,pilot().total).withInterest],[1000,49500])
+  i.funding.apr=6
+  const interest=financing(i.funding,pilot().total)
+  assert.ok(interest.withInterest>49500 && interest.withInterest<50500)
+  i.funding.pilot.training=null
+  assert.equal(pilot().total,null);assert.equal(pilot().known,45500);assert.ok(pilot().missing.includes('Training'))
+})
