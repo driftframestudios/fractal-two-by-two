@@ -94,9 +94,19 @@ try {
   assert.equal(await editor.locator('.rig').evaluate(el=>el.querySelector('[data-square][aria-pressed=true]')?.dataset.square??null),null)
   assert.deepEqual(errors,[])
   const retryTab=await browser.newPage({reducedMotion:'reduce'})
-  await retryTab.route(/\/assets\/FieldPanel-[\w-]+\.js$/,route=>route.abort('failed'),{times:1})
+  retryTab.setDefaultTimeout(8000)
+  let available=false
+  const labAsset=url=>/^\/assets\/FieldPanel-[\w-]+\.js$/.test(url.pathname)
+  // Keep the lab unavailable through module preloading and the subsequent import.
+  await retryTab.context().route(labAsset,route=>available ? route.continue() :
+    route.fulfill({status:503,contentType:'text/javascript',headers:{'Cache-Control':'no-store'},body:''}))
+  const offline=retryTab.waitForResponse(r=>labAsset(new URL(r.url())) && r.status()===503)
   await retryTab.goto(new URL('?view=lab&case=access',address).href)
-  await retryTab.getByRole('button',{name:'Try again',exact:true}).click()
+  await offline
+  const again=retryTab.getByRole('button',{name:'Try again',exact:true})
+  await again.waitFor()
+  available=true
+  await again.click()
   await retryTab.locator('[data-field-case=access]').waitFor()
   assert.equal(new URL(retryTab.url()).search,'?view=lab&case=access')
   await retryTab.close()
