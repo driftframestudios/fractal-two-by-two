@@ -5,6 +5,7 @@ import {credit} from '../study/copy.mjs'
 import {methods, methodText} from '../study/methods.mjs'
 import {site} from '../study/identity.mjs'
 import {isOffsite} from '../study/offsite.mjs'
+import {staticFieldReading} from '../study/field-guide.mjs'
 
 const asset = name => new URL(name,site.origin).href
 const image = await readFile(new URL('../study/' + site.image,import.meta.url))
@@ -51,6 +52,8 @@ for (const [file, page] of Object.entries(site.pages)) {
       return '<details id="method-' + id + '"><summary>' + methods[id].name + '</summary>' + text + '</details>'
     })
     output = output.replace(readings,()=>['<!-- Method readings -->',...content,'<!-- End method readings -->'].join('\n    '))
+    output = output.replace(/<!-- Field examples -->[\s\S]*?<!-- End field examples -->/,
+      ()=>'<!-- Field examples -->\n'+staticFieldReading('technical')+'\n<!-- End field examples -->')
   }
   // Learning and no-script pages carry the same link cues before JavaScript loads.
   output = output.replace(/<a\s+([^>]*?)href="([^"]*)"([^>]*)>/gi,(_,before,href,after)=>{

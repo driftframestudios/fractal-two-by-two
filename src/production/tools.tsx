@@ -12,7 +12,11 @@ export interface ProductionTool {
   load: (attempt: number) => Promise<{default: ComponentType<ToolProps>}>
 }
 
-export const tools: readonly ProductionTool[] = []
+export const tools: readonly ProductionTool[] = [
+  {id:'decision',label:'Rules and sharing',load:()=>import('./DecisionPanel')},
+  {id:'investment',label:'Cost and funding',load:()=>import('./InvestmentPanel')},
+  {id:'field',label:'Technical lab',load:()=>import('./FieldPanel')}
+]
 
 export type OpenTool = {id: string; opener: HTMLElement}
 type PanelState = {status: 'loading'} | {status: 'failed'} |

@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node --test study/*.test.mjs tests/*.test.mjs",
+    "test": "node --test study/*.test.mjs tests/*.test.mjs src/field/*.test.mjs src/investment/*.test.mjs",
     "test:browser": "node tools/check-study.mjs",
     "build": "node tools/prepare-identity.mjs && vite build",
     "preview": "vite preview"

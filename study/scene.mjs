@@ -33,6 +33,8 @@ let draft = {...state.work}
 let prior, inspecting, drag
 let panel = '', presenting = false
 const areaIds = Object.keys(areas)
+const toolLabels={decision:'Rules and sharing',investment:'Cost and funding',field:'Technical lab'}
+const toolButton=(id)=>'<button type="button" data-tool="'+id+'">'+toolLabels[id]+'</button>'
 const keyOf = () => state.area === 'use' ? state.comparison : state.area
 const current = () => state.area === 'use' ? comparisons[state.comparison] : areas[state.area]
 const position = () => homes.indexOf(current().parent || state.area)
@@ -59,6 +61,8 @@ root.innerHTML = `
     <div class="tools">${action('guide', w.guide)}${action('present', w.present, 'primary')}</div>
   </header>
   <section class="guide-shell" hidden></section>
+  <section class="example-proposal" hidden aria-label="Guide example"><h2>Use this example?</h2><p></p>
+    ${action('apply-example','Apply example','primary')}${action('keep-example','Keep my setup')}${action('undo-example','Undo example')}</section>
   <div class="scene-book">
   <div class="field">
     <div class="mast">
@@ -111,6 +115,7 @@ root.innerHTML = `
       </div>
     </details>
     <details class="comparison"><summary>${w.breakdown}</summary><div></div></details>
+    <nav class="lab-tools" aria-label="Decision tools" hidden></nav>
   </div>
   <nav class="showcase-strip" aria-label="${w.showControls}">
     ${action('exit','← ' + w.exit)}${action('up-level',w.return)}${action('dismiss',w.hideReading)}
@@ -218,6 +223,14 @@ for (const button of all('[data-do=work]')) {
 }
 get('.presentation-tools').insertAdjacentHTML('beforeend',projectionSelect+'<div class="native-edges"></div>')
 const edgeChoices=mountEdges(get('.edge-station'),get('.native-edges'),replacePair)
+if (root.dataset.toolModule) {
+  const toolbar=get('.lab-tools')
+  toolbar.hidden=false
+  toolbar.innerHTML=Object.keys(toolLabels).map(toolButton).join('')
+  get('.presentation-tools').insertAdjacentHTML('beforeend',toolbar.innerHTML)
+  get('.point-card .point-path').insertAdjacentHTML('beforeend',toolButton('field'))
+  get('form .tools').insertAdjacentHTML('beforeend',toolButton('investment'))
+}
 const labelTurns = {}
 const mainCube = mountSolid(get('.rig'),get('.mast .slice-tools'),{
   onTwist(move) {
@@ -474,7 +487,65 @@ async function saveImage() {
 }
 
 let lastTool = 'work'
+let exampleDraft,exampleUndo,exampleRevision
+function scenarioStamp() {
+  return JSON.stringify([state.area,state.comparison,state.role,state.selections,state.layouts,state.work])
+}
+function proposeExample(sample) {
+  const draftWork=sample.panel==='work' ? sample.draft : sample.state.work
+  const face=sample.state.area==='use'?comparisons[sample.state.comparison]:areas[sample.state.area]
+  exampleDraft={area:sample.state.area,pair:sample.state.comparison,outcome:sample.state.selections[sample.state.area==='use'?sample.state.comparison:sample.state.area],
+    role:sample.state.role,work:{...draftWork}}
+  exampleRevision=scenarioStamp()
+  const box=get('.example-proposal')
+  box.hidden=false
+  get('[data-do=keep-example]').textContent='Keep my setup'
+  box.querySelector('h2').textContent='Use this example?'
+  box.querySelector('p').textContent=face.label+' · '+(face.choices[exampleDraft.outcome]?.[0] || face.prompt)+' · '+(estimate(draftWork).reading || 'Review assumptions open')+'. Your current setup stays active until you apply the example.'
+  for(const b of box.querySelectorAll('button')) b.hidden=b.dataset.do==='undo-example'
+  box.querySelector('button').focus()
+}
+function useExample() {
+  const p=exampleDraft,box=get('.example-proposal')
+  if (!p) return
+  if(scenarioStamp()!==exampleRevision) {
+    box.querySelector('p').textContent='Your decision changed. Open the Guide again to compare this example with the new setup.'
+    get('[data-do=apply-example]').hidden=true;return
+  }
+  if (estimate(p.work).invalid) {box.querySelector('p').textContent='Open Human work in the example and enter a valid review pace and rate.';return}
+  exampleUndo=keepSetup()
+  const cmds=[{type:'browse',area:p.area},...(p.area==='use'?[{type:'replace',pair:p.pair}]:[]),
+    ...(p.outcome?[{type:'select',outcome:p.outcome}]:[]),{type:'role',role:p.role},{type:'work',work:p.work}]
+  const result={commands:cmds,handled:false,ok:false,message:''}
+  root.dispatchEvent(new CustomEvent('decision-adopt',{detail:result}))
+  if (result.handled && !result.ok) {box.querySelector('p').textContent=result.message;return}
+  if (!result.handled) {
+    state.role=p.role;state.comparison=p.pair;state.work={...p.work};state.area=p.area
+    if (p.outcome) state.selections[keyOf()]=p.outcome
+  }
+  detailView.close();draft={...p.work};draw()
+  exampleDraft=undefined;exampleRevision=scenarioStamp()
+  box.querySelector('h2').textContent='Example applied'
+  box.querySelector('p').textContent=current().prompt+' '+(estimate(state.work).reading || '')
+  get('[data-do=apply-example]').hidden=true
+  get('[data-do=keep-example]').textContent='Done'
+  get('[data-do=undo-example]').hidden=false
+  get('[data-do=undo-example]').focus()
+}
 function perform(key) {
+  if (key==='apply-example') useExample()
+  if (key==='undo-example' && exampleUndo) {
+    if (scenarioStamp()!==exampleRevision) {
+      get('.example-proposal p').textContent='The decision changed after the example was applied. Your later edits are still in place.'
+      get('[data-do=undo-example]').hidden=true;return
+    }
+    const result={undo:true,handled:false,ok:false,message:''}
+    root.dispatchEvent(new CustomEvent('decision-adopt',{detail:result}))
+    if(result.handled && !result.ok) {get('.example-proposal p').textContent=result.message;return}
+    returnSetup(exampleUndo);exampleUndo=undefined
+    get('.example-proposal').hidden=true;get('[data-do=guide]').focus()
+  }
+  if (key==='keep-example') {exampleDraft=exampleUndo=undefined;get('.example-proposal').hidden=true;get('[data-do=guide]').focus()}
   if (key === 'next' || key === 'prev') {
     const offset = key === 'next' ? 1 : -1
     browse(areaIds[(areaIds.indexOf(state.area) + offset + areaIds.length) % areaIds.length])
@@ -603,6 +674,10 @@ root.addEventListener('click', e => {
     if (presenting) showcaseSelect(button.dataset.square)
     else choose(button.dataset.square,button)
   }
+  else if (button?.dataset.tool) {
+    if (walkthrough?.sample()) { get('[role=status]').textContent='Return to your setup or use this example before opening a decision tool.';return }
+    button.dispatchEvent(new CustomEvent('decision-tool',{bubbles:true,detail:{id:button.dataset.tool,opener:button}}))
+  }
   else if (button?.dataset.do) perform(button.dataset.do)
   else if (!button && presenting && e.target.closest('.world,.zoom-box')) hideReading()
 })
@@ -651,6 +726,7 @@ get('form').addEventListener('submit', e => {
   prior = state.work
   state.work = {...draft}
   accept({type:'work',work:{...state.work}})
+  refreshReadings()
   show('')
   get('[role=status]').textContent = estimate(state.work).reading
 })
@@ -715,7 +791,7 @@ function demonstrate(step) {
   hideReading()
   show('',true)
   for(const pane of all('.arrange > details')) pane.open=false
-  Object.assign(state,structuredClone(initial),{area:priorArea,mode})
+  Object.assign(state,structuredClone(initial),{area:priorArea,mode,role:step.id==='estimate'?'business':'engineering'})
   paths={}
   draft={...state.work}
   prior=undefined
@@ -781,7 +857,7 @@ function openGuide() {
   guideLoading = import(/* @vite-ignore */ url.href).then(({mountGuide}) => {
     const open = !guideHost.hidden
     showGuideLoading(false)
-    walkthrough = mountGuide(root, {capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady})
+    walkthrough = mountGuide(root, {capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady,propose:proposeExample})
     if (open) walkthrough.open()
   }).catch(() => {
     guideHost.innerHTML = `<div class="invitation">
@@ -828,6 +904,19 @@ grips.addEventListener('pointerup', e => {
 for (const event of ['lostpointercapture','pointercancel']) grips.addEventListener(event, () => { if (drag) stopDrag() })
 showAreas(false,false)
 new ResizeObserver(() => { if (drag) stopDrag(); revealArea(); thread() }).observe(get('.field'))
+let resizeFrame
+function keepFieldVisible() {
+  cancelAnimationFrame(resizeFrame)
+  resizeFrame=requestAnimationFrame(()=>{
+    const field=document.activeElement
+    if (panel==='work' && field?.matches('#human-work input') && field.getClientRects().length) {
+      const rect=field.getBoundingClientRect(),height=window.visualViewport?.height || window.innerHeight
+      if (rect.top<0 || rect.bottom>height) field.scrollIntoView({block:'nearest',inline:'nearest'})
+    }
+  })
+}
+window.addEventListener('resize',keepFieldVisible,{passive:true})
+window.visualViewport?.addEventListener('resize',keepFieldVisible,{passive:true})
 draw()
 markOffsiteLinks(document.body)
 
@@ -866,7 +955,7 @@ export const decisionScene = {
       question:current().prompt,conditions:cell?.conditions || '',work:{...state.work},presenting,persona:audiences[state.role],role:state.role,
       path:[...incoming().map(step=>areas[step.area].label),current().label],
       axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
-      matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title}))}
+      matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title,selected:c.id===selection()}))}
   },
   openRack() { lastTool='work'; show('work') }
 }

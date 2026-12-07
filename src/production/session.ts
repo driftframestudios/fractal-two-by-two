@@ -1,0 +1,37 @@
+import {mountDecisionTools,type DecisionStore} from '../decision/mount.ts'
+import {decisionScene} from '../../study/scene.mjs'
+import {initialInvestment,decodeInvestment,acceptRack,validatePair} from '../investment/contract.mjs'
+import type {Command} from '../decision/types.ts'
+
+export interface Session {store:DecisionStore; parking:HTMLElement; editor:HTMLElement}
+let running:Session|undefined
+export function session():Session {
+  if (running) return running
+  const parking=document.createElement('div')
+  parking.hidden=true
+  document.body.append(parking)
+  mountDecisionTools(parking,decisionScene,store=>{
+    running={store,parking,editor:parking.querySelector('.decision-tools')!}
+    const showRecovery=()=>{
+      const opener=document.querySelector<HTMLButtonElement>('.lab-tools [data-tool=decision]')
+      if (store.getProblem() && opener && running?.editor.parentElement===parking) opener.click()
+    }
+    store.subscribeProblems(showRecovery)
+    let adoptedRevision:number|undefined
+    document.querySelector('#decision-stage')!.addEventListener('decision-adopt',event=>{
+      const request=(event as CustomEvent<{undo?:boolean;commands:Command[];handled:boolean;ok:boolean;message:string}>).detail
+      request.handled=true
+      if (request.undo && adoptedRevision!==store.getSnapshot().revision) {
+        request.message='A later change is already accepted. Keep this setup or reopen the earlier decision in history.'
+        return
+      }
+      const before=store.getSnapshot()
+      const result=request.undo?store.undo():store.commit(request.commands,'Use Guide example')
+      request.ok=result.ok
+      if (!result.ok) request.message=result.error.message
+      adoptedRevision=result.ok && !request.undo && result.value!==before ? result.value.revision:undefined
+    })
+    if (store.getProblem()) queueMicrotask(showRecovery)
+  },{investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}})
+  return running!
+}

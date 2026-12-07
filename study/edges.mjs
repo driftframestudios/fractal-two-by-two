@@ -27,7 +27,11 @@ export function mountEdges(host, nativeHost, onReplace) {
     const dim=(key==='rows') !== Boolean(layout.transpose) ? 'y':'x'
     const other=dim==='y'?'x':'y'
     return Object.entries(comparisons).filter(([,p])=>p[other].id===comparisons[pair][other].id)
-      .map(([id,p])=>({id,label:p[dim].label,endpoints:p[dim].endpoints.map(e=>e[1]).join(' to ')}))
+      .map(([id,p])=>{
+        const ends=p[dim].endpoints.map(e=>e[1])
+        if (layout[key]) ends.reverse()
+        return {id,label:p[dim].label,endpoints:ends.join(' to ')}
+      })
   }
   const selects={}
   for (const [key,name] of Object.entries(ids)) {
