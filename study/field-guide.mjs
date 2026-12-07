@@ -56,7 +56,7 @@ export const fieldCases={
   benchmark:field('benchmark','Did the save actually happen?','Compare the agent’s success message with the resulting account and receipt.','Evaluation lead',
     'Three fixed synthetic tasks and three independent resets per task. The agent and model-rubric responses are scripted. No empirical model score or production estimate is implied.',[
       behavior,control('config','Comparison conditions',[['same','Same tools and grant'],['restricted','Remove the North account grant'],['invalid','One fixture reset fails']]),
-      control('order','Rubric judge probe',[['forward','Present draft A first'],['reverse','Reverse the candidate order'],['long','Give the first draft more words']])],
+      control('order','Rubric judge probe',[['forward','Present draft A first'],['reverse','Reverse the candidate order'],['long','Give the second draft more words']])],
     runBenchmark,()=>['eval','evalCode','judge','attempts','orientation','reception','compare'],'The agent harness supplies capabilities. The evaluation harness resets, executes, traces and scores a fixed task set. Compare saved state, rubric judgments and qualified human review under known conditions.'),
   release:field('release','Is the change ready for a pilot?','Compare the isolated replay, a pilot sample and the ability to restore the previous release.','Release owner',
     'One week of review capacity. The production sample is explicitly illustrative. Reversing a release pointer cannot undo an already posted credit.',[
@@ -112,7 +112,9 @@ export function fieldContext(areaId,outcomeId,pairId) {
     id:[areaId,pairId||areaId,outcomeId,methodId].join('.'),task,term,context,methodId,
     method:methods[methodId],technology:technology[methodId]
   }))
-  return {id,title:c.title,summary:c.summary,owner:c.owner,technical:c.technical,examples,href:'learn.html#field-'+id}
+  const lead=examples[0]
+  const actors={rules:'Billing policy owner',draft:'Customer-service reviewer',retrieval:'Policy owner',isolate:'Data owner',access:'Billing supervisor',memory:'Case worker',cache:'Service owner',share:'Service owner',tools:'Service owner',flow:'Workflow owner',release:'Release owner',judge:'Evaluation lead',benchmark:'Evaluation lead',harness:'Evaluation lead',labor:'Review lead',predict:'Triage lead',detect:'Operations analyst',handoff:'Case reviewer',durable:'Service owner',models:'Service owner',baseline:'Decision owner'}
+  return {id,title:c.title,summary:c.summary,owner:actors[lead?.methodId]||c.owner,proof:lead?.technology.check||c.assumptions,technical:c.technical,examples,href:'learn.html#field-'+id}
 }
 export function runFieldCase(id,values) {return fieldCases[id].run(fieldSettings(id,values))}
 export function fieldEvidence(id,values,result=runFieldCase(id,values)) {

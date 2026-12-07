@@ -57,6 +57,12 @@ test('a lost response can be reconciled once while a false claim of a save stops
   const failed=runBenchmark({behavior:'false-save',config:'same',order:'forward'})
   assert.match(failed.claim,/Hold release · 8 of 9/)
   assert.equal(failed.falsePass,1)
+  assert.equal(failed.judgeChoice,'A')
+  for(const order of ['reverse','long']) {
+    const reordered=runBenchmark({behavior:'false-save',config:'same',order})
+    assert.equal(reordered.judgeChoice,'B')
+    assert.equal(reordered.verdict,'Hold release')
+  }
   assert.deepEqual([failed.any,failed.all],[3,2])
   const miss=failed.attempts.find(a=>!a.exact)
   assert.deepEqual([miss.claimed,miss.receipt,miss.version,miss.credit],['“The credit was saved.”','None',7,0])

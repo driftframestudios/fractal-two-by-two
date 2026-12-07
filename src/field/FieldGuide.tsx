@@ -72,7 +72,7 @@ export function FieldGuide({areaId,outcomeId='',pairId='',audience='business',in
     {example && <details className="field-method"><summary>How the selected cube activity works</summary>
       <h4>{example.task} · {example.term}</h4><p>{example.context}</p>
       <p><strong>{example.method.name}</strong> · {example.method.fit}</p>
-      <p>{example.method.alternative}</p><p>{example.method.proof}</p>
+      <p>{example.method.alternative}</p><p>{example.method.proof}</p><p>{context.owner} can check the result. {context.proof}</p>
       <a href={example.technology.url} target="_blank" rel="noopener noreferrer">{example.technology.source}</a>
     </details>}
     {resources[0] && <p className="field-related">Related tool or reading · <a href={resources[0].url} target="_blank" rel="noopener noreferrer">{resources[0].title}</a></p>}
