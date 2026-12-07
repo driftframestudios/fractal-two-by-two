@@ -1,0 +1,5 @@
+# Investment in Adjustable 2×2
+
+This receiver follows the [Native Investment Studio architecture](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/collaboration/native-investment-studio/development/architecture/README.md) at revision `c16a4b5748424c98be5b5ff1b47bd5c4557f5208`, licensed under [Apache 2.0](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/LICENSE). The repository's Apache license accompanies this application. The Studio retains its plan, calendar and financing models.
+
+The local workload adapter distinguishes direct paid throughput from a productive sample, preserves unknown prices and includes only the eligible tasks in a review pass. Studio's `investment-projection.mjs`, `people-capacity.mjs` and the adjacent investment-analysis core informed the separation between funded effort, additional work and known cost. The receiver keeps USD inputs at their entered precision and rounds at the reading boundary.
