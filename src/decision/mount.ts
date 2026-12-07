@@ -24,7 +24,8 @@ export function bindDecisionScene(scene: DecisionScene, store: DecisionStore) {
   scene.restore(projected)
   const toScene=store.subscribe((state,event)=>{
     const next=sceneSnapshot(state)
-    if (event.origin!=='scene' && !jsonEqual(next,projected)) scene.restore(next)
+    if (event.origin==='scene') scene.align?.(next)
+    else if (!jsonEqual(next,projected)) scene.restore(next)
     projected=next
   })
   return ()=>{fromScene();toScene()}

@@ -1,7 +1,9 @@
 import {mountDecisionTools,type DecisionStore} from '../decision/mount.ts'
 import {decisionScene} from '../../study/scene.mjs'
 import {initialInvestment,decodeInvestment,acceptRack,validatePair} from '../investment/contract.mjs'
-import type {Command} from '../decision/types.ts'
+import type {SceneSnapshot} from '../decision/scene.ts'
+import {adoptGuide} from './adopt'
+const options={investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}}
 
 export interface Session {store:DecisionStore; parking:HTMLElement; editor:HTMLElement}
 let running:Session|undefined
@@ -19,19 +21,19 @@ export function session():Session {
     store.subscribeProblems(showRecovery)
     let adoptedRevision:number|undefined
     document.querySelector('#decision-stage')!.addEventListener('decision-adopt',event=>{
-      const request=(event as CustomEvent<{undo?:boolean;commands:Command[];handled:boolean;ok:boolean;message:string}>).detail
+      const request=(event as CustomEvent<{undo?:boolean;snapshot:SceneSnapshot;handled:boolean;ok:boolean;message:string}>).detail
       request.handled=true
       if (request.undo && adoptedRevision!==store.getSnapshot().revision) {
         request.message='A later change is already accepted. Keep this setup or reopen the earlier decision in history.'
         return
       }
       const before=store.getSnapshot()
-      const result=request.undo?store.undo():store.commit(request.commands,'Use Guide example')
+      const result=request.undo?store.undo():adoptGuide(store,request.snapshot,options)
       request.ok=result.ok
       if (!result.ok) request.message=result.error.message
       adoptedRevision=result.ok && !request.undo && result.value!==before ? result.value.revision:undefined
     })
     if (store.getProblem()) queueMicrotask(showRecovery)
-  },{investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}})
+  },options)
   return running!
 }

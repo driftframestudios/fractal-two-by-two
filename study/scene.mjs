@@ -150,6 +150,14 @@ get('.handle').setAttribute('aria-controls','decision-drawer')
 const rack = mountRack(get('form'), w)
 // Browsing changes the visible area. Only following a decision replaces its return path.
 let paths = {}
+function syncPaths(next) {
+  const previous=paths
+  paths=Object.fromEntries(Object.entries(next).map(([area,path])=>[area,path.map((step,i)=>{
+    const local=previous[area]?.[i]
+    return local?.area===step.area && local.outcome===step.outcome && local.comparison===step.comparison
+      ? {...local,...step} : {side:0,...step}
+  })]))
+}
 const incoming = () => paths[state.area] || []
 const previousArea = () => incoming().at(-1)?.area || current().parent
 const detailView = mountFocus(root, w, choose, {
@@ -497,7 +505,9 @@ function proposeExample(sample) {
   const draftWork=sample.panel==='work' ? sample.draft : sample.state.work
   const face=sample.state.area==='use'?comparisons[sample.state.comparison]:areas[sample.state.area]
   exampleDraft={area:sample.state.area,pair:sample.state.comparison,outcome:sample.state.selections[sample.state.area==='use'?sample.state.comparison:sample.state.area],
-    role:sample.state.role,work:{...draftWork}}
+    role:sample.state.role,work:{...draftWork},snapshot:{
+      area:sample.state.area,comparison:sample.state.comparison,selections:sample.state.selections,layouts:sample.state.layouts,
+      paths:sample.paths,role:sample.state.role,work:{...draftWork}}}
   exampleRevision=scenarioStamp()
   const box=get('.example-proposal')
   box.hidden=false
@@ -516,14 +526,11 @@ function useExample() {
   }
   if (estimate(p.work).invalid) {box.querySelector('p').textContent='Open Human work in the example and enter a valid review pace and rate.';return}
   exampleUndo=keepSetup()
-  const cmds=[{type:'browse',area:p.area},...(p.area==='use'?[{type:'replace',pair:p.pair}]:[]),
-    ...(p.outcome?[{type:'select',outcome:p.outcome}]:[]),{type:'role',role:p.role},{type:'work',work:p.work}]
-  const result={commands:cmds,handled:false,ok:false,message:''}
+  const result={snapshot:p.snapshot,handled:false,ok:false,message:''}
   root.dispatchEvent(new CustomEvent('decision-adopt',{detail:result}))
   if (result.handled && !result.ok) {box.querySelector('p').textContent=result.message;return}
   if (!result.handled) {
-    state.role=p.role;state.comparison=p.pair;state.work={...p.work};state.area=p.area
-    if (p.outcome) state.selections[keyOf()]=p.outcome
+    decisionScene.restore(p.snapshot)
   }
   detailView.close();draft={...p.work};draw()
   if (panel==='work') show('work',true)
@@ -935,6 +942,11 @@ markOffsiteLinks(document.body)
 
 // The DOM owns camera motion and unfinished input. The scenario owns accepted decisions.
 export const decisionScene = {
+  align(snapshot) {
+    syncPaths(snapshot.paths)
+    const pair=snapshot.area==='use'?snapshot.comparison:snapshot.area
+    if(state.area!==snapshot.area || state.comparison!==snapshot.comparison || selection()!==snapshot.selections[pair]) this.restore(snapshot)
+  },
   subscribe(listener) {
     subscribers.add(listener)
     for (const command of pendingCommands.splice(0)) listener(command)
@@ -946,17 +958,12 @@ export const decisionScene = {
     const edited = Object.fromEntries(fieldKeys.map(key=>[key,!Object.is(draft[key],state.work[key])]))
     restoring = true
     try {
-    if (walkthrough?.sample()) walkthrough.close()
+      if (walkthrough?.sample()) walkthrough.close()
       if (changedFace) { detailView.close(); hideReading(); mainCube.cancel() }
       for (const key of fieldKeys) if (!edited[key]) draft[key]=snapshot.work[key]
       Object.assign(state,{area:snapshot.area,comparison:snapshot.comparison,role:snapshot.role || state.role,selections:{...snapshot.selections},
         layouts:structuredClone(snapshot.layouts),work:{...snapshot.work}})
-      const previous=paths
-      paths=Object.fromEntries(Object.entries(snapshot.paths).map(([area,path])=>[area,path.map((step,i)=>{
-        const local=previous[area]?.[i]
-        return local?.area === step.area && local.outcome === step.outcome && local.comparison === step.comparison
-          ? {...local,...step} : {side:0,...step}
-      })]))
+      syncPaths(snapshot.paths)
       prior=undefined
       if (panel==='work') for (const key of fieldKeys) if (!edited[key]) get('[name='+key+']').value=draft[key] ?? ''
       draw()
