@@ -65,7 +65,12 @@ export function operatingReceipt(work,investment) {
     if(o.infrastructure===null) missing('operating.infrastructure','Fixed infrastructure charge')
     if(human.cost===null || human.secondCost===null) {
       if(o.reviewShare===null) missing('operating.reviewShare','Eligible review share')
-      if(human.hours===null && !(human.effective>0)) missing('human','Effective review pace')
+      if(human.hours===null && !(human.effective>0)) {
+        if(h.basis==='productive' && h.utilization===null) missing('human.utilization','Paid time available for reviews')
+        if(h.basis==='paid' && h.unit==='perHour') missing('human','Effective review pace')
+        else if(h.entry===null || h.entry===0) missing('human.entry','Review pace')
+        else if(h.basis==='productive' && h.utilization===0) missing('human.utilization','Paid time available for reviews')
+      }
       if(human.cost===null && work.rate===null) missing('human','Loaded hourly cost')
       if(human.secondCost===null) for(const [name,label] of [['secondShare','Second review share'],['secondMinutes','Minutes per second review'],['secondRate','Second reviewer rate']])
         if(h[name]===null) missing('human.'+name,label)

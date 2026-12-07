@@ -14,6 +14,12 @@ test('A productive sample accounts for paid time once, and cache hits leave the 
   assert.equal(changeReading(base.human.hours,productive.human.hours),'125 more paid hours a month')
   const direct=acceptRack({work,investment:i},{...work,pace:20})
   const same=acceptRack(direct,{...work,pace:16})
+  const unknownUtil={...i,human:{...i.human,utilization:null}}
+  const open=operatingReceipt(work,unknownUtil)
+  assert.equal(open.human.hours,null)
+  assert.ok(open.missingInputs.some(item=>item.path==='human.utilization'))
+  const stillPaid=operatingReceipt(same.work,{...same.investment,human:{...same.investment.human,utilization:null}})
+  assert.equal(stillPaid.human.hours,625)
   i.operating.cacheShare=100
   const cached=operatingReceipt(work,i),paid=operatingReceipt(same.work,same.investment)
   assert.equal(paid.human.hours,cached.human.hours)

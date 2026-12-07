@@ -7,10 +7,10 @@ export const initialInvestment = () => ({
   operating:{incoming:100000, reviewShare:10, cacheShare:20, inputTokens:1000, outputTokens:250,
     inputPrice:3, outputPrice:12, retrievalShare:100, retrievalPrice:1, infrastructure:400, reviewMultiple:2,
     rateCard:'Illustrative USD rate card', period:'Planning month'},
-  human:{basis:'paid', unit:'perHour', entry:null, utilization:null, task:'Check one drafted answer before release',
+  human:{basis:'paid', unit:'perHour', entry:null, utilization:100, task:'Check one drafted answer before release',
     standing:'estimate', source:'Planning assumption supplied for this example',
     secondShare:0, secondMinutes:6, secondRate:100},
-  risk:{covered:82, eligible:100, observation:'In-scope production hosts with a patch record inside the maintenance window',
+  risk:{coverageStanding:'illustrative', covered:82, eligible:100, observation:'In-scope production hosts with a patch record inside the maintenance window',
     source:'Illustrative maintenance register', window:'June inventory and maintenance window', scope:'Production hosts in the pilot inventory',
     dependency:'Service owners need an approved maintenance window and a verified recovery point.',
     incidentBasis:'coverage', incidentSource:'Illustrative sensitivity range of one to three avoided outage days per year',
@@ -33,7 +33,7 @@ const choices = {
   lens:['reliability/v1','finance/v1','evidence/v1','adoption/v1'],
   'human.basis':['paid','productive'], 'human.unit':['perHour','minutes'],
   'human.standing':['estimate','sample'], 'risk.incidentBasis':['coverage','scenario','records'],
-  'risk.choice':['pilot','process','program'], 'change.funding':['additional','funded']
+  'risk.coverageStanding':['illustrative','observed'], 'risk.choice':['pilot','process','program'], 'change.funding':['additional','funded']
 }
 const percentages = new Set(['operating.reviewShare','operating.cacheShare','operating.retrievalShare',
   'human.utilization','human.secondShare','funding.rolloutShare'])
@@ -92,7 +92,7 @@ export const reviews = op => product(op.incoming,op.reviewShare,0.01)
 export function effectivePace(human,work) {
   if (human.basis==='paid' && human.unit==='perHour') return work.pace
   const pace=human.unit==='minutes' ? quotient(60,human.entry) : human.entry
-  return human.basis==='productive' ? product(pace,(human.utilization??100)/100) : pace
+  return human.basis==='productive' ? product(pace,human.utilization,0.01) : pace
 }
 // The basic rack provides direct paid-hour throughput. Editing its monthly count
 // retains the sample share, so the inferred incoming workload remains explicit.
