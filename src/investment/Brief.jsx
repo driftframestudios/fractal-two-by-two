@@ -31,7 +31,7 @@ export function Brief({s,store}) {
     <div className="iw-field"><label htmlFor="iw-lens">Interpretive lens</label><select id="iw-lens" value={s.lens} onChange={e=>store.setLens(e.target.value)}>
       {Object.entries(lenses).map(([id,l])=><option key={id} value={id}>{l.label}</option>)}</select>
       <span className="iw-hint">Changing emphasis preserves accepted costs, evidence and history.</span></div>
-    {s.lens!==i.lens && <button type="button" className="iw-inline" onClick={()=>store.edit('lens',s.lens,{label:'Apply interpretive lens'})}>Use this lens in the accepted scenario →</button>}
+    {s.lens!==s.investment.lens && <button type="button" className="iw-secondary" onClick={()=>store.acceptLens()}>Use this lens in the shared scenario</button>}
     <div className="iw-prompt"><small>{lens.label}</small><h4>{lens.question}</h4></div>
     <div className="iw-readings">{order.map(k=>sections[k])}</div>
     <p className="iw-note">Baseline · Manual maintenance and exception handling. Dependency · {r.dependency}</p>

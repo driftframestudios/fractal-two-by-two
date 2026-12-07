@@ -77,6 +77,16 @@ export function createInvestmentStore(options={}) {
       publish()
     },
     setLens(id){if(Object.hasOwn(lenses,id)){viewLens=id;publish()}},
+    acceptLens(){
+      if(!viewLens || !Object.hasOwn(lenses,viewLens))return false
+      const current=accepted(),id=viewLens
+      if(id===current.investment.lens)return false
+      viewLens=null
+      try {write({work:current.work,investment:{...current.investment,lens:id}},'Use interpretive lens')}
+      catch(error){viewLens=id;notice=error.message;publish();return false}
+      notice=pending?'Lens saved. Compare the pending preview with the latest revision.':'Lens saved in the accepted scenario.'
+      publish();return true
+    },
     setPersona(value){options.onPersonaChange?.(value);api.setContext({persona:value})},
     edit(path,value,{raw,error,label='Edit scenario assumptions'}={}) {
       if(!pending)begin('custom',label)
