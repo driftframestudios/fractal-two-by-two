@@ -5,7 +5,7 @@ import {request as httpRequest} from 'node:http'
 import test from 'node:test'
 import {createDecisionStore} from '../src/decision/store.ts'
 import {initialInvestment} from '../src/investment/contract.mjs'
-import {databaseOptions, setupConnection, workspacePool} from '../server/db-config.mjs'
+import {databaseOptions, workspacePool} from '../server/db-config.mjs'
 import {startProduction} from '../server/index.mjs'
 import {installWorkspaceSchema} from '../server/setup-schema.mjs'
 import {requestLimit, workspacePath} from '../server/workspace-http.mjs'
@@ -14,8 +14,8 @@ import {workspaceStore, WORKSPACE_TTL} from '../server/workspace-store.mjs'
 const origin = 'https://workspace.test'
 const host = new URL(origin).host
 const initialTime = Date.UTC(2026,11,7,18)
-const env = {...process.env,APP_ORIGIN:origin,HOST:'127.0.0.1',PORT:'0'}
-const setup = databaseOptions(env,true)
+const env = {...process.env,APP_ORIGIN:undefined,HOST:'127.0.0.1',PORT:'0'}
+const setup = databaseOptions(env)
 
 function send(server, operationName, {variables,cookie,headers={},dropReply=false,body}={}) {
   const payload = body ?? JSON.stringify({operationName,variables})
@@ -71,30 +71,22 @@ function cookieOf(response) {
 test('The receiving HTTP app saves, retries, and recovers work on a disposable MySQL server',async () => {
   assert.equal(env.DB_HOST,'127.0.0.1')
   assert.match(env.DB_NAME,/^adjustable_[a-z0-9_]+_proof$/)
-  assert.ok(setup && databaseOptions(env) && env.DB_ADMIN_PASSWORD)
+  assert.ok(setup)
   assert.match(env.DB_USER,/^adjustable_[a-z0-9_]+$/)
   assert.match(env.DB_PASSWORD,/^[A-Za-z0-9_-]{12,}$/)
-  const admin = await setupConnection({...setup,user:'root',password:env.DB_ADMIN_PASSWORD})
-  const proof = workspacePool(databaseOptions(env))
+  const proof = workspacePool(setup)
   let server, alternate, now = initialTime
   const start = config => startProduction({env:{...env,...config},clock:() => now})
   try {
-    const [[engine]] = await admin.query('SELECT VERSION() AS version')
+    const [[engine]] = await proof.query('SELECT VERSION() AS version')
     assert.match(engine.version,/^8\.4\./)
     console.log('Disposable MySQL',engine.version)
 
-    // Represent an interrupted installation after its first DDL autocommit.
-    await admin.query(`CREATE TABLE adjustable_workspace_schema (
+    // An empty fixture starts with an interrupted install. The ZIP journey leaves a completed one.
+    await proof.query(`CREATE TABLE IF NOT EXISTS adjustable_workspace_schema (
       id TINYINT UNSIGNED PRIMARY KEY, version INT UNSIGNED NOT NULL
     ) ENGINE=InnoDB`)
     await installWorkspaceSchema(setup)
-    await admin.query('CREATE USER ?@\'%\' IDENTIFIED BY ?',[env.DB_USER,env.DB_PASSWORD])
-    const account = admin.escape(env.DB_USER) + "@'%'"
-    const schema = admin.escapeId(env.DB_NAME)
-    await admin.query(`GRANT SELECT ON ${schema}.adjustable_workspace_schema TO ${account}`)
-    await admin.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${schema}.adjustable_workspaces TO ${account}`)
-    await admin.query(`GRANT SELECT, INSERT ON ${schema}.adjustable_workspace_receipts TO ${account}`)
-    await assert.rejects(proof.query('CREATE TABLE unwanted_table (id INT)'),{code:'ER_TABLEACCESS_DENIED_ERROR'})
 
     const opening = server = await start()
     const startResponse = await send(opening,'Start')
@@ -104,6 +96,10 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
     assert.equal(startResponse.headers['cache-control'],'no-store')
     assert.equal((await send(server,'Load')).workspace.kind,'none')
     assert.equal((await send(server,'Load',{cookie,headers:{Origin:'https://another.test'}})).status,403)
+    assert.equal((await send(server,'Load',{cookie,headers:{Origin:'http://workspace.test'}})).status,403)
+    assert.equal((await send(server,'Load',{cookie,headers:{'Sec-Fetch-Site':'cross-site'}})).status,403)
+    const preview = {Host:'preview.test',Origin:'https://preview.test'}
+    assert.equal((await send(server,'Load',{cookie,headers:preview})).workspace.kind,'expired')
     assert.equal((await send(server,'Save',{cookie,headers:{'Content-Length':requestLimit+1},body:''})).status,413)
     assert.equal((await send(server,'Status',{cookie,body:'{"operationName":"Status","query":"{ status { kind } }"}'})).status,400)
 
@@ -128,10 +124,10 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
     assert.equal((await send(server,'Save',{cookie,variables:{...next,commandId:'proof-stale-edit-0003'}})).workspace.kind,'stale')
 
     const interrupted = {commandId:'proof-interrupted-004',expectedRevision:2,scenario:scenario(22)}
-    await admin.query(`CREATE TRIGGER adjustable_proof_interrupt BEFORE INSERT ON adjustable_workspace_receipts
-      FOR EACH ROW BEGIN IF NEW.command_id = 'proof-interrupted-004' THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Disposable receipt failure'; END IF; END`)
+    await proof.query(`ALTER TABLE adjustable_workspace_receipts
+      ADD CONSTRAINT interrupted_receipt CHECK (command_id <> 'proof-interrupted-004')`)
     assert.equal((await send(server,'Save',{cookie,variables:interrupted})).workspace.kind,'unavailable')
+    await proof.query('ALTER TABLE adjustable_workspace_receipts DROP CHECK interrupted_receipt')
     await stop(server)
     await installWorkspaceSchema(setup)
     server = await start()
@@ -141,6 +137,7 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
 
     const separate = 'https://alternate.test'
     alternate = await start({APP_ORIGIN:separate})
+    assert.equal((await send(alternate,'Load',{cookie})).status,403)
     const other = await send(alternate,'Load',{cookie,headers:{Host:new URL(separate).host,Origin:separate}})
     assert.equal(other.workspace.kind,'expired')
 
@@ -169,6 +166,5 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
   } finally {
     await Promise.all([stop(server),stop(alternate)])
     await proof.end()
-    await admin.end()
   }
 })

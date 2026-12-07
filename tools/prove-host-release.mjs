@@ -37,12 +37,11 @@ const buildEnvironment = {
     'NODE_EXTRA_CA_CERTS','SSL_CERT_FILE','HTTP_PROXY','HTTPS_PROXY','NO_PROXY','http_proxy','https_proxy','no_proxy'),
   NODE_ENV:'production'
 }
-const ordinaryEnvironment = {
+const hostedEnvironment = {
   ...tooling,
-  ...fromEnvironment('DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASSWORD','DB_TLS','DB_CA'),
-  HOST:'127.0.0.1',PORT:'0',APP_ORIGIN:origin,NODE_ENV:'production'
+  ...fromEnvironment('DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASSWORD'),
+  HOST:'127.0.0.1',PORT:'0',NODE_ENV:'production'
 }
-const setupEnvironment = {...ordinaryEnvironment,...fromEnvironment('DB_SETUP_USER','DB_SETUP_PASSWORD')}
 
 function run(binary,args,cwd,env = tooling) {
   const child = spawnSync(binary,args,{cwd,stdio:'inherit',env})
@@ -74,8 +73,7 @@ function build(artifact) {
   run('npm',['run','build'],artifact.path,buildEnvironment)
 }
 
-async function start(artifact) {
-  const env = artifact.artifact.variant === 'setup' ? setupEnvironment : ordinaryEnvironment
+async function start(artifact,env = hostedEnvironment) {
   const child = spawn(process.execPath,[artifact.entry],{cwd:artifact.path,env,stdio:['ignore','pipe','inherit']})
   const lines = createInterface({input:child.stdout})
   const matching = new Promise((resolve,reject) => {
@@ -267,9 +265,6 @@ let running
 try {
   running = await start(setup)
   assert.equal((await releaseInfo(running.port)).revision,latest.revision)
-  await stop(running)
-  running = await start(previous)
-  assert.equal((await releaseInfo(running.port)).revision,prior.revision)
   const opened = await workspace(running.port,'Start')
   assert.equal(opened.workspace.kind,'ready')
   const cookie = opened.cookie
@@ -286,6 +281,11 @@ try {
   assert.equal(reloaded.revision,1)
   assert.equal(JSON.parse(reloaded.scenario).assumptions.work.pace,16)
   assert.equal(JSON.parse(reloaded.scenario).face.choice,'join')
+  console.log('The ordinary ZIP reopened the decision saved during setup using the same managed MySQL account.')
+
+  await stop(running)
+  running = await start(forward)
+  assert.equal((await workspace(running.port,'Load',{cookie})).workspace.scenario,reloaded.scenario)
 
   const browser = await chromium.launch({
     env:{...tooling,...fromEnvironment('XDG_RUNTIME_DIR','DISPLAY','WAYLAND_DISPLAY','LD_LIBRARY_PATH')},
@@ -306,11 +306,15 @@ try {
   } finally {await browser.close()}
 
   await stop(running)
-  running = await start(previous)
+  // The original ordinary ZIP required an explicit origin. Both new ZIPs use the browser request.
+  running = await start(previous,{...hostedEnvironment,APP_ORIGIN:origin})
   assert.equal((await releaseInfo(running.port)).revision,prior.revision)
   const rolledBack = (await workspace(running.port,'Load',{cookie})).workspace
   assert.equal(rolledBack.scenario,reloaded.scenario)
   assert.equal(rolledBack.revision,reloaded.revision)
+  await stop(running)
+  running = await start(forward)
+  assert.equal((await workspace(running.port,'Load',{cookie})).workspace.scenario,reloaded.scenario)
   const reset = await workspace(running.port,'Reset',{cookie})
   assert.equal(reset.workspace.kind,'reset')
   console.log(`Clean GoDaddy ZIPs passed setup, ordinary redeploy and rollback from ${latest.revision} to ${prior.revision} on schema ${forward.artifact.schema}.`)

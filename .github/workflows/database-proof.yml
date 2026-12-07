@@ -35,11 +35,10 @@ jobs:
       mysql:
         image: mysql:8.4.13
         env:
-          MYSQL_ROOT_HOST: '%'
-          MYSQL_ROOT_PASSWORD: disposable-ci-root
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
           MYSQL_DATABASE: adjustable_ci_proof
-          MYSQL_USER: adjustable_setup
-          MYSQL_PASSWORD: disposable-ci-setup
+          MYSQL_USER: adjustable_hosted
+          MYSQL_PASSWORD: disposable-ci-hosted
         ports:
           - 3306/tcp
         options: >-
@@ -50,11 +49,8 @@ jobs:
     env:
       DB_HOST: 127.0.0.1
       DB_NAME: adjustable_ci_proof
-      DB_USER: adjustable_runtime
-      DB_PASSWORD: disposable-ci-runtime
-      DB_SETUP_USER: adjustable_setup
-      DB_SETUP_PASSWORD: disposable-ci-setup
-      DB_ADMIN_PASSWORD: disposable-ci-root
+      DB_USER: adjustable_hosted
+      DB_PASSWORD: disposable-ci-hosted
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,9 +62,6 @@ jobs:
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - run: node --test tests/mysql-workspace-http.mjs
-        env:
-          DB_PORT: ${{ job.services.mysql.ports['3306'] }}
       - name: Verify ordinary redeploy and rollback from clean ZIPs
         env:
           DB_PORT: ${{ job.services.mysql.ports['3306'] }}
@@ -77,9 +70,12 @@ jobs:
         run: |
           if [[ -n "$REQUESTED_BASE" ]]; then
             previous="$REQUESTED_BASE"
-          elif [[ -n "$PR_BASE" ]] && ! git diff --quiet "$PR_BASE" HEAD -- tools/package-host.mjs tools/prove-host-release.mjs; then
+          elif [[ -n "$PR_BASE" ]] && ! git diff --quiet "$PR_BASE" HEAD -- tools/package-host.mjs tools/prove-host-release.mjs server/setup.mjs server/setup-schema.mjs server/db-config.mjs; then
             previous="$PR_BASE"
           else
             exit 0
           fi
           node tools/prove-host-release.mjs "$RUNNER_TEMP/host-proof" "$previous"
+      - run: node --test tests/mysql-workspace-http.mjs
+        env:
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}

@@ -43,6 +43,22 @@ export function trustedOrigin(value) {
 const secureCookie = '__Host-adjustable-workspace'
 const loopbackCookie = 'adjustable-workspace-dev'
 
+// The hosting proxy terminates HTTPS. Compare the browser origin with the Host delivered to Node.
+function requestOrigin(headers, pinned) {
+  const raw = headers.origin
+  if (!raw || !headers.host || raw.length > 255 ||
+      (headers['sec-fetch-site'] && headers['sec-fetch-site'] !== 'same-origin')) return
+  try {
+    const url = trustedOrigin(raw)
+    if (raw !== url.origin || (pinned && pinned.origin !== raw)) return
+    const host = headers.host.toLowerCase()
+    const defaultPort = url.protocol === 'https:' ? '443' : '80'
+    if (host === url.host || (!url.port && host === url.hostname + ':' + defaultPort)) return url
+  } catch {
+    return
+  }
+}
+
 function tokenFrom(value, name) {
   if (typeof value !== 'string') return undefined
   const matching = value.split(';').map(part => part.trim()).filter(part => part.startsWith(name + '='))
@@ -91,20 +107,16 @@ async function parameters(request, options) {
   return {operationName, variables:{...variables,scenario}}
 }
 
-export function workspaceHttp({origin, store, scenarioOptions = {}, onDatabaseError = () => {}}) {
-  const secure = origin?.protocol === 'https:'
-  const cookieName = secure ? secureCookie : loopbackCookie
-  const cookieFlags = '; Path=/; HttpOnly; SameSite=Strict' + (secure ? '; Secure' : '')
-  const resolve = operation => async (_parent, args, {token,setCookie}) => {
+export function workspaceHttp({origin:pinned, store, scenarioOptions = {}, onDatabaseError = () => {}}) {
+  const resolve = operation => async (_parent, args, {workspaceOrigin,token,setCookie}) => {
     let result
-    try {result = await store.execute(operation,{origin:origin.origin,token},args)}
+    try {result = await store.execute(operation,{origin:workspaceOrigin,token},args)}
     catch (error) {
       onDatabaseError(typeof error.code === 'string' ? error.code : 'WORKSPACE_ERROR')
       return {kind:'unavailable'}
     }
-    if (result.token) setCookie(cookieName + '=' + result.token + cookieFlags +
-      '; Expires=' + new Date(result.expiresAt).toUTCString())
-    if (['expired','reset'].includes(result.kind)) setCookie(cookieName + '=' + cookieFlags + '; Max-Age=0')
+    if (result.token) setCookie(result.token,'Expires=' + new Date(result.expiresAt).toUTCString())
+    if (['expired','reset'].includes(result.kind)) setCookie('','Max-Age=0')
     return result
   }
   const yoga = createYoga({
@@ -137,9 +149,8 @@ export function workspaceHttp({origin, store, scenarioOptions = {}, onDatabaseEr
     response.setHeader('Cache-Control','no-store')
     response.setHeader('X-Content-Type-Options','nosniff')
     if (request.method !== 'POST') return reject(response,405,'POST_REQUIRED')
-    if (!origin) return reject(response,503,'WORKSPACE_UNAVAILABLE')
-    if (request.headers.host !== origin.host || request.headers.origin !== origin.origin ||
-        request.headers['x-adjustable-workspace'] !== '1') return reject(response,403,'ORIGIN_REQUIRED')
+    const origin = requestOrigin(request.headers,pinned)
+    if (!origin || request.headers['x-adjustable-workspace'] !== '1') return reject(response,403,'ORIGIN_REQUIRED')
     const encoding = request.headers['content-encoding']
     if (String(request.headers['content-type']).split(';')[0].trim().toLowerCase() !== 'application/json' ||
         (encoding && encoding !== 'identity')) return reject(response,415,'JSON_REQUIRED')
@@ -150,13 +161,17 @@ export function workspaceHttp({origin, store, scenarioOptions = {}, onDatabaseEr
       if (error instanceof AdmissionError) return reject(response,error.status,error.message)
       throw error
     }
+    const secure = origin.protocol === 'https:'
+    const cookieName = secure ? secureCookie : loopbackCookie
+    const flags = '; Path=/; HttpOnly; SameSite=Strict' + (secure ? '; Secure' : '')
     const reply = await yoga.fetch(new URL(workspacePath,origin),{
       method:'POST',
       headers:{'content-type':'application/json',accept:'application/json'},
       body:JSON.stringify({...admitted,query:operations[admitted.operationName]})
     },{
+      workspaceOrigin:origin.origin,
       token:tokenFrom(request.headers.cookie,cookieName),
-      setCookie:value => response.setHeader('Set-Cookie',value)
+      setCookie:(token,expiry) => response.setHeader('Set-Cookie',cookieName + '=' + token + flags + '; ' + expiry)
     })
     response.writeHead(reply.status,{'Content-Type':reply.headers.get('content-type') || 'application/json'})
       .end(Buffer.from(await reply.arrayBuffer()))
