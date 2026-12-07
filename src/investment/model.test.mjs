@@ -55,6 +55,7 @@ test('Coverage leaves avoided days open until an independent exposure assumption
 })
 
 import {createInvestmentStore} from './store.mjs'
+import {previewFace} from './preview-face.mjs'
 import {fundingComparison,financing} from './funding.mjs'
 test('A stale proposal is compared against the changed workload before Apply and one Undo restores that workload',()=>{
   const s=createInvestmentStore()
@@ -69,6 +70,10 @@ test('A stale proposal is compared against the changed workload before Apply and
   s.rebase();assert.equal(s.getSnapshot().preview.receipt.human.hours,1250)
   s.apply();assert.equal(s.getSnapshot().rack.pace,16)
   s.undo();assert.deepEqual(s.getSnapshot().rack,{monthly:20000,rate:100,pace:20})
+  s.stage('stage-pilot/v1')
+  const face=previewFace(s.getSnapshot().context,s.getSnapshot().preview)
+  assert.equal(face.title,'Plan a rollout');assert.match(face.conditions,/Change coupling · Linked/)
+  assert.equal(s.getSnapshot().investment.change.accepted,false)
 })
 test('The pilot buys only uncovered capacity, keeps unpriced training open and finances the purchase once',()=>{
   const i=initialInvestment(),w={...initialWork(),pace:16}

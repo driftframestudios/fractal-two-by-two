@@ -109,3 +109,13 @@ dialog.iw-sheet::backdrop {background:#0713294d}
   .iw-sheet .iw-segment button[aria-pressed=true],.iw-sheet .iw-tabs button[aria-current=page] {border:2px solid Highlight}
   .iw-sheet .iw-metric,.iw-sheet .iw-before {border-color:CanvasText}
 }
+.iw-sheet .iw-cube-preview {display:grid;grid-template-columns:minmax(4.3rem,6.3rem) minmax(0,1fr);align-items:center;gap:.8rem;margin:0;padding:.66rem .83rem;background:var(--iw-ground);border:1px dashed var(--iw-line);border-radius:.5rem}
+.iw-sheet .iw-cube-preview svg {width:100%;overflow:visible}
+.iw-sheet .iw-cube-preview figcaption {display:grid;gap:.14rem;font-size:.86rem}
+.iw-sheet .iw-cube-preview figcaption small {font-weight:720;text-transform:uppercase;letter-spacing:.05em;color:var(--iw-accent)}
+.iw-sheet .iw-cube-preview figcaption strong {font-size:1.13rem}
+.iw-sheet .iw-field-reading {display:grid;gap:.85rem}
+@media(prefers-reduced-motion:no-preference) {
+  .iw-sheet .iw-cubelet {animation:iw-assemble .38s ease-out var(--iw-delay) both}
+  @keyframes iw-assemble {from{transform:translate(var(--iw-dx),var(--iw-dy))}to{transform:translate(0,0)}}
+}

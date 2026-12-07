@@ -37,7 +37,9 @@ export function createInvestmentStore(options={}) {
     const validErrors={...materialErrors(next.work,next.investment),...errors}
     const changes=[...ops].filter(([key,value])=>!same(key.startsWith('work.')?readPath(base,key):readPath(base.investment,key),value)).map(([path,to])=>({
       path,from:path.startsWith('work.')?readPath(base,path):readPath(base.investment,path),to}))
-    return {id,label,target:cubeEffect(id),baseRevision:base.revision,stale:pending.baseIdentity!==decision.getSnapshot(),
+    const route=cubeEffect(id)
+    const layout=presets[id]?.kind==='Full example'?{}:pending.baseIdentity.layouts?.[route?.area==='use'?'task':route?.area]??{}
+    return {id,label,target:route?{...route,layout}:null,baseRevision:base.revision,stale:pending.baseIdentity!==decision.getSnapshot(),
       ...project(next),changes,raw:{...raw},errors:validErrors,base:project(base),full:presets[id]?.kind==='Full example'}
   }
   function publish() {
