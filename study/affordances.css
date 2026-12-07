@@ -1,0 +1,40 @@
+/* The focus ring sits outside the button. Selection and disclosure stay inside. */
+[data-offsite]::after {
+  content:"" / "";
+  display:inline-block;
+  inline-size:.9em;
+  block-size:.9em;
+  margin-inline-start:.25em;
+  vertical-align:-.03em;
+  background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+button[aria-expanded]::before {
+  content:"" / "";
+  display:inline-block;
+  inline-size:.42em;
+  block-size:.42em;
+  margin-inline:0 .6em;
+  border:solid currentColor;
+  border-width:.13em .13em 0 0;
+  transform:rotate(45deg);
+  vertical-align:.1em;
+}
+button[aria-expanded=true]::before { transform:rotate(135deg); vertical-align:.2em }
+#decision-stage .read-card[aria-expanded]::before { float:inline-end; margin:.55em 0 0 .45em }
+#decision-stage :is(.method-bank,.lenses,.point-mode,.piece-tools) button[aria-pressed=true]::before {
+  content:"✓ " / "";
+  font-weight:750;
+}
+#decision-stage :is(button,input,select):disabled {
+  opacity:1;
+  cursor:default;
+  color:var(--muted);
+  border-style:dashed;
+  background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,currentColor 11%,transparent) 7px 8px);
+}
+@media (forced-colors:active) {
+  [data-offsite]::after { background:LinkText; forced-color-adjust:none }
+  #decision-stage :is(button,input,select):disabled { color:GrayText; border-color:GrayText }
+  #decision-stage :focus-visible { outline:3px solid Highlight }
+}
