@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
+import {checkViewLinks} from './view-browser.mjs'
 const address=new URL(process.argv[2] || 'http://127.0.0.1:4173/')
 if (!['localhost','127.0.0.1'].includes(address.hostname)) throw new Error('Use a local application preview.')
 const browser=await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
@@ -89,4 +90,5 @@ try {
   assert.match(await rule('saved').innerText(),/OR Approval status = Granted/)
   assert.equal(await editor.locator('.rig').evaluate(el=>el.querySelector('[data-square][aria-pressed=true]')?.dataset.square??null),null)
   assert.deepEqual(errors,[])
+  await checkViewLinks(browser,address)
 } finally {await browser.close()}

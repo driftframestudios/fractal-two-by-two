@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {readView,viewAddress} from '../src/production/view-url.ts'
+import {createDecisionStore} from '../src/decision/store.ts'
+import {bindHistory} from '../src/decision/history.ts'
+
+test('A presentation link carries its square and projection without copying private parameters or losing Undo on a view-only Back',()=>{
+  const browser=new EventTarget()
+  browser.location=new URL('https://example.org/studio/?token=personal')
+  const loc=(state,url)=>{browser.history.state=state;browser.location=new URL(url,browser.location)}
+  browser.history={state:null,replaceState:(s,_,u)=>loc(s,u),pushState:(s,_,u)=>loc(s,u)}
+  const store=createDecisionStore(),history=bindHistory(store,browser)
+  store.commit([{type:'select',outcome:'audit'},{type:'work',work:{pace:16,rate:100,monthly:10000}}])
+  const before=store.getSnapshot(),local=browser.history.state
+  const copied=viewAddress(browser.location,{view:'showcase',projection:'square'},store.shareHash(false).value)
+  assert.equal(copied.search,'?view=showcase&projection=square')
+  assert.deepEqual(readView(copied).route,{view:'showcase',projection:'square'})
+  const other=createDecisionStore();assert.ok(other.openScenario(copied.href).ok)
+  assert.deepEqual([other.getSnapshot().selections.task,other.getSnapshot().work.pace],['audit',20])
+  let shareChoice
+  history.onShareChoice(value=>{shareChoice=value})
+  const remembered={...local,adjustableDecisionV1:{...local.adjustableDecisionV1,includeAssumptions:true}}
+  loc(remembered,copied);browser.dispatchEvent(new Event('popstate'))
+  assert.equal(shareChoice,true)
+  loc(local,copied);browser.dispatchEvent(new Event('popstate'))
+  assert.equal(shareChoice,false)
+  assert.equal(store.getSnapshot(),before)
+  assert.equal(store.undo().value.work.pace,20)
+  assert.ok(readView(new URL('https://example.org/?view=cost&pane=https://other.org')).notice)
+  assert.equal(readView(new URL('https://example.org/?view=cost&pane=https://other.org')).route.view,'workspace')
+  history.destroy()
+})

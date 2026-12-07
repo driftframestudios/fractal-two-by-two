@@ -848,7 +848,7 @@ const showGuideLoading = open => {
   guideHost.hidden = !open
   for (const button of guideButtons) button.setAttribute('aria-expanded', String(open))
 }
-let walkthrough, guideLoading, guideOpener, guideAttempt = 0
+let walkthrough, guideLoading, guideOpener, guideAttempt = 0, requestedQuestion = ''
 guideHost.id = 'walkthrough'
 guideHost.setAttribute('aria-label', w.guide)
 for (const button of guideButtons) button.setAttribute('aria-controls', guideHost.id)
@@ -861,8 +861,9 @@ function closeGuideLoading() {
   return true
 }
 
-function openGuide() {
-  if (walkthrough) return walkthrough.open()
+function openGuide(question = '') {
+  requestedQuestion=question
+  if (walkthrough) return question?walkthrough.openQuestion(question):walkthrough.open()
   if (guideHost.hidden) guideOpener = guideButtons.find(button => button.getClientRects().length)
   showGuideLoading(true)
   if (guideLoading) return
@@ -878,7 +879,7 @@ function openGuide() {
     const open = !guideHost.hidden
     showGuideLoading(false)
     walkthrough = mountGuide(root, {capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady,propose:proposeExample})
-    if (open) walkthrough.open()
+    if (open) requestedQuestion?walkthrough.openQuestion(requestedQuestion):walkthrough.open()
   }).catch(() => {
     guideHost.innerHTML = `<div class="invitation">
       <p role="alert">${w.guideUnavailable}</p>
@@ -984,6 +985,20 @@ export const decisionScene = {
       path:[...incoming().map(step=>areas[step.area].label),current().label],
       axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
       matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title,selected:c.id===selection()}))}
+  },
+  visibleView() {
+    return {presenting,projection:state.projection,matrix:get('.comparison').open,
+      guide:guideHost.hidden?null:(walkthrough?.question()??requestedQuestion)}
+  },
+  revealView({presenting:stage,projection,matrix,guide,manual=false}) {
+    if(guide===null && !guideHost.hidden) {if(walkthrough)walkthrough.close();else closeGuideLoading()}
+    if(presenting!==stage)perform(stage?'present':'exit')
+    if(state.projection!==projection) {state.projection=projection;state.flat=projection==='square';draw()}
+    const table=get('.comparison')
+    if(table.open!==matrix)table.open=matrix
+    if(matrix){table.querySelector('summary').focus({preventScroll:true});table.scrollIntoView({block:'nearest'})}
+    if(guide!==null && manual)walkthrough?.pause()
+    if(guide!==null && (guideHost.hidden || (walkthrough?.question()??requestedQuestion)!==guide))openGuide(guide)
   },
   openRack() { lastTool='work'; show('work') },
   setReviewTotals(value) {allReviews=value;updateEstimate();refreshReadings()}

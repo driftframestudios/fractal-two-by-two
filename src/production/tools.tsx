@@ -67,7 +67,7 @@ function ToolPanel({tool, scene, close}: ToolProps & {tool: ProductionTool}) {
     else close()
   }}>
     <h2 id="production-tool-title" tabIndex={-1} ref={heading}>{tool.label}</h2>
-    <button type="button" onClick={close}>Close</button>
+    <button type="button" onClick={close}>Close</button> <button type="button" data-copy-view="">Copy view link</button>
     {panel.status === 'loading' && <p role="status">Opening {tool.label}…</p>}
     {panel.status === 'failed' && <ToolFailure retry={retry}/>}
     {panel.status === 'ready' && <ToolBoundary key={attempt} retry={retry}>
@@ -78,10 +78,14 @@ function ToolPanel({tool, scene, close}: ToolProps & {tool: ProductionTool}) {
 
 export function mountTools(scene: HTMLElement, host: HTMLElement) {
   const root = createRoot(host)
-  return ({id, opener}: OpenTool) => {
+  return (request: OpenTool|null) => {
+    if(!request){root.render(null);host.hidden=true;return}
+    const {id,opener}=request
     const tool = tools.find(item => item.id === id)
     if (!tool) return
     function close() {
+      const event=new Event('view-close',{bubbles:true,cancelable:true})
+      if(!host.dispatchEvent(event))return
       root.render(null)
       host.hidden = true
       opener.focus({preventScroll: true})

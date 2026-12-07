@@ -5,6 +5,8 @@ export const decisionScene:DecisionScene & {
   describe(): Omit<InvestmentContext,'ruleStatus'> & {
     area:string;comparison:string;outcomeId?:string;activityId?:string;role:Role;question:string;work:Work;presenting:boolean
   }
+  visibleView():{presenting:boolean;projection:import('../src/production/view-url.ts').Projection;matrix:boolean;guide:string|null}
+  revealView(view:{manual?:boolean;presenting:boolean;projection:import('../src/production/view-url.ts').Projection;matrix:boolean;guide:string|null}):void
   openRack():void
   setReviewTotals(value?:{reading:string;amount:string}):void
 }

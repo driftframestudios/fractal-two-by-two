@@ -1,18 +1,24 @@
 import type {OpenTool, mountTools} from './tools'
+import type {ToolHost} from './view-navigation'
 
 const scene = document.getElementById('decision-stage')
 
 if (scene) {
-  void import('../../study/scene.mjs').then(()=>import('./session').then(m=>m.session()).catch(()=>{
-    scene.querySelector('[role=status]')!.textContent='The cube is ready. Open Rules and sharing to retry the saved decision.'
-  })).catch(error => {
+  const host=startToolHost(scene)
+  void import('../../study/scene.mjs').then(async({decisionScene})=>{
+    try {
+      const {session}=await import('./session'), active=session()
+      if(host){const {mountViewNavigation}=await import('./view-navigation');mountViewNavigation(scene,decisionScene,active,host)}
+    } catch {
+      scene.querySelector('[role=status]')!.textContent='The cube is ready. Open Rules and sharing to retry the saved decision.'
+    }
+  }).catch(error=>{
     window.dispatchEvent(new Event('decision-startup-error'))
     console.error(error)
   })
-  startToolHost(scene)
 }
 
-function startToolHost(scene: HTMLElement) {
+function startToolHost(scene: HTMLElement):ToolHost|undefined {
   const modulePath = scene.dataset.toolModule
   if (!modulePath) return
   const moduleUrl = new URL(modulePath, document.baseURI)
@@ -35,7 +41,8 @@ function startToolHost(scene: HTMLElement) {
   theme()
   new MutationObserver(theme).observe(scene,{attributes:true,attributeFilter:['data-theme']})
 
-  let pending: OpenTool | undefined
+  let pending: OpenTool | undefined, early:OpenTool|undefined
+  let choose:((id:string,opener:HTMLElement)=>void)|undefined
   let activate: ReturnType<typeof mountTools> | undefined
   let loading = false
   let attempts = 0
@@ -71,12 +78,23 @@ function startToolHost(scene: HTMLElement) {
 
   retry.addEventListener('click', () => { if (pending) open(pending) })
   close.addEventListener('click', () => {
+    if(choose){document.dispatchEvent(new Event('view-close'));return}
     host.hidden = true
     pending?.opener.focus({preventScroll: true})
     pending = undefined
   })
   scene.addEventListener('decision-tool', event => {
     const request = (event as CustomEvent<OpenTool>).detail
-    if (typeof request?.id === 'string' && request.opener instanceof HTMLElement && scene.contains(request.opener)) open(request)
+    if (['decision','investment','field'].includes(request?.id) && request.opener instanceof HTMLElement && scene.contains(request.opener)) {
+      if(choose)choose(request.id,request.opener)
+      else {early=request;open(request)}
+    }
   })
+  return {
+    reveal(id,opener) {
+      if(!id){pending=undefined;host.hidden=true;activate?.(null);return}
+      if(opener)open({id,opener})
+    },
+    connect(fn){choose=fn;if(early){fn(early.id,early.opener);early=undefined}}
+  }
 }
