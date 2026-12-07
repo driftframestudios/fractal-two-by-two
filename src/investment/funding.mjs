@@ -36,7 +36,7 @@ export function fundingComparison(work,investment) {
     const lines=[
       {label:'Implementation',value:cfg.setup,detail:'One time'},
       {label:'Training',value:cfg.training,detail:'One time'},
-      {label:'Review staffing above funded time',value:product(extra,f.months),known:product(knownExtra,f.months),detail:'All months'},
+      {label:'Reply checking staffing above funded time',value:product(extra,f.months),known:product(knownExtra,f.months),detail:'All months'},
       {label:'Recurring service',value:product(cfg.recurring,f.months),detail:'All months'},
       {label:'Accepted change work',value:extraWork,detail:applies && c.funding==='funded'?'Covered by its named allocation':'One time'},
       {label:'Reserve',value:cfg.reserve,detail:'Held separately on the same horizon'}]

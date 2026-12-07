@@ -27,9 +27,9 @@ export function humanWork(work,investment) {
   return {demand,effective,hours,cost,costPerReview,minutesPerPaidReview:quotient(60,effective),
     batchCost:product(quotient(totalCost,o.incoming),1000),secondDemand,secondHours,secondCost,totalHours,totalCost,
     blendedCost:quotient(totalCost,demand),gap,
-    status:demand===null ? 'Enter incoming requests and a review share.' : demand>0 && effective===0 ? 'Review demand needs capacity. Enter a positive effective pace.' :
-    demand>0 && h.basis==='productive' && h.utilization===null ? 'Enter the share of paid time available for review.' :
-    demand>0 && effective===null ? 'Enter the review pace to estimate paid hours.' : cost===null ? 'Enter the loaded cost per paid hour.' : ''}
+    status:demand===null ? 'Enter incoming requests and the share with replies checked.' : demand>0 && effective===0 ? 'Reply checking needs capacity. Enter a positive effective pace.' :
+    demand>0 && h.basis==='productive' && h.utilization===null ? 'Enter the share of paid time available for checking replies.' :
+    demand>0 && effective===null ? 'Enter the reply checking pace to estimate paid hours.' : cost===null ? 'Enter the loaded cost per paid hour.' : ''}
 }
 export function operatingReceipt(work,investment) {
   const o=investment.operating,human=humanWork(work,investment)
@@ -42,8 +42,8 @@ export function operatingReceipt(work,investment) {
     row('output','Model output',output,quantity(outputBilled,'billed output tokens'),'operating.outputPrice'),
     row('retrieval','Retrieval',product(lookups,o.retrievalPrice,1/1000),quantity(lookups,'lookups on cache misses'),'operating.retrievalPrice'),
     row('fixed','Infrastructure',o.infrastructure,'Fixed monthly service charge','operating.infrastructure'),
-    row('review','First review',human.cost,paidHours(human.hours)+' across '+quantity(human.demand,'reviews','review'),'human'),
-    row('rework','Second review',human.secondCost,paidHours(human.secondHours)+' across '+quantity(human.secondDemand,'routed reviews','routed review'),'human.secondRate')
+    row('review','First check',human.cost,paidHours(human.hours)+' across '+quantity(human.demand,'replies checked','reply checked'),'human'),
+    row('rework','Second check',human.secondCost,paidHours(human.secondHours)+' across '+quantity(human.secondDemand,'second checks','second check'),'human.secondRate')
   ]
   const missingInputs=[]
   const missing=(path,label)=>{if (!missingInputs.some(r=>r.path===path)) missingInputs.push({path,label})}
@@ -65,23 +65,23 @@ export function operatingReceipt(work,investment) {
     }
     if(o.infrastructure===null) missing('operating.infrastructure','Fixed infrastructure charge')
     if(human.cost===null || human.secondCost===null) {
-      if(o.reviewShare===null) missing('operating.reviewShare','Eligible review share')
+      if(o.reviewShare===null) missing('operating.reviewShare','Share of requests with replies checked')
       if(human.hours===null && !(human.effective>0)) {
-        if(h.basis==='productive' && h.utilization===null) missing('human.utilization','Paid time available for reviews')
-        if(h.basis==='paid' && h.unit==='perHour') missing('human','Effective review pace')
-        else if(h.entry===null || h.entry===0) missing('human.entry','Review pace')
-        else if(h.basis==='productive' && h.utilization===0) missing('human.utilization','Paid time available for reviews')
+        if(h.basis==='productive' && h.utilization===null) missing('human.utilization','Paid time available for checking replies')
+        if(h.basis==='paid' && h.unit==='perHour') missing('human','Effective reply checking pace')
+        else if(h.entry===null || h.entry===0) missing('human.entry','Reply checking pace')
+        else if(h.basis==='productive' && h.utilization===0) missing('human.utilization','Paid time available for checking replies')
       }
       if(human.cost===null && work.rate===null) missing('human','Loaded hourly cost')
-      if(human.secondCost===null) for(const [name,label] of [['secondShare','Second review share'],['secondMinutes','Minutes per second review'],['secondRate','Second reviewer rate']])
+      if(human.secondCost===null) for(const [name,label] of [['secondShare','Second check share'],['secondMinutes','Minutes per second check'],['secondRate','Second reviewer rate']])
         if(h[name]===null) missing('human.'+name,label)
     }
   }
   let prompt=''
   if (model>0 && human.totalCost!==null && o.reviewMultiple!==null && human.totalCost>model*o.reviewMultiple)
-    prompt='Review costs exceed '+number(o.reviewMultiple)+' times model use. Which incoming cases need a person?'
-  else if(model===0) prompt='Model use costs $0 under these assumptions. Review work requires '+paidHours(human.totalHours)+' a month.'
-  else if(model===null) prompt='Model pricing is open. The known charges and review hours remain available.'
+    prompt='Reply checking costs exceed '+number(o.reviewMultiple)+' times model use. Which incoming cases need a person?'
+  else if(model===0) prompt='Model use costs $0 under these assumptions. Checking replies requires '+paidHours(human.totalHours)+' a month.'
+  else if(model===null) prompt='Model pricing is open. The known charges and reply checking hours remain available.'
   return {...sumKnown(rows),human,model,calls,inputBilled,outputBilled,lookups,rows,missingInputs,prompt}
 }
 export const choices={

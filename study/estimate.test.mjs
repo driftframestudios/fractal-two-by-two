@@ -5,7 +5,7 @@ import {estimate, reviewChange} from './copy.mjs'
 test('The monthly workload keeps the time a rounded unit price would lose', () => {
   const proposal = {monthly:10000, rate:100, pace:16}
   const reading = estimate(proposal)
-  assert.equal(reading.unit, '$6 per review')
+  assert.equal(reading.unit, '$6 per reply checked')
   assert.equal(reading.time, '625 hours')
   assert.equal(reading.total, '$62,500')
   assert.equal(reviewChange({...proposal,pace:20}, proposal),

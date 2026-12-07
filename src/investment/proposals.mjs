@@ -1,7 +1,7 @@
 import {initialInvestment,initialWork,normalizeEditing} from './contract.mjs'
 
 export const presets={
-  'review-pace/v1':{label:'Try 16 reviews per paid hour',kind:'Proposal',summary:'Keep the incoming review sample and reprice the time needed to complete it.',
+  'review-pace/v1':{label:'Try 16 replies checked per paid hour',kind:'Proposal',summary:'Keep the sample of replies checked and reprice the time needed to complete it.',
     operations:[['work.pace',16],['human.basis','paid'],['human.unit','perHour'],['human.entry',null]]},
   'lower-model/v1':{label:'Try a lower-cost model',kind:'Proposal',summary:'Compare illustrative input and output prices at the same volume. Quality and latency still need a trial.',
     operations:[['operating.inputPrice',1],['operating.outputPrice',4]]},
@@ -51,7 +51,7 @@ export function candidate(base,id,operations) {
 }
 export function materialErrors(work,i) {
   const errors={}
-  if(i.human.unit==='minutes' && i.human.entry===0)errors['human.entry']='Enter a positive time per review, or leave it open.'
+  if(i.human.unit==='minutes' && i.human.entry===0)errors['human.entry']='Enter a positive time per reply checked, or leave it open.'
   if(i.human.standing==='sample' && !i.human.source.trim())errors['human.source']='Name the source and window for this sample.'
   if(i.risk.coverageStanding==='observed' && !i.risk.source.trim())errors['risk.source']='Name the source for the supplied observation.'
   if(i.risk.incidentBasis==='records' && !i.risk.incidentSource.trim())errors['risk.incidentSource']='Name the evidence that supports avoided days.'

@@ -82,7 +82,7 @@ The [Studio reel](https://github.com/driftframestudios/human-ai-systems-exemplar
 
 **Showcase** keeps the current 3D or flat view, including a nested choice. The image stands alone at the top. A swipe turns the whole cube. Hover leaves the screen clear. A deliberate selection opens a reading below the picture. **Controls** provides turn buttons, adjustments and an optional caption for **Save image**. **Workspace** returns to the working view. The [research and snapshot contract](research/showcase.md) explains the placement, alternatives, keyboard behavior and phone checks.
 
-For a call, start with **Review together**, open **Human work** and change 20 reviews per paid hour to 16. Ask where the extra 125 hours might come from. Choose **Apply**. The same tile now shows about $62,500 per month. Closing the controls retains an unfinished edit. Cancel restores the previous accepted values. A future briefing will freeze the accepted revision for a report.
+For a call, start with **Review together**, open **Human work** and change 20 replies checked per paid hour to 16. Ask where the extra 125 hours might come from. Choose **Apply**. The same tile now shows about $62,500 per month. Closing the controls retains an unfinished edit. Cancel restores the previous accepted values. A future briefing will freeze the accepted revision for a report.
 
 ## Rules and return
 

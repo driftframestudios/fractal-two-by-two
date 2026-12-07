@@ -22,11 +22,11 @@ export const tours = [
   },
   {
     id: 'work',
-    question: 'How much time might review take?',
+    question: 'How much time might checking replies take?',
     steps: [
       { id: 'basis', title: 'Start with a shared review', caption: 'AI drafts an answer. A person checks the details before sending the reply.' },
-      { id: 'rack', title: 'Open Human work', caption: 'The example starts with 10,000 reviews a month at 20 reviews per paid hour.' },
-      { id: 'slower', title: 'Try a different pace', caption: 'Change the example to 16 reviews per paid hour and keep the change as a draft.' },
+      { id: 'rack', title: 'Open Human work', caption: 'The example starts with 10,000 replies checked a month at 20 replies per paid hour.' },
+      { id: 'slower', title: 'Try a different pace', caption: 'Change the example to 16 replies checked per paid hour and keep the change as a draft.' },
       { id: 'estimate', title: 'Read the change', caption: 'The team needs 125 more paid hours each month. At $100 an hour, the monthly estimate rises from $50,000 to $62,500.' }
     ]
   }

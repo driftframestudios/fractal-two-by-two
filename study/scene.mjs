@@ -127,6 +127,7 @@ root.innerHTML = `
   <section class="drawer" id="decision-drawer" hidden>
     <div class="drawer-head"><h3></h3>${action('close', w.close)}</div>
     <form id="human-work" hidden>
+      <p>Example: a person checks each AI-drafted reply before it is sent.</p>
       <div class="inputs">${fieldKeys.map(key => `<div><label for="review-${key}">${w[key]}</label>
         <input id="review-${key}" type="number" min="0" step="any"
           inputmode="decimal" required name="${key}" aria-describedby="error-${key}">
@@ -434,7 +435,7 @@ function updateEstimate() {
   const preview = !result.invalid && panel === 'work' && fieldKeys.some(k => draft[k] !== state.work[k])
   const {unit, total, reading} = preview ? result : estimate(state.work)
   const combined=walkthrough?.sample()?undefined:allReviews
-  const leading = (preview ? w.preview + ' · ' : '')+(combined?'First review · ':'')
+  const leading = (preview ? w.preview + ' · ' : '')+(combined?'First check · ':'')
   const line = get('.result')
   if (result.invalid) {
     line.textContent = result.time ? w.costPending(result.time) :
@@ -455,7 +456,7 @@ function updateEstimate() {
   get('[data-do=undo]').hidden = !prior
   const review = get('.active [data-square=review] .amount')
   if (review) {
-    const price = combined && !preview ? combined.amount : total===undefined ? 'Review estimate open' : leading + w.perMonth(total)
+    const price = 'Checking AI replies · ' + (combined && !preview ? combined.amount : total===undefined ? 'estimate open' : leading + w.perMonth(total))
     review.textContent = labelTurns[keyOf()]?.review ? '' : price
     detailView.setCost(price)
   }
@@ -548,7 +549,7 @@ function proposeExample(sample) {
   box.hidden=false
   get('[data-do=keep-example]').textContent='Keep my setup'
   box.querySelector('h2').textContent='Use this example?'
-  box.querySelector('p').textContent=face.label+' · '+(face.choices[exampleDraft.outcome]?.[0] || face.prompt)+' · '+(estimate(draftWork).reading || 'Review assumptions open')+'. Your current setup stays active until you apply the example.'
+  box.querySelector('p').textContent=face.label+' · '+(face.choices[exampleDraft.outcome]?.[0] || face.prompt)+' · '+(estimate(draftWork).reading || 'Reply checking assumptions open')+'. Your current setup stays active until you apply the example.'
   for(const b of box.querySelectorAll('button')) b.hidden=b.dataset.do==='undo-example'
   box.querySelector('button').focus()
 }
@@ -559,7 +560,7 @@ function useExample() {
     box.querySelector('p').textContent='Your decision changed. Open the Guide again to compare this example with the new setup.'
     get('[data-do=apply-example]').hidden=true;return
   }
-  if (estimate(p.work).invalid) {box.querySelector('p').textContent='Open Human work in the example and enter a valid review pace and rate.';return}
+  if (estimate(p.work).invalid) {box.querySelector('p').textContent='Open Human work in the example and enter a valid reply checking pace and rate.';return}
   exampleUndo=keepSetup()
   const result={snapshot:p.snapshot,handled:false,ok:false,message:''}
   root.dispatchEvent(new CustomEvent('decision-adopt',{detail:result}))

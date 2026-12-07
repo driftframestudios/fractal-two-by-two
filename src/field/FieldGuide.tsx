@@ -83,7 +83,7 @@ export function FieldGuide({areaId,outcomeId='',pairId='',activityId,audience='b
     </details>
     {(onEvidence||onPreviewReview) && <div className="field-actions">
       {onEvidence && <button type="button" onClick={()=>{onEvidence(fieldEvidence(id,values,result));setReceipt({stamp,text:'This finding, its conditions and its evidence were selected for the report.'})}}>Use this finding in the report</button>}
-      {onPreviewReview && ['methods','release','workload'].includes(id) && <button type="button" onClick={()=>{onPreviewReview(16);setReceipt({stamp,text:'Preview requested at 16 reviews per paid hour. The accepted estimate stays unchanged until you apply it.'})}}>Preview 16 reviews per paid hour</button>}
+      {onPreviewReview && ['methods','release','workload'].includes(id) && <button type="button" onClick={()=>{onPreviewReview(16);setReceipt({stamp,text:'Preview requested at 16 replies checked per paid hour. The accepted estimate stays unchanged until you apply it.'})}}>Preview 16 replies checked per paid hour</button>}
       <span role="status">{receipt?.stamp===stamp?receipt.text:''}</span>
     </div>}
     <a className="field-permalink" href={'./learn.html#field-'+id} target="_blank" rel="noopener noreferrer">Read this example in the learning guide</a>

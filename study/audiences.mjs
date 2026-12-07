@@ -11,11 +11,11 @@ export function audienceReading({area,face,id,role,work,combined}) {
   if (!entry) return null
   const [,term,method,activity]=examplesFor(face,id)[0], m=methods[method], owner=owners[area]
   const result=estimate(work)
-  const estimateText=combined || result.reading || 'Enter a paid-hour rate and review pace to estimate this workload.'
+  const estimateText=combined || result.reading || 'Enter a paid-hour rate and reply checking pace to estimate this workload.'
   return {
     reading:id==='review' && area==='use'
       ? role==='business' ? 'The review team needs capacity for the replies it checks. '+estimateText
-        : 'Route drafts to a reviewer before delivery. Measure completed reviews per paid hour. '+estimateText
+        : 'Route drafts to a reviewer before delivery. Measure replies checked per paid hour. '+estimateText
       : role==='business' ? entry[1]+' '+owner+' reviews the result.' : activity+' '+m.proof,
     title:entry[2] ? 'Next decision · '+areas[entry[2]].label : 'Architecture · '+term,
     next:entry[2] ? areas[entry[2]].prompt+' '+Object.values(areas[entry[2]].choices).map(c=>c[0]).join(' · ')

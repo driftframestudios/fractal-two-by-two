@@ -21,11 +21,11 @@ export function Funding({s,store}) {
       ...r.lines.map(x=>[x.label,x.detail,x.value===null && x.known>0?money(x.known)+' known':money(x.value)]),[<strong>Known total</strong>,r.complete?'All lines priced':'Partial • '+r.missing.join(', ')+' open',<strong>{money(r.known)}</strong>]]}/>
     {r.workValue!==0 && <p className="iw-note">Accepted change work amounts to {paidHours(c.hours)} at {money(c.rate)} per hour. {c.funding==='funded'?'Its owner identified a separate funded allocation.':'Its charge appears once in the initiative.'}</p>}
     <Group title="Adjust funding assumptions" open><Grid>
-      {field('funding.months','Comparison horizon (months)')}{field('funding.fundedHours','Review hours funded per month')}
+      {field('funding.months','Comparison horizon (months)')}{field('funding.fundedHours','Reply checking hours funded per month')}
       {field(selected+'setup','One-time implementation (USD)')}{field(selected+'training','One-time training (USD)')}
       {field(selected+'recurring','Recurring service (USD per month)')}{field(selected+'reserve','Reserve on this horizon (USD)')}
       {field(selected+'owner','Estimate owner',{kind:'text'})}
-      {option==='rollout' && field('funding.rolloutShare','Rollout share of the review workload (%)')}
+      {option==='rollout' && field('funding.rolloutShare','Rollout share of the reply checking workload (%)')}
     </Grid><PriceRange {...{s,store}} path={selected+'training'} label={'Adjust '+stages[option].toLowerCase()+' training (USD)'}/></Group>
     <Group title="Payment schedule and payback">
       <label className="iw-check"><input type="checkbox" checked={f.finance} onChange={e=>store.edit('funding.finance',e.target.checked)}/>Compare financing this initiative</label>

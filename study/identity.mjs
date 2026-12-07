@@ -10,6 +10,6 @@ export const site = {
   pages:{
     'index.html':{path:'',title:title + ' for AI decisions | ' + studio,description},
     'learn.html':{path:'learn.html',title:'Reading the cube | ' + title + ' | ' + studio,
-      description:'Read a decision matrix, compare the human effort behind two review speeds and learn how the cube works.'}
+      description:'Read a decision matrix, compare the human effort behind two reply checking speeds and learn how the cube works.'}
   }
 }

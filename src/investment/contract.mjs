@@ -114,7 +114,7 @@ export function validatePair(work,investment) {
   const rack=decodeWork(work),i=decodeInvestment(investment)
   const equivalent=(a,b)=>a===b || (a!==null && b!==null && Math.abs(a-b)<=Number.EPSILON*8*Math.max(1,Math.abs(a),Math.abs(b)))
   if(!equivalent(rack.monthly,reviews(i.operating)))
-    throw new TypeError('Monthly reviews differ from incoming requests times the review share. Reopen matching workload assumptions.')
+    throw new TypeError('Replies checked per month differ from incoming requests times the share checked. Reopen matching workload assumptions.')
   if(!equivalent(rack.pace,effectivePace(i.human,rack)))
     throw new TypeError('The paid-hour pace differs from the entered time basis. Reopen the matching Human work assumptions.')
 }

@@ -16,7 +16,7 @@ const panels={
   report:{short:'Handoff',title:'Scenario summary',detail:'Capture the accepted decision for a colleague.',Component:Report}
 }
 const fields={
-  'work.pace':'Reviews per paid hour','work.rate':'Loaded hourly rate','work.monthly':'Monthly reviews','human.basis':'Time basis','human.unit':'Pace unit','human.entry':'Entered pace',
+  'work.pace':'Replies checked per paid hour','work.rate':'Loaded hourly rate','work.monthly':'Replies checked per month','human.basis':'Time basis','human.unit':'Pace unit','human.entry':'Entered pace',
   'operating.inputPrice':'Input price per million tokens','operating.outputPrice':'Output price per million tokens','change.accepted':'Assigned change work',
   'risk.choice':'Decision','change.hours':'One-time hours','change.rate':'Work cost per hour','change.funding':'Funding treatment','lens':'Interpretive lens'
 }

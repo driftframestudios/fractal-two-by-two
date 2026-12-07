@@ -69,7 +69,7 @@ try {
   const drawer=await page.locator('.drawer').boundingBox()
   const cube=await page.locator('.rig').boundingBox()
   assert.ok(drawer.y>=cube.y+cube.height-1 && drawer.x<=cube.x,'Human work opens below the cube with the decision still in view')
-  const pace = page.getByLabel('Reviews per paid hour',{exact:true})
+  const pace = page.getByLabel('Replies checked per paid hour',{exact:true})
   await pace.fill('16')
   assert.equal(await work.getAttribute('aria-expanded'),'true')
   assert.match(await page.locator('.result').innerText(),/125/)

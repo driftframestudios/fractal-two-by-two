@@ -38,7 +38,7 @@ export async function checkStaticEntry(browser, url) {
   const scriptsOff = await browser.newPage({javaScriptEnabled:false})
   try {
     await scriptsOff.goto(url.href)
-    await scriptsOff.getByRole('main').getByText(/10,000 reviews at 20 per paid hour/).waitFor()
+    await scriptsOff.getByRole('main').getByText(/10,000 replies at 20 per paid hour/).waitFor()
     assert.equal(await scriptsOff.locator('#decision-stage').isVisible(),false)
     const main = await metadata(scriptsOff)
     assert.equal(main.title,'Adjustable 2×2 for AI decisions | Driftframe Studios')

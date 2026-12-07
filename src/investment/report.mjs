@@ -32,20 +32,20 @@ export function captureReport(s,at=new Date().toISOString()) {
     row('choice','Next decision',risk.decision.label,risk.decision.detail,'Accepted'),
     row('owner','Decision owner',riskInputs.owner,riskInputs.checkpoint,'Accepted')]
   const workRows=[
-    row('review-time','Monthly review time',paidHours(h.totalHours),paidHours(b.human.totalHours)+' at the opening pace · '+changeReading(b.human.totalHours,h.totalHours),'Estimate'),
-    row('review-cost','Monthly review labor',money(h.totalCost)+' per month',money(b.human.totalCost)+' at the opening pace · '+changeReading(b.human.totalCost,h.totalCost,'money'),'Estimate'),
+    row('review-time','Monthly time checking replies',paidHours(h.totalHours),paidHours(b.human.totalHours)+' at the opening pace · '+changeReading(b.human.totalHours,h.totalHours),'Estimate'),
+    row('review-cost','Monthly reply checking labor',money(h.totalCost)+' per month',money(b.human.totalCost)+' at the opening pace · '+changeReading(b.human.totalCost,h.totalCost,'money'),'Estimate'),
     row('operating-total','Known operating total',standing(r.total,r.known)+' per month',r.complete?'All eligible components priced':'Open charges · '+r.missing.join(', '),r.complete?'Estimate':'Partial'),
     row('requests','Incoming requests',quantity(operating.incoming,'requests per month'),operating.period,'Input'),
-    row('share','Monthly review population',quantity(h.demand,'reviews per month'),number(operating.reviewShare)+'% of incoming requests, including cache hits','Input'),
-    row('basis','Effective pace',quantity(h.effective,'reviews per paid hour'),task.basis==='productive'?'Productive sample · '+number(task.utilization)+'% of paid time reviewing':'Measured or estimated directly per paid hour',task.standing==='sample'?'Supplied sample':'Estimate'),
+    row('share','Replies checked per month',quantity(h.demand,'replies checked per month'),number(operating.reviewShare)+'% of incoming requests, including cache hits','Input'),
+    row('basis','Effective pace',quantity(h.effective,'replies checked per paid hour'),task.basis==='productive'?'Productive sample · '+number(task.utilization)+'% of paid time checking replies':'Measured or estimated directly per paid hour',task.standing==='sample'?'Supplied sample':'Estimate'),
     row('task','Timed task',task.task,task.source,task.standing==='sample'?'Supplied sample':'Estimate'),
     row('rate','Loaded hourly cost',money(w.rate)+' per paid hour','USD · '+operating.period,'Input'),
-    row('price','First-review unit cost',money(h.costPerReview)+' per review',money(h.batchCost)+' per 1,000 incoming requests','Estimate'),
+    row('price','First-check unit cost',money(h.costPerReview)+' per reply checked',money(h.batchCost)+' per 1,000 incoming requests','Estimate'),
     row('cache','Cache coverage',number(operating.cacheShare)+'%',quantity(r.calls,'billed model calls per month'),'Input'),
-    row('second','Second review',paidHours(h.secondHours)+' a month',quantity(h.secondDemand,'routed reviews')+' · '+money(h.secondCost)+' per month','Estimate'),
+    row('second','Second check',paidHours(h.secondHours)+' a month',quantity(h.secondDemand,'second checks')+' · '+money(h.secondCost)+' per month','Estimate'),
     ...r.rows.filter(x=>!['review','rework'].includes(x.id)).map(x=>row('charge-'+x.id,x.label,money(x.value)+' per month',x.basis,x.value===null?'Open':'Estimate')),
     ...r.missingInputs.map(x=>row('missing-'+x.path,'Needed input',x.label,'Open the operating receipt to complete this input.','Open'))]
-  if(h.status)workRows.push(row('capacity','Review capacity',h.status,quantity(h.demand,'monthly reviews'),'Open'))
+  if(h.status)workRows.push(row('capacity','Reply checking capacity',h.status,quantity(h.demand,'monthly replies checked'),'Open'))
   const evidenceRows=[
     row('observation','Patch observation',riskInputs.observation,riskInputs.source+' · '+riskInputs.window,evidenceStanding),
     row('scope','Inspected hosts',number(riskInputs.covered)+' of '+number(riskInputs.eligible),riskInputs.scope,evidenceStanding),
