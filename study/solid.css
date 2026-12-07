@@ -178,6 +178,14 @@
     inset:0 auto 0 100%; width:var(--rim); transform-origin:left; transform:rotateY(90deg);
     background:color-mix(in srgb,var(--selection) 38%,var(--shell));
   }
+  /* At rest, project the depth axis into the front plane. WebKit can flatten
+     nested 90° rotations, making both edges disappear from an otherwise tilted face. */
+  #decision-stage .method-panel:not(.rolling,.steering) {
+    --depth-x:tan(var(--yaw));
+    --depth-y:calc(-1 * tan(var(--tilt)) / cos(var(--yaw)));
+    .exterior.top { transform:matrix(1,0,var(--depth-x),var(--depth-y),0,0) }
+    .exterior.right { transform:matrix(calc(-1 * var(--depth-x)),calc(-1 * var(--depth-y)),0,1,0,0) }
+  }
   #decision-stage:not(.presenting,[data-projection=isometric]) .space:has(.method-panel) { --size:min(36cqi,402px) }
   #decision-stage:not([data-projection=isometric]) .zoom-box:has(.method-panel) {
     width:calc(var(--size)*1.1); height:calc(var(--size)*1.12)
