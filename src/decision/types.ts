@@ -35,7 +35,7 @@ export type SceneCommand =
   | {type: 'work'; work: Work}
   | {type: 'role'; role: Role}
 export type CoreCommand = SceneCommand
-export type Command = CoreCommand | {type: 'financials'; work: Work; investment: unknown} | {type: 'rule'; rule: unknown}
+export type Command = CoreCommand | {type: 'reset-example'} | {type: 'financials'; work: Work; investment: unknown} | {type: 'rule'; rule: unknown}
 export type RecoveryCode = 'catalog' | 'destination' | 'mapping' | 'cycle' | 'pair' | 'outcome' | 'path' | 'work' | 'role' | 'format' | 'limit' | 'version' | 'rule' | 'investment'
 export interface Recovery {code: RecoveryCode; area: string; field: string; message: string; next: string}
 export type Result<T> = {ok: true; value: T} | {ok: false; error: Recovery}

@@ -7,6 +7,7 @@ import {defaultWork, failure, isRecord, MAX_PATH, success, type Frame, type Json
 
 export interface InvestmentCodec {
   initial(): unknown; decode(value: unknown): unknown
+  validatePair?(work: Work, investment: JsonValue): void
   acceptRack?(prior: {work: Work; investment: unknown}, next: Work): {work: Work; investment: unknown}
 }
 export interface StoreOptions {investment?: InvestmentCodec}
@@ -21,12 +22,29 @@ export function acceptInvestment(raw: unknown, opts: StoreOptions, area: string)
   try {return success(boundedValue(opts.investment.decode(boundedValue(raw))))}
   catch (e) {return failure('investment',area,'investment', e instanceof Error ? e.message : 'An investment field is invalid.', 'Correct the assumptions or open the last accepted decision.')}
 }
+export function acceptFinancials(rawWork: unknown, rawInvestment: unknown, opts: StoreOptions, area: string): Result<{work: Work; investment: JsonValue}> {
+  const work=readWork(rawWork,area)
+  if (!work.ok) return work
+  const investment=acceptInvestment(rawInvestment,opts,area)
+  if (!investment.ok) return investment
+  try {opts.investment?.validatePair?.(work.value,investment.value)}
+  catch(e) {return failure('investment',area,'investment',e instanceof Error ? e.message : 'The rack and financial assumptions disagree.','Correct the review assumptions and apply the complete decision again.')}
+  return success({work:work.value,investment:investment.value})
+}
+export function fromRack(s:Scenario, raw:unknown, opts: StoreOptions): Result<{work:Work;investment:JsonValue}> {
+  const w=readWork(raw,s.area)
+  if (!w.ok) return w
+  try {
+    const merged=opts.investment!.acceptRack!({work:s.work,investment:s.investment},w.value)
+    return acceptFinancials(merged.work,merged.investment,opts,s.area)
+  } catch(e) {return failure('investment',s.area,'investment',e instanceof Error ? e.message : 'The work assumptions are invalid.','Correct the review inputs and apply the change again.')}
+}
 export function initialWithOptions(opts: StoreOptions): Scenario {
   const s = firstScenario()
   if (!opts.investment) return s
-  const r = acceptInvestment(opts.investment.initial(), opts, s.area)
+  const r = acceptFinancials(s.work,opts.investment.initial(),opts,s.area)
   if (!r.ok) throw new Error(r.error.message)
-  return {...s,investment:r.value}
+  return {...s,...r.value}
 }
 function packFrame(f: Frame) {
   const pair = catalog.pairs.get(f.pair)!, cell = cellFor(pair, f.outcome)
@@ -142,8 +160,16 @@ function admit(raw: Record<string, unknown>, opts: StoreOptions): Result<Scenari
   if (raw.assumptions !== undefined) {
     const a = raw.assumptions
     if (!isRecord(a) || !isRecord(a.rateCard) || a.rateCard.id !== rateCard.id || a.rateCard.version !== rateCard.version) return bad('assumptions.rateCard','These assumptions use an unavailable rate card.',f.area)
-    if (a.work !== undefined) {const w=readWork(a.work,f.area); if (!w.ok) return w; s.work=w.value}
-    if (a.investment !== undefined) {const v=acceptInvestment(a.investment,opts,f.area); if (!v.ok) return v; s.investment=v.value}
+    if (a.investment !== undefined) {
+      const financials=acceptFinancials(a.work===undefined?s.work:a.work,a.investment,opts,f.area)
+      if(!financials.ok)return financials
+      Object.assign(s,financials.value)
+    } else if(a.work!==undefined && opts.investment?.acceptRack) {
+      // Earlier links can carry only rack numbers. Reconstruct the matching incoming workload.
+      const financials=fromRack(s,a.work,opts)
+      if(!financials.ok)return financials
+      Object.assign(s,financials.value)
+    } else if (a.work !== undefined) {const w=readWork(a.work,f.area); if (!w.ok) return w; s.work=w.value}
   }
   return admitScenarioRules(raw.rules,s)
 }
