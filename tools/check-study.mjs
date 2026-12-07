@@ -30,6 +30,23 @@ try {
   assert.equal(await group.getAttribute('aria-pressed'),'true')
   assert.ok(await group.evaluate(button => button === document.activeElement),'Return focus to Group batches')
 
+  const work = page.locator('.bar [data-do=work]')
+  await work.click()
+  const pace = page.getByLabel('Reviews per paid hour',{exact:true})
+  await pace.fill('16')
+  assert.equal(await work.getAttribute('aria-expanded'),'true')
+  assert.match(await page.locator('.result').innerText(),/125/)
+  await work.click()
+  assert.equal(await work.getAttribute('aria-expanded'),'false')
+  await work.press('Space')
+  assert.equal(await pace.inputValue(),'16','Closing the disclosure keeps the unfinished review pace')
+  await command('cancel')
+  await command('guide')
+  const learning = page.locator('.guide-links a').first(), probes = page.locator('.guide-links a').last()
+  assert.equal(await learning.getAttribute('data-offsite'),null,'Learning notes share the origin even when opened in another tab')
+  assert.ok(await probes.evaluate(a=>a.hasAttribute('data-offsite') && getComputedStyle(a,'::after').maskImage !== 'none'))
+  await click('[data-guide=close]')
+
   // Start a second turn before the first caption and picture can be captured together.
   await page.emulateMedia({reducedMotion:'no-preference'})
   await command('present')

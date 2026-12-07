@@ -12,7 +12,7 @@
   text-align:left; padding:var(--s16); display:flex; gap:var(--s12); justify-content:space-between;
   align-items:center; line-height:1.25; font-size:1.13rem; background:var(--stage);
 }
-#decision-stage .invitation nav button::after { content:"↗" / ""; color:var(--link) }
+#decision-stage .invitation nav button::after { content:"→" / ""; color:var(--link) }
 #decision-stage .guide-links, #decision-stage .guide-actions { display:flex; flex-wrap:wrap; gap:var(--s8); align-items:center }
 #decision-stage .guide-links { column-gap:var(--s24) }
 #decision-stage .guide-links a { color:var(--link); text-underline-offset:3px }
