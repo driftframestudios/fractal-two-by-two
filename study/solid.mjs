@@ -62,6 +62,8 @@ function makePiece(pos,index) {
 
 export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, onOrbit}) {
   const root = rig.closest('#decision-stage')
+  // The projected sides and the gaps between pieces can fall outside the unrotated rig.
+  const picture = rig.closest('.world,.zoom-box') || rig
   const flat = () => root.classList.contains('flat') || root.clientWidth <= 19 * parseFloat(getComputedStyle(document.documentElement).fontSize)
   const pieces = spaces.map(makePiece)
   const splitButton = controls.querySelector('[data-split]')
@@ -265,7 +267,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     if (!gesture) return
     const g = gesture
     gesture = null
-    if (rig.hasPointerCapture(g.id)) rig.releasePointerCapture(g.id)
+    if (g.capture.hasPointerCapture(g.id)) g.capture.releasePointerCapture(g.id)
     preview('y',0,0)
     if (!g.move) return
     suppress = g.id
@@ -280,39 +282,55 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
       ],{duration:260,easing:'cubic-bezier(.19,.82,.37,1.16)'})))
     }
   }
-  rig.addEventListener('pointerdown',e=>{
-    const tile = e.target.closest('[data-slot]')
+  picture.addEventListener('pointerdown',e=>{
     if (!e.isPrimary) { endGesture(); return }
-    if (batch.length || flat() || !tile || e.button!==0) return
+    const tile = e.target.closest('[data-slot]')
+    const orbit = root.classList.contains('presenting')
+    if (flat() || e.button!==0 || (!orbit && (!tile || batch.length))) return
+    if (!tile && e.target.closest('button,select,input,a,summary')) return
     suppress = null
-    tile.setPointerCapture(e.pointerId)
-    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY, slot:Number(tile.dataset.slot)}
+    // Keep the original click target until the pointer actually drags.
+    const capture = tile || e.target
+    capture.setPointerCapture(e.pointerId)
+    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY, slot:tile ? Number(tile.dataset.slot) : undefined, orbit, capture}
   })
-  rig.addEventListener('pointermove',e=>{
+  function steer(e) {
     if (!gesture || gesture.id !== e.pointerId) return
     const g = gesture
     const dx=e.clientX-g.x, dy=e.clientY-g.y
     if (!g.move && Math.hypot(dx,dy)<8) return
     if (!g.move) {
       const row = Math.abs(dx)>Math.abs(dy)
-      g.move = sliceTurn(row ? (g.slot<2?'top':'bottom') : (g.slot%2?'right':'left'))
-      g.orbit = root.classList.contains('presenting')
-      if (g.orbit) g.move.side=0
-      rig.setPointerCapture(g.id)
+      if (g.orbit) {
+        // A new swipe starts at the face already accepted by the preceding turn.
+        if (batch.length) cancel()
+        g.move = {axis:row?'y':'x',side:0}
+      } else g.move = sliceTurn(row ? (g.slot<2?'top':'bottom') : (g.slot%2?'right':'left'))
+      if (e.type==='pointermove') {
+        g.capture = rig
+        rig.setPointerCapture(g.id)
+      }
     }
     g.travel = g.move.axis==='y' ? dx : -dy
     g.move.sign = g.travel<0 ? -1 : 1
     g.angle = 79*Math.tanh(g.travel/108)
     preview(g.move.axis,g.move.side,g.angle)
+  }
+  picture.addEventListener('pointermove',steer)
+  picture.addEventListener('pointerup',e=>{
+    if (e.pointerId!==gesture?.id) return
+    // A quick flick may reach the threshold only at release.
+    steer(e)
+    endGesture(true)
   })
-  rig.addEventListener('pointerup',e=>{if(e.pointerId===gesture?.id)endGesture(true)})
   for (const name of ['pointercancel','lostpointercapture']) {
-    rig.addEventListener(name,e=>{
-      if (name==='lostpointercapture' && e.target!==rig && gesture?.move) return
+    picture.addEventListener(name,e=>{
+      if (name==='lostpointercapture' && e.target!==gesture?.capture) return
       if(e.pointerId===gesture?.id) endGesture()
     })
   }
-  rig.addEventListener('click',event=>{
+  picture.addEventListener('click',event=>{
+    if (!rig.contains(event.target) && !root.classList.contains('presenting')) return
     if ((suppress != null && event.detail && (event.pointerId===suppress || !event.pointerId)) || (batch.length && event.detail)) {
       event.preventDefault()
       event.stopImmediatePropagation()

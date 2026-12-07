@@ -34,7 +34,10 @@
 #decision-stage.presenting .snapshot-options input { width:1.3rem; height:1.3rem; min-height:0; margin:0; accent-color:var(--link) }
 #decision-stage .snapshot-message { text-align:center; padding:var(--s12) }
 @container (min-width:19.01rem) {
-  #decision-stage.presenting:not(.flat) .solid .sticker { touch-action:pinch-zoom; cursor:grab }
+  #decision-stage.presenting:not(.flat) :is(.world,.zoom-box,.solid .sticker,.solid [data-edge]) {
+    touch-action:pinch-zoom; cursor:grab; user-select:none; -webkit-user-select:none;
+  }
+  #decision-stage.presenting :is(.world,.zoom-box):has(.steering) { cursor:grabbing }
   #decision-stage.presenting .map { height:calc(var(--size) * var(--depth)) }
   #decision-stage.presenting .sticker strong { font-size:clamp(1.07rem,3.3cqi,2.1rem) }
   #decision-stage.presenting .sticker.long strong { font-size:clamp(1rem,2.7cqi,1.65rem) }

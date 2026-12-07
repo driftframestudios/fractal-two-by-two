@@ -48,9 +48,34 @@ try {
   assert.ok(await probes.evaluate(a=>a.hasAttribute('data-offsite') && getComputedStyle(a,'::after').maskImage !== 'none'))
   await click('[data-guide=close]')
 
-  // Start a second turn before the first caption and picture can be captured together.
+  // Drag an exposed side, then pull back from the empty stage before the first turn settles.
   await page.emulateMedia({reducedMotion:'no-preference'})
   await command('present')
+  const drag=async(x,y,dx)=>{
+    await page.mouse.move(x,y);await page.mouse.down()
+    await page.mouse.move(x+dx,y,{steps:5});await page.mouse.up()
+  }
+  const face=page.locator('h2.showcase-title'),startOfTurn=page.url()
+  const edge=await page.locator('.rig [data-edge=right]').first().boundingBox()
+  await drag(edge.x+edge.width/2,edge.y+edge.height/2,-85)
+  assert.equal(await face.textContent(),'What happens when demand spikes?')
+  const spikeView=page.url()
+  const picture=await page.locator('.map').boundingBox()
+  await drag(picture.x+9,picture.y+11,85)
+  assert.equal(await face.textContent(),'How quickly does an answer need to arrive?')
+  await page.locator('.rig:not(.rolling)').waitFor()
+  await drag(picture.x+9,picture.y+11,15)
+  await page.goBack()
+  assert.equal(page.url(),spikeView,'A small canceled drag leaves the prior face one Back away')
+  assert.equal(await face.textContent(),'What happens when demand spikes?')
+  await page.goBack();assert.equal(page.url(),startOfTurn)
+  assert.equal(await face.textContent(),'How quickly does an answer need to arrive?')
+  assert.equal(await group.getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('.field > aside').isVisible(),false,'A drag must not select a new block or open a reading')
+  await group.press('Enter');await page.locator('aside h3').filter({hasText:'Group batches'}).waitFor()
+  await page.keyboard.press('Escape')
+
+  // Start a second turn before the first caption and picture can be captured together.
   await command('drawer')
   const showWork = page.locator('.presentation-tools [data-do=work]')
   await showWork.press('Space')
@@ -92,6 +117,25 @@ try {
   await phone.goto(url.href)
   const guide = phone.getByRole('button',{name:'Guide',exact:true}).first()
   const question = phone.locator('#decision-question')
+  await phone.locator('[data-do=present]').tap()
+  // Browser touch input exercises pointer capture and whether page panning cancels a swipe.
+  const touch=await phone.context().newCDPSession(phone)
+  const swipe=async(x,y,dy)=>{
+    const point=y=>[{x,y,id:1}]
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:point(y)})
+    for(const part of [.25,.6,1])await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:point(y+dy*part)})
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  }
+  const mat=await phone.locator('.map').boundingBox()
+  await swipe(mat.x+9,mat.y+11,76)
+  assert.equal(await question.textContent(),'How will the team catch a problem?')
+  const block=await phone.locator('.rig [data-slot="3"]').boundingBox()
+  await swipe(block.x+block.width/2,block.y+block.height/2,-76)
+  assert.equal(await question.textContent(),'Who checks the work?')
+  await phone.locator('.rig [data-square=review]').tap()
+  await phone.locator('aside h3').filter({hasText:'Review together'}).waitFor()
+  await phone.locator('.showcase-strip [data-do=exit]').tap()
+  await touch.detach()
   assert.equal(await guide.getAttribute('aria-expanded'),'false')
   assert.equal(guideRequested,false,'The opening face can appear before the Guide is requested')
   await guide.tap()

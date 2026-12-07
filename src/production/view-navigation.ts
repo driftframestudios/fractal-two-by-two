@@ -113,6 +113,10 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     focusTarget?.focus({preventScroll:true})
   })
   const choiceRoute=(shown:ReturnType<typeof scene.visibleView>):ViewRoute=>({view:'choice',projection:shown.projection,...(shown.presenting?{stage:'showcase' as const}:{}),...shown.choice})
+  root.addEventListener('decision-label-change',()=>{
+    const v=scene.visibleView()
+    if(v.choice && v.guide===null)navigate(choiceRoute(v))
+  })
   // Selecting a different square may already have written the accepted scenario. Finish that entry with the view.
   const beforeAction=new WeakMap<Event,ReturnType<Session['store']['getSnapshot']>>()
   for(const type of ['click','change','keydown'])root.addEventListener(type,e=>{beforeAction.set(e,session.store.getSnapshot())},true)
