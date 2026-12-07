@@ -72,9 +72,10 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
 
   useEffect(() => {
     let current = true
+    const pending = pendingSaves.get(store)
     void workspace('Status').then(result => {
       if (!current) return
-      if (['expired','none'].includes(result.kind)) pendingSaves.delete(store)
+      if (pendingSaves.get(store) === pending && ['expired','none'].includes(result.kind)) pendingSaves.delete(store)
       setKnown(result)
       setNotice(messages[result.kind] ?? messages.unavailable)
       setProblem(result.kind === 'unavailable')
@@ -97,13 +98,14 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
     setProblem(false)
     const decision = store.getSnapshot()
     if (save) pendingSaves.set(store,save)
+    const pending = pendingSaves.get(store)
     try {
       const result = await workspace(operation,save)
-      // Unavailable storage can follow an ambiguous save; keep the exact command for retry.
-      if ((save && result.kind !== 'unavailable') || ['expired','reset','none'].includes(result.kind)) {
-        pendingSaves.delete(store)
-      }
+      // A late receipt can resolve its own command while a newer save still needs its retry.
+      const current = pendingSaves.get(store)
+      if (save && current?.commandId === save.commandId && result.kind !== 'unavailable') pendingSaves.delete(store)
       if (mountedStore.current !== store) return
+      if (!save && current === pending && ['expired','reset','none'].includes(result.kind)) pendingSaves.delete(store)
       if (result.kind !== 'unavailable' && result.kind !== 'invalid') setKnown(result)
       if (['stale','conflict'].includes(result.kind)) setNeedsLoad(true)
       if ((operation === 'Start' && result.kind === 'ready') || ['reset','expired'].includes(result.kind)) setNeedsLoad(false)

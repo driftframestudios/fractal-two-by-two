@@ -150,12 +150,29 @@ async function releaseInfo(port) {
   return response.json()
 }
 
+const endpoint = '**/api/workspace'
+const afterResponse = async response => {
+  await response.finished()
+  await response.request().frame().page().evaluate(() =>
+    new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+}
+
+async function openStorage(page) {
+  await page.getByRole('button',{name:'Rules and sharing'}).first().click()
+  await page.getByText('Save for this browser',{exact:true}).click()
+}
+
+async function closeStorage(page) {
+  await page.locator('#production-tools').getByRole('button',{name:'Close',exact:true}).first().click()
+  await page.locator('#hosted-workspace-heading').waitFor({state:'detached'})
+}
+
 async function dismissPendingLoad(page, scenario) {
   const workspaceCall = request => request.url().endsWith('/api/workspace') &&
     request.postDataJSON()?.operationName === 'Load'
   let deliver
   const held = new Promise(resolve => { deliver = resolve })
-  await page.route('**/api/workspace',async route => {
+  await page.route(endpoint,async route => {
     const load = workspaceCall(route.request())
     if (load) await held
     await route.fulfill({json:{data:{workspace:{
@@ -163,18 +180,72 @@ async function dismissPendingLoad(page, scenario) {
       expiresAt:new Date(Date.now()+3600000).toISOString(),scenario:load ? scenario : null
     }}}})
   })
-  await page.getByRole('button',{name:'Rules and sharing'}).first().click()
-  await page.getByText('Save for this browser',{exact:true}).click()
+  await openStorage(page)
   const started = page.waitForRequest(workspaceCall)
   await page.getByRole('button',{name:'Open saved decision'}).click()
   await started
-  await page.locator('#production-tools').getByRole('button',{name:'Close',exact:true}).first().click()
-  await page.locator('#hosted-workspace-heading').waitFor({state:'detached'})
+  await closeStorage(page)
   const received = page.waitForResponse(response => workspaceCall(response.request()))
   deliver()
-  await (await received).finished()
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await afterResponse(await received)
   assert.equal(await page.locator('.rig [aria-pressed=true][data-square]').getAttribute('data-square'),'group')
+  await page.unroute(endpoint)
+}
+
+async function keepNewerSaveRetry(page) {
+  let first, second, finishFirst, interruptSecond
+  const heldFirst = new Promise(resolve => {finishFirst = resolve})
+  const heldSecond = new Promise(resolve => {interruptSecond = resolve})
+  const operations = request => request.url().endsWith('/api/workspace') ? request.postDataJSON() : undefined
+  const savedAt = (kind,revision) => ({json:{data:{workspace:{
+    kind,revision,receiptRevision:kind==='ready' ? null : revision,
+    expiresAt:new Date(Date.now()+3600000).toISOString(),scenario:null
+  }}}})
+  await page.route(endpoint,async route => {
+    const {operationName,variables} = operations(route.request())
+    if (operationName === 'Status') return route.fulfill(savedAt('ready',first ? 1 : 0))
+    assert.equal(operationName,'Save')
+    if (!first) {
+      first = variables
+      await heldFirst
+      return route.fulfill(savedAt('saved',1))
+    }
+    if (variables.expectedRevision === 0) {
+      assert.deepEqual(variables,first)
+      return route.fulfill(savedAt('replayed',1))
+    }
+    if (!second) {
+      second = variables
+      assert.equal(second.expectedRevision,1)
+      assert.notEqual(second.commandId,first.commandId)
+      await heldSecond
+      return route.abort()
+    }
+    assert.deepEqual(variables,second,'Retry preserves the second command and its scenario')
+    return route.fulfill(savedAt('saved',2))
+  })
+
+  await openStorage(page)
+  const save = page.getByRole('button',{name:'Save current decision'})
+  const retry = page.getByRole('button',{name:'Retry the same save'})
+  const original = page.waitForRequest(request => operations(request)?.variables?.expectedRevision === 0)
+  await save.click()
+  const firstRequest = await original
+  await closeStorage(page)
+  await openStorage(page)
+  await retry.click()
+  await page.getByRole('status').filter({hasText:'The earlier save succeeded.'}).waitFor()
+  const next = page.waitForRequest(request => operations(request)?.variables?.expectedRevision === 1)
+  await save.click()
+  await next
+  const received = page.waitForResponse(response => response.request() === firstRequest)
+  finishFirst()
+  await afterResponse(await received)
+  interruptSecond()
+  await page.getByRole('alert').filter({hasText:'The save result is uncertain.'}).waitFor()
+  await retry.click()
+  await page.getByRole('status').filter({hasText:'Your decision was saved.'}).waitFor()
+  await page.unroute(endpoint)
 }
 
 const setup = extract(latestDirectory,latest,'setup','extracted-setup')
@@ -215,11 +286,13 @@ try {
   try {
     const url = new URL(`http://127.0.0.1:${running.port}/`)
     const newcomer = await browser.newPage({reducedMotion:'reduce'})
+    newcomer.setDefaultTimeout(8000)
     await newcomer.goto(new URL(decision.hash,url).href)
     await newcomer.locator('.rig [data-square=join][aria-pressed=true]').waitFor()
     await newcomer.getByRole('button',{name:'Back to Models'}).click()
     assert.equal(await newcomer.locator('.rig [data-square=group][aria-pressed=true]').getAttribute('data-square'),'group')
     await dismissPendingLoad(newcomer,decision.scenario)
+    await keepNewerSaveRetry(newcomer)
     await checkStaticEntry(browser,url)
   } finally {await browser.close()}
 
