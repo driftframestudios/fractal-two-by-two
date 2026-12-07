@@ -14,7 +14,7 @@ export interface InvestmentPreview extends Projection {id:string;label:string;st
 export interface InvestmentState extends Projection {revision:number;context:InvestmentContext;preview:InvestmentPreview|null;panel:Panel|null;notice:string;canUndo:boolean;frozen:Readonly<{revision:number}>|null;lens:Lens}
 export interface InvestmentStore {
   getSnapshot():InvestmentState;subscribe(fn:()=>void):()=>void;setContext(partial:Partial<InvestmentContext>):void
-  open(id?:Panel,opener?:Element|null):void;close():void;openRack():void;acceptRack(changes:Partial<Work>):void;setLens(id:Lens):void;setPersona(persona:string):void
+  open(id?:Panel,opener?:Element|null):void;close():void;openRack():void;acceptRack(changes:Partial<Work>):void;setLens(id:Lens):void;acceptLens():boolean;setPersona(persona:string):void
   edit(path:string,value:unknown,options?:{raw?:string;error?:string;label?:string}):void;editMany(entries:readonly (readonly [string,unknown])[],label?:string):void
   stage(id:string):boolean;rebase():void;apply():boolean;cancel():void;undo():void;save(report:object):void;dispose():void
 }

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialInvestment,initialWork,acceptRack,normalizeEditing,validatePair} from './contract.mjs'
+import {createDecisionStore} from '../decision/store.ts'
+import {initialInvestment,initialWork,acceptRack,normalizeEditing,validatePair,decodeInvestment} from './contract.mjs'
 import {operatingReceipt,bridge,netReading,money,changeReading} from './model.mjs'
 
 test('A productive sample accounts for paid time once, and cache hits leave the review queue intact',()=>{
@@ -95,12 +96,24 @@ test('The pilot buys only uncovered capacity, keeps unpriced training open and f
 
 import {captureReport,sectionRows,reportHtml} from './report.mjs'
 test('A saved briefing keeps the decision, its conditions and the original paid-hour comparison through later edits',()=>{
-  const s=createInvestmentStore()
+  const codec={investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}}
+  const shared=createDecisionStore(codec),s=createInvestmentStore({decisionStore:shared})
+  shared.dispatch({type:'select',outcome:'review'})
   s.setContext({path:['AI use cases'],outcome:'Review together',conditions:'Low verification effort · Low determinism',
     axes:[{label:'Verification effort',endpoints:['High','Low']},{label:'Determinism',endpoints:['High','Low']}],
     matrixRows:[{row:'Low',column:'Low',outcome:'Review together'}]})
   s.stage('review-pace/v1');s.apply()
+  const accepted=shared.getSnapshot()
   s.setLens('finance/v1')
+  assert.equal(shared.getSnapshot(),accepted)
+  assert.equal(s.acceptLens(),true)
+  assert.equal(shared.getSnapshot().revision,accepted.revision+1)
+  const reopened=createDecisionStore(codec)
+  assert.equal(reopened.openScenario(shared.exportScenario({includeAssumptions:true,includeMemory:true})).ok,true)
+  const resumed=createInvestmentStore({decisionStore:reopened}).getSnapshot()
+  assert.equal(resumed.investment.lens,'finance/v1')
+  assert.deepEqual(reopened.getSnapshot().selections,accepted.selections)
+  assert.deepEqual([resumed.receipt.human.hours,resumed.receipt.human.cost],[625,62500])
   const field={id:'field-example',title:'Trial comparison',claim:'Three sample reviews were held.',
     owner:'Review lead',assumptions:'One reviewer per case',conditions:['Window · pilot'],sourceUrl:'https://example.org/review',
     evidenceUrl:'learn.html#field-example',standing:'Local synthetic replay',facts:[['Held cases','3 of 8']],
