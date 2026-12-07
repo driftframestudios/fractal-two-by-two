@@ -8,6 +8,7 @@ import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
 import {applyDesign} from './design.mjs'
 import {markOffsiteLinks} from './offsite.mjs'
+import {mountEdges} from './edges.mjs'
 
 const root = document.getElementById('decision-stage')
 const get = selector => root.querySelector(selector)
@@ -16,10 +17,18 @@ const homes = ['use', 'model', 'scale', 'data', 'eval', 'access']
 const swatches = ['tiffany', 'cobalt', 'gold', 'coral']
 const fieldKeys = ['rate', 'pace', 'monthly']
 const initial = {
-  area:'use', comparison:'task', selections:{task:'review'}, layouts:{}, mode:'dark', flat:false,
+  area:'use', comparison:'task', selections:{task:'review'}, layouts:{}, mode:'dark', projection:'cube',flat:false, role:'business',
   work:{rate:100, pace:20, monthly:10000}
 }
 const state = structuredClone(initial)
+const subscribers = new Set()
+const pendingCommands = []
+let restoring = false
+function accept(command) {
+  if (restoring || walkthrough?.sample()) return
+  if (!subscribers.size && root.hasAttribute('data-tool-module')) pendingCommands.push(command)
+  for (const subscriber of subscribers) subscriber(command)
+}
 let draft = {...state.work}
 let prior, inspecting, drag
 let panel = '', presenting = false
@@ -64,6 +73,7 @@ root.innerHTML = `
         <div class="rig" role="group" aria-label="${w.matrix}"></div>
         <div class="rails">${action('rows', w.rows)}${action('cols', w.cols)}</div>
       </div>
+      <section class="edge-station" aria-label="Axis choices"></section>
     </div>
     <svg class="thread" aria-hidden="true"><path fill="none"/><circle r="3"/></svg>
     <aside><small></small><h3></h3><div class="conditions"></div><p></p><div class="next"></div></aside>
@@ -189,14 +199,17 @@ function showAreas(open, focus=true) {
 }
 
 const modeSelect = pick('mode', w.view, w.modes)
+const projectionSelect = pick('projection','Projection',{cube:'Front-facing cube',isometric:'Isometric cube',square:'Square grid'})
 get('.area-slot').innerHTML = areaSelect + action('areas', w.all)
-get('.mode-slot').innerHTML = modeSelect
+get('.mode-slot').innerHTML = modeSelect + projectionSelect
 get('.presentation-tools').innerHTML = areaSelect + action('areas', w.all, 'present-areas') + modeSelect + action('work',w.work) + action('guide',w.guide) +
   action('rows',w.rows) + action('cols',w.cols) + action('transpose', w.transpose) + action('flat',w.square)
 for (const button of all('[data-do=work]')) {
   button.setAttribute('aria-expanded','false')
   button.setAttribute('aria-controls','human-work')
 }
+get('.presentation-tools').insertAdjacentHTML('beforeend',projectionSelect+'<div class="native-edges"></div>')
+const edgeChoices=mountEdges(get('.edge-station'),get('.native-edges'),replacePair)
 const labelTurns = {}
 const mainCube = mountSolid(get('.rig'),get('.mast .slice-tools'),{
   onTwist(move) {
@@ -260,6 +273,8 @@ function draw(move) {
   const view = matrix()
   applyDesign(root, state.mode)
   root.classList.toggle('flat', state.flat)
+  root.dataset.projection = state.projection
+  edgeChoices.update(state.area,state.comparison,state.layouts[keyOf()])
   root.classList.toggle('presenting', presenting)
   root.classList.toggle('open', Boolean(panel))
   get('.topic').textContent = current().label
@@ -276,7 +291,7 @@ function draw(move) {
   get('h2.showcase-title').textContent = current().prompt
   for (const grip of all('.grip')) grip.setAttribute('aria-label', w.open(areas[turnTarget(grip.dataset.do)].label))
   for (const control of all('[data-do=flat]')) control.textContent = state.flat ? w.cube : w.square
-  all('select').forEach(el => { el.value = state[el.dataset.pick] })
+  all('select[data-pick]').forEach(el => { el.value = state[el.dataset.pick] })
   paintMain(view,move)
   detailView.update(view)
   updateEstimate()
@@ -330,6 +345,7 @@ function browse(key, side = 0, followingEdge = false, motion) {
   }
   if (!turn && !followingEdge && previous!==key) turn={axis:'y',sign:areas[key].parent ? -1 : 1}
   draw(turn)
+  if (!followingEdge) accept({type:'browse',area:key})
   get('[role=status]').textContent = w.areaChanged(current().label)
 }
 
@@ -413,6 +429,7 @@ function hideReading() {
 function showcaseSelect(id) {
   if (id === selection() && root.classList.contains('show-reading')) { hideReading(); return }
   state.selections[keyOf()] = id
+  accept({type:'select',outcome:id})
   for(const button of all('.rig [data-square]')) button.setAttribute('aria-pressed',String(button.dataset.square===id))
   inspect()
   readMatrix(matrix())
@@ -455,9 +472,10 @@ function perform(key) {
   if (key === 'areas') showAreas(directory.hidden)
   if (key === 'close-areas') showAreas(false)
   if (['left','right','up','down'].includes(key)) turn(key)
-  if (key === 'flat') { state.flat = !state.flat; draw() }
+  if (key === 'flat') { state.flat = !state.flat; state.projection=state.flat ? 'square':'cube';draw() }
   if (['rows','cols','transpose'].includes(key)) {
     state.layouts[keyOf()] = rearrange(state.layouts[keyOf()], key)
+    accept({type:'reorder',axis:key})
     draw({axis:key === 'rows' ? 'x' : key === 'cols' ? 'y' : 'diagonal',half:true,sign:1,opposed:key !== 'transpose'})
     const {x, y} = matrix()
     const say = axis => w.announceAxis(axis.label, ...axis.endpoints.map(([,v]) => v))
@@ -487,7 +505,9 @@ function perform(key) {
         labelTurns[id] = parent.turns
         mainCube.explode(parent.split,false)
       }
+      const command = key === 'parent' ? {type:'return'} : {type:'visit',outcome:selection()}
       browse(destination,side,true)
+      accept(command)
       mainCube.burst(null,key==='parent')
       focusChoice()
     }
@@ -517,7 +537,11 @@ function perform(key) {
   if (key === 'close') show('')
   if (key === 'preset') { draft.pace = 16; get('[name=pace]').value = 16; updateEstimate() }
   if (key === 'cancel') { draft = {...state.work}; show('') }
-  if (key === 'undo' && prior) { state.work = prior; prior = undefined; draft = {...state.work}; show('work') }
+  if (key === 'undo' && prior) {
+    state.work = prior; prior = undefined; draft = {...state.work}
+    accept({type:'work',work:{...state.work}})
+    show('work')
+  }
 }
 
 function choose(id, source) {
@@ -530,17 +554,23 @@ function choose(id, source) {
   detailView.close()
   state.selections[keyOf()] = id
   draw()
+  accept({type:'select',outcome:id})
   detailView.open(current(),matrix(),id,colors,start,parked)
 }
 
-root.addEventListener('click', e => {
-  const button = e.target.closest('button')
-  if (button?.dataset.pair) {
+function replacePair(pair, layout) {
     detailView.close()
-    state.comparison = button.dataset.pair
+    state.comparison = pair
+    if (layout) state.layouts[pair]=layout
+    accept({type:'replace',pair,...(layout ? {layout} : {})})
     pairs.open = false
     draw()
     get('[role=status]').textContent = current().prompt + ' ' + (choice()?.[0] || w.previewChoice)
+}
+root.addEventListener('click', e => {
+  const button = e.target.closest('button')
+  if (button?.dataset.pair) {
+    replacePair(button.dataset.pair)
     get('.rails [data-do=cols]').focus()
   }
   else if (button?.dataset.destination) {
@@ -557,6 +587,7 @@ root.addEventListener('click', e => {
 root.addEventListener('change', e => {
   if (e.target.dataset.pick === 'area') browse(e.target.value)
   if (e.target.dataset.pick === 'mode') { state.mode = e.target.value; draw() }
+  if (e.target.dataset.pick === 'projection') { state.projection=e.target.value;state.flat=state.projection==='square';draw() }
 })
 root.addEventListener('focusin', e => {
   if (!presenting && !root.classList.contains('following') && e.target.matches('.active .tile')) inspect(e.target.dataset.square)
@@ -580,6 +611,7 @@ root.addEventListener('keydown', e => {
     details.querySelector('summary').focus()
   }
   else if (drag) stopDrag()
+  else if (e.target.closest('.edge-station') && edgeChoices.escape()) e.preventDefault()
   else if (mainCube.abort() || detailView.abort()) e.preventDefault()
   else if (panel) show('')
   else if (presenting && root.classList.contains('show-reading')) perform('dismiss')
@@ -596,6 +628,7 @@ get('form').addEventListener('submit', e => {
   e.preventDefault()
   prior = state.work
   state.work = {...draft}
+  accept({type:'work',work:{...state.work}})
   show('')
   get('[role=status]').textContent = estimate(state.work).reading
 })
@@ -619,6 +652,8 @@ function keepSetup() {
 }
 
 function returnSetup(saved) {
+  restoring=true
+  try {
   detailView.close()
   mainCube.abort()
   Object.assign(state,saved.state)
@@ -645,6 +680,7 @@ function returnSetup(saved) {
   get('.method-filter').dispatchEvent(new Event('input'))
   get('.inputs').scrollLeft=saved.instrument
   requestAnimationFrame(thread)
+  } finally { restoring=false }
 }
 
 function demonstrate(step) {
@@ -729,3 +765,43 @@ showAreas(false,false)
 new ResizeObserver(() => { if (drag) stopDrag(); revealArea(); thread() }).observe(get('.field'))
 draw()
 markOffsiteLinks(document.body)
+
+// The DOM owns camera motion and unfinished input. The scenario owns accepted decisions.
+export const decisionScene = {
+  subscribe(listener) {
+    subscribers.add(listener)
+    for (const command of pendingCommands.splice(0)) listener(command)
+    return ()=>subscribers.delete(listener)
+  },
+  restore(snapshot) {
+    const changedFace = state.area !== snapshot.area || state.comparison !== snapshot.comparison ||
+      selection() !== snapshot.selections[snapshot.area==='use' ? snapshot.comparison : snapshot.area]
+    const edited = Object.fromEntries(fieldKeys.map(key=>[key,!Object.is(draft[key],state.work[key])]))
+    restoring = true
+    try {
+      if (walkthrough?.sample()) walkthrough.close()
+      if (changedFace) { detailView.close(); hideReading(); mainCube.cancel() }
+      for (const key of fieldKeys) if (!edited[key]) draft[key]=snapshot.work[key]
+      Object.assign(state,{area:snapshot.area,comparison:snapshot.comparison,selections:{...snapshot.selections},
+        layouts:structuredClone(snapshot.layouts),work:{...snapshot.work}})
+      const previous=paths
+      paths=Object.fromEntries(Object.entries(snapshot.paths).map(([area,path])=>[area,path.map((step,i)=>{
+        const local=previous[area]?.[i]
+        return local?.area === step.area && local.outcome === step.outcome && local.comparison === step.comparison
+          ? {...local,...step} : {side:0,...step}
+      })]))
+      prior=undefined
+      if (panel==='work') for (const key of fieldKeys) if (!edited[key]) get('[name='+key+']').value=draft[key] ?? ''
+      draw()
+    } finally { restoring = false }
+  },
+  describe() {
+    const view=matrix(), cell=view.cells.find(c=>c.id===selection())
+    return {area:state.area,comparison:keyOf(),outcomeId:selection(),outcome:cell?.title || current().label,
+      question:current().prompt,conditions:cell?.conditions || '',work:{...state.work},presenting,
+      path:[...incoming().map(step=>areas[step.area].label),current().label],
+      axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
+      matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title}))}
+  },
+  openRack() { lastTool='work'; show('work') }
+}
