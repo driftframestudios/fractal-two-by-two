@@ -38,7 +38,8 @@ export function reduceScenario(s: Scenario, cmd: CoreCommand, source: Catalog = 
       if (!edge) return failure('destination', s.area, frame.pair + '.' + cmd.outcome, 'This choice has no next decision area.', 'Read the current recommendation or choose another square.')
       const path = pathAt(s, s.area, source)
       if (path.length >= MAX_PATH) return failure('limit', s.area, 'path', 'This route has reached its limit.', 'Return to an earlier decision or open a decision area directly.')
-      return success({...s, area: edge.to, selections, paths: {...s.paths, [edge.to]: [...path, {edge: edge.id, from: {...frame, outcome: cmd.outcome}}]}})
+      const rule = frame.outcome === cmd.outcome && s.rules?.[frame.pair]
+      return success({...s, area: edge.to, selections, paths: {...s.paths, [edge.to]: [...path, {edge: edge.id, from: {...frame, outcome: cmd.outcome, ...(rule ? {rule} : {})}}]}})
     }
     case 'reorder':
       if (!['rows', 'cols', 'transpose'].includes(cmd.axis)) return failure('pair', s.area, 'axis', 'This edge cannot be reordered.', 'Choose Swap rows, Swap columns or Swap axes.')
@@ -66,8 +67,10 @@ export function reduceScenario(s: Scenario, cmd: CoreCommand, source: Catalog = 
     case 'return': {
       const path = pathAt(s, s.area, source), step = path.at(-1)
       if (!step?.from.outcome) return failure('path', s.area, 'path', 'This area has no earlier decision on its route.', 'Choose a decision area from All areas.')
-      const f = step.from
-      return success({...s, area: f.area, comparison: f.area === 'use' ? f.pair : s.comparison,
+      const f = step.from, rules = {...s.rules}
+      if (f.rule) rules[f.pair]=f.rule
+      else delete rules[f.pair]
+      return success({...s, ...(s.rules || f.rule ? {rules} : {}), area: f.area, comparison: f.area === 'use' ? f.pair : s.comparison,
         selections: {...s.selections, [f.pair]: step.from.outcome}, layouts: {...s.layouts, [f.pair]: f.layout},
         paths: {...s.paths, [f.area]: path.slice(0, -1)}})
     }

@@ -1,3 +1,5 @@
+import {admitRule, mapRule, ruleForFrame} from './rules.ts'
+import {admitScenarioRules} from './rule-commands.ts'
 import {catalog, cellFor, projectFrame} from './catalog.ts'
 import {boundedValue, parseBoundedJson, MAX_FILE} from './bounds.ts'
 import {canonicalPath, firstScenario, frameAt, pathAt, readWork} from './reducer.ts'
@@ -8,7 +10,7 @@ export interface InvestmentCodec {
   acceptRack?(prior: {work: Work; investment: unknown}, next: Work): {work: Work; investment: unknown}
 }
 export interface StoreOptions {investment?: InvestmentCodec}
-export interface ExportOptions {includeAssumptions?: boolean; includeMemory?: boolean}
+export interface ExportOptions {includeAssumptions?: boolean; includeMemory?: boolean; includeDerivedRule?: boolean}
 export type Admission = Result<Scenario> & {recoverable?: Scenario}
 const schema = 'adjustable-2x2/scenario'
 const rateCard = {id:'review-usd', version:1}
@@ -32,7 +34,7 @@ function packFrame(f: Frame) {
   const first = order.cells[0]!
   const left = order.columns.id === pair.x.id ? first.x : first.y
   const top = order.rows.id === pair.y.id ? first.y : first.x
-  return {area:f.area, pair:f.pair,
+  return {area:f.area, pair:f.pair, ...(f.rule ? {rule:f.rule}:{}),
     ...(Object.values(f.layout).some(Boolean) ? {order:[left.dimension,left.value,top.value]} : {}),
     ...(cell ? {choice:cell.outcome.id, at:[[cell.x.dimension,cell.x.value],[cell.y.dimension,cell.y.value]]} : {})
   }
@@ -40,6 +42,8 @@ function packFrame(f: Frame) {
 const packPath = (path: Step[]) => path.map(s => ({edge:s.edge, from:packFrame(s.from)}))
 export function writeScenario(s: Scenario, opts: StoreOptions = {}, out: ExportOptions = {}): string {
   const f=frameAt(s), path=pathAt(s)
+  const generated=out.includeDerivedRule && !s.rules?.[f.pair] && ruleForFrame(f)
+  const rules=generated ? {...s.rules,[f.pair]:generated} : s.rules
   const assumptions = out.includeAssumptions !== false && {
     rateCard, ...(!jsonEqual(s.work,defaultWork) ? {work:s.work} : {}),
     ...(s.investment !== undefined && !jsonEqual(s.investment,opts.investment?.initial()) ? {investment:s.investment} : {})
@@ -53,9 +57,9 @@ export function writeScenario(s: Scenario, opts: StoreOptions = {}, out: ExportO
   }
   return JSON.stringify({schema,version:1,catalog:catalog.version,revision:s.revision,face:packFrame(f),
     ...(path.length ? {trail:packPath(path)} : {}), ...(s.role !== 'business' ? {role:s.role} : {}),
-    ...(assumptions ? {assumptions} : {}), ...(memory ? {memory} : {})})
+    ...(assumptions ? {assumptions} : {}), ...(rules && Object.keys(rules).length ? {rules} : {}), ...(memory ? {memory} : {})})
 }
-function unpackFrame(raw: unknown): Result<Frame> {
+function unpackFrame(raw: unknown, incoming=false): Result<Frame> {
   if (!isRecord(raw) || typeof raw.area !== 'string' || typeof raw.pair !== 'string') return bad('face','The area or comparison is missing.')
   const pair = catalog.pairs.get(raw.pair)
   if (!pair || pair.area !== raw.area) return failure('pair',raw.area,'pair','The comparison “'+raw.pair+'” is unavailable in this area.','Choose an available comparison.')
@@ -73,6 +77,13 @@ function unpackFrame(raw: unknown): Result<Frame> {
     if (!cell || !jsonEqual(raw.at, [[cell.x.dimension,cell.x.value],[cell.y.dimension,cell.y.value]])) return failure('outcome',raw.area,'choice','The choice “'+String(raw.choice).slice(0,64)+'” no longer matches these conditions.','Choose a square using the current endpoints.')
     frame.outcome = cell.outcome.id
   }
+  if (raw.rule!==undefined) {
+    const r=admitRule(raw.rule)
+    if(!r.ok)return r
+    const m=mapRule(r.value)
+    if(!incoming || m.kind!=='tile' || m.pair!==frame.pair || m.outcome!==frame.outcome) return bad('trail.rule','A saved parent rule does not match its originating choice.',frame.area)
+    frame.rule=r.value
+  }
   return success(frame)
 }
 function unpackPath(raw: unknown, destination: string): Result<Step[]> {
@@ -82,7 +93,7 @@ function unpackPath(raw: unknown, destination: string): Result<Step[]> {
   let to: string | undefined
   for (const item of raw) {
     if (!isRecord(item) || typeof item.edge !== 'string') return bad('trail','An incoming decision edge is missing.',destination)
-    const edge = catalog.edges.get(item.edge), from = unpackFrame(item.from)
+    const edge = catalog.edges.get(item.edge), from = unpackFrame(item.from,true)
     if (!from.ok) return from
     const f = from.value
     if (!edge || edge.area !== f.area || edge.pair !== f.pair || edge.outcome !== f.outcome || (to && to !== f.area)) {
@@ -134,7 +145,7 @@ function admit(raw: Record<string, unknown>, opts: StoreOptions): Result<Scenari
     if (a.work !== undefined) {const w=readWork(a.work,f.area); if (!w.ok) return w; s.work=w.value}
     if (a.investment !== undefined) {const v=acceptInvestment(a.investment,opts,f.area); if (!v.ok) return v; s.investment=v.value}
   }
-  return success(s)
+  return admitScenarioRules(raw.rules,s)
 }
 export function readScenario(text: string, opts: StoreOptions = {}): Admission {
   const parsed = parseBoundedJson(text, MAX_FILE)
@@ -169,6 +180,13 @@ export function readScenario(text: string, opts: StoreOptions = {}): Admission {
     reasons.push(r.error.message);delete candidate.assumptions;r=admit(candidate,opts)
   }
   if (!r.ok && r.error.field==='role') {reasons.push(r.error.message);delete candidate.role;r=admit(candidate,opts)}
+  if (!r.ok && r.error.code==='rule' && isRecord(candidate.rules)) {
+    const keep={...candidate.rules}
+    for (const id of Object.keys(keep)) {
+      if (r.ok || (r.error.field!=='rules.'+id && !r.error.field.startsWith('rules.'+id+'.'))) continue
+      reasons.push(r.error.message);delete keep[id];candidate.rules=keep;r=admit(candidate,opts)
+    }
+  }
   if (!r.ok && !reasons.includes(r.error.message)) reasons.push(r.error.message)
   const message='This link uses an earlier catalog. '+(reasons.join(' ') || 'Review the saved choice and its conditions before opening it.')
   return {...failure('version',r.ok ? r.value.area : 'use','catalog',message,'Open the recoverable decision or start again.'),...(r.ok ? {recoverable:r.value} : {})}

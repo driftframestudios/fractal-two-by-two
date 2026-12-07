@@ -1,6 +1,7 @@
+import {applyRule, reflectCubeChoice} from './rule-commands.ts'
 import {readLink, writeLink, MAX_FILE} from './bounds.ts'
 import {acceptInvestment, initialWithOptions, jsonEqual, readScenario, writeScenario, type Admission, type ExportOptions, type StoreOptions} from './exchange.ts'
-import {readWork, reduceScenario} from './reducer.ts'
+import {frameAt, readWork, reduceScenario} from './reducer.ts'
 import {failure, success, type Command, type Recovery, type Result, type Scenario} from './types.ts'
 
 export type Origin = 'external' | 'scene' | 'history' | 'import' | 'undo'
@@ -52,7 +53,11 @@ export function createDecisionStore(options: StoreOptions = {}): DecisionStore {
     commit(commands,label='Change decision',origin='external') {
       let next=state
       for (const command of commands) {
-        if (command.type === 'financials' || (command.type === 'work' && options.investment?.acceptRack)) {
+        if (command.type==='rule') {
+          const r=applyRule(next,command.rule)
+          if (!r.ok) {notice(r.error);return r}
+          next=r.value
+        } else if (command.type === 'financials' || (command.type === 'work' && options.investment?.acceptRack)) {
           let values: {work: unknown; investment: unknown}
           try {
             values=command.type === 'financials' ? command : options.investment!.acceptRack!({work:next.work,investment:next.investment},command.work)
@@ -66,7 +71,7 @@ export function createDecisionStore(options: StoreOptions = {}): DecisionStore {
         } else {
           const r=reduceScenario(next,command)
           if (!r.ok) {notice(r.error); return r}
-          next=r.value
+          next=command.type==='select' || command.type==='visit' ? reflectCubeChoice(r.value,frameAt(next).pair,command.outcome) : r.value
         }
       }
       return accept(next,origin,label,true)

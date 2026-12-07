@@ -11,3 +11,11 @@
 .decision-tools .decision-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .decision-tools dt{font-weight:650;margin-top:.5rem}.decision-tools dd{margin-inline-start:0}
 .decision-tools :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.decision-tools .rule-tree{max-width:50rem}.decision-tools .rule-tree fieldset{min-width:0;border:1px solid currentColor;border-radius:.45rem;margin:.4rem 0;padding:.55rem}
+.decision-tools .rule-tree legend{padding-inline:.25rem;font-weight:600;max-width:100%}
+.decision-tools .rule-tree label{display:inline-block;max-width:100%;vertical-align:bottom;margin:.2rem .65rem .5rem 0}
+.decision-tools .rule-tree button{min-height:2.5rem;font-size:.92em}.decision-tools :where([data-rule-expression],[data-rule-saved]){overflow-wrap:anywhere}
+.decision-tools [data-rule-grid] table{border-collapse:collapse;width:100%;table-layout:fixed}
+.decision-tools [data-rule-grid] :is(th,td){text-align:start;vertical-align:top;border:1px solid currentColor;padding:.4rem;overflow-wrap:anywhere}
+.decision-tools [data-rule-error]:empty,.decision-tools [data-rule-status]:empty{display:none}
+#decision-stage .rig [data-rule-preview-choice]{outline:3px dashed currentColor;outline-offset:-6px}
