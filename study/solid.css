@@ -26,16 +26,16 @@
 /* Some software capture paths flatten nested transforms. At rest each visible
    plane carries its complete projection, including the camera and piece offset. */
 @container (min-width:19.01rem) {
-  #decision-stage:not(.flat) .solid:not(.steering,.rolling) { transform:none }
-  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .block { transform:none }
-  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane:is(.bottom,.back,.left) { visibility:hidden }
-  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane.front {
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling,.method-panel) { transform:none }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling,.method-panel) .block { transform:none }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling,.method-panel) .plane:is(.bottom,.back,.left) { visibility:hidden }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling,.method-panel) .plane.front {
     transform:var(--camera) var(--offset) translateZ(var(--half)); z-index:3;
   }
-  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane.top {
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling,.method-panel) .plane.top {
     transform:var(--camera) var(--offset) rotateX(90deg) translateZ(var(--half)); z-index:2;
   }
-  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane.right {
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling,.method-panel) .plane.right {
     transform:var(--camera) var(--offset) rotateY(90deg) translateZ(var(--half)); z-index:2;
   }
 }
@@ -91,7 +91,7 @@
   align-self:stretch; margin-bottom:auto; font:560 clamp(.79rem,1.27cqi,.95rem)/1.1 var(--display);
   font-stretch:90%; text-wrap:balance; color:inherit;
 }
-#decision-stage .sticker[aria-pressed=true] .facet-label { padding-right:1.3rem }
+#decision-stage .tile[aria-pressed=true] .facet-label { padding-inline-end:1.3rem }
 #decision-stage .solid:is(.steering,.rolling) :is(.sticker,.plane) { pointer-events:none }
 #decision-stage .field:has(.solid:is(.steering,.rolling)) .thread,
 #decision-stage .closeup:has(.solid:is(.steering,.rolling)) .leader { visibility:hidden }
@@ -158,6 +158,45 @@
 #decision-stage.flat .cubie, #decision-stage.flat .block { position:relative; width:100%; height:100% }
 #decision-stage.flat .plane.front { transform:none }
 #decision-stage.flat .zoom-box { width:var(--size); height:var(--size) }
+/* The four method readings share a shallow, staggered face. The decision above keeps its square quadrants. */
+@container (min-width:19.01rem) {
+  #decision-stage .solid.method-panel {
+    --rim:calc(var(--size) * .19); --radius:2px;
+    display:grid; grid-template:repeat(2,minmax(0,1fr)) / 45fr 10fr 45fr;
+    gap:clamp(3px,.42cqi,6px); background:var(--on-light); pointer-events:none;
+  }
+  #decision-stage .method-panel .cubie:not(.fore), #decision-stage .method-panel .plane.inside { display:none }
+  #decision-stage .method-panel .cubie.fore { position:relative; inset:auto }
+  #decision-stage .method-panel .fore:is(:first-child,:nth-child(4)) { grid-column:span 2 }
+  #decision-stage .method-panel .block { transform:none; inset:0 }
+  #decision-stage .method-panel .plane.front { transform:translateZ(1px) }
+  #decision-stage .method-panel .exterior.top {
+    inset:auto 0 100%; height:var(--rim); transform-origin:bottom; transform:rotateX(90deg);
+    background:color-mix(in srgb,var(--selection) 52%,var(--shell));
+  }
+  #decision-stage .method-panel .exterior.right {
+    inset:0 auto 0 100%; width:var(--rim); transform-origin:left; transform:rotateY(90deg);
+    background:color-mix(in srgb,var(--selection) 38%,var(--shell));
+  }
+  #decision-stage:not(.presenting,[data-projection=isometric]) .space:has(.method-panel) { --size:min(36cqi,402px) }
+  #decision-stage:not([data-projection=isometric]) .zoom-box:has(.method-panel) {
+    width:calc(var(--size)*1.1); height:calc(var(--size)*1.12)
+  }
+  #decision-stage .method-panel .sticker .facet-label {
+    font-weight:650; display:flex; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:var(--s4);
+  }
+  #decision-stage .method-panel .pin[aria-pressed=true]::after { content:none }
+  #decision-stage .method-panel .pin[aria-pressed=true] .facet-label::after {
+    content:"✓" / ""; font:720 1.15rem/1 var(--display); margin-inline-start:auto;
+  }
+}
+@container (19rem < width <= 905px) {
+  #decision-stage:not(.presenting,[data-projection=isometric]) .space:has(.method-panel) { --size:min(83cqi,392px) }
+}
+@container (19rem < width <= 560px) {
+  #decision-stage .solid.method-panel { grid-template-columns:47fr 6fr 47fr }
+}
 #decision-stage[data-theme=contrast] .plane.exterior:not(.front) { background:var(--stage); box-shadow:inset 0 0 0 2px var(--ink) }
 #decision-stage[data-theme=contrast] .slice-group i { outline:1px solid var(--ink) }
 #decision-stage[data-theme=contrast] .slice-tools button { border-color:var(--ink) }
@@ -189,7 +228,7 @@
   #decision-stage .solid .pin .art { height:5%; width:22% }
   #decision-stage .slice-tools button { font-size:.88rem }
   #decision-stage .sticker .facet-label { font-size:.8rem }
-  #decision-stage .solid [aria-pressed=true] .facet-label { padding-inline-end:1.1rem }
+  #decision-stage .solid .tile[aria-pressed=true] .facet-label { padding-inline-end:1.1rem }
   #decision-stage .closeup h2 { font-size:1.5rem }
   #decision-stage .return-tools { flex-wrap:wrap }
   #decision-stage .return-tools button { font-size:.94rem }

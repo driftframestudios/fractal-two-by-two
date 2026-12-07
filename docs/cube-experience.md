@@ -36,7 +36,8 @@ Select a square to zoom in. [Named blocks](research/inside-a-quadrant.md) unpack
 | Action | Feedback during movement | What settles |
 | --- | --- | --- |
 | Drag a round grip, press a turn arrow or tap the exposed side | The whole cube follows the hand, with a little resistance near the next stop | A legal face comes forward. The visitor is browsing. Their scenario and cost stay put. |
-| Turn one slice in Workspace | A row or column of solid pieces turns around the cube center. | The affected choices reveal an activity, technical term or tool. Their underlying conditions stay put. |
+| Pull a row sideways or a column vertically in Workspace | A dashed outline shows the pair under the pointer. A solid outline means releasing will complete the turn. | The pair reveals an activity, technical term or tool. Escape cancels the turn and preserves the choice. |
+| Choose **See implementation and checks** | A shallow panel with staggered seams opens from the activity. | Selecting a tile changes the explanation here. Back restores the pinned activity and its label turns. |
 | Choose **Separate** | Each piece moves away from the center along its own diagonal. | The visible interior walls and the spaces between pieces show which parts will turn together. **Reassemble** closes the gaps. |
 | Pull a row or column rail in the proposed selector | A translucent arc shows the current dimension and neighboring compatible alternatives. The target stays still as the strip moves. | Releasing over a named alternative loads that pair’s authored outcomes. The native select offers the same choices. |
 | Choose **Swap rows** or **Swap columns** | The two strips exchange positions. In a flat view they fold and reopen. | Each outcome moves with its endpoint IDs. The selected outcome remains selected. |

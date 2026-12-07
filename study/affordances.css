@@ -76,6 +76,10 @@ body #production-tools { background:var(--stage); color:var(--ink); border-block
 @container (max-width:760px) {
   #decision-stage[data-projection=isometric] :is(.field,.space) { --size:min(64cqi,260px) }
 }
+@container (19rem < width <= 905px) {
+  #decision-stage[data-projection=isometric] .space:has(.method-panel) { --size:min(80cqi,322px) }
+  #decision-stage[data-projection=isometric] .zoom-box:has(.method-panel) { width:var(--size); height:calc(var(--size)*1.42) }
+}
 @container (max-width:560px) {
   #decision-stage .edge-options button { flex-basis:7rem }
   #decision-stage .mode-slot { justify-content:start }
