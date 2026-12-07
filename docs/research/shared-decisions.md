@@ -54,7 +54,7 @@ Put the actor and action in the option, then keep the authorization boundary bes
 
 ## Worked example · Review together
 
-A support team receives 10,000 items for review in a month. AI prepares draft replies using approved source material. A support agent reviews each draft before it is sent. The example assumes a loaded cost of $100 per paid hour. At 20 reviews per paid hour, review takes 500 paid hours and costs $50,000 per month. At 16 per paid hour, it takes 625 hours and costs $62,500. These estimates use an illustrative review pace.
+A support team checks 10,000 AI drafts each month before sending replies to customers. AI prepares the drafts using approved sources. At $100 per paid hour, checking 20 replies per hour takes 500 hours and costs $50,000 per month. At 16 replies per hour, the same work takes 625 hours and costs $62,500.
 
 **Business leadership** · “The slower pace requires 125 more paid hours and about $12,500 more each month. Who can cover the work, and what customer response time can the team sustain?” The decision owner can compare staffing, a smaller review volume where appropriate, or a revised process. Reduced review must follow the team's quality and authority requirements.
 

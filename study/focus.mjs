@@ -15,7 +15,8 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     if (showing() || root.classList.contains('following')) return
     const nav = root.querySelector('.navigator')
     const top = nav.offsetWidth && window.innerHeight > window.innerWidth ? nav : scene
-    if (top.getBoundingClientRect().top < 0) top.scrollIntoView({block:'start'})
+    const cutOff = nav.offsetWidth && top===scene && find('.zoom-box').getBoundingClientRect().bottom>window.innerHeight
+    if (cutOff || top.getBoundingClientRect().top < 0) top.scrollIntoView({block:'start'})
   }
   function focusBack() {
     focusHere(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]'))

@@ -194,6 +194,10 @@
   #decision-stage button { padding-inline:var(--s12); font-size:.9rem }
   #decision-stage .mast { padding:var(--s8) 0 }
   #decision-stage h2 { font-size:1.35rem; margin-top:var(--s4) }
+}
+/* A short landscape phone also needs the axis labels under the cube. */
+@container (max-width:560px) or ((width <= 905px) and (width >= 150svh)) {
+  #decision-stage .rails strong::after { content:none }
   #decision-stage .world { gap:var(--s8); padding-top:var(--s12) }
   #decision-stage .map, #decision-stage.flat .map {
     --depth:1.18; width:100%; height:auto; margin:0; gap:var(--s24);
@@ -212,6 +216,8 @@
   #decision-stage .rails [data-do] span { font-size:.8rem }
   #decision-stage .rails .direction { display:block; grid-row:1; grid-column:1 / -1; font-size:.8rem; color:var(--muted); font-style:normal }
   #decision-stage .map::before { display:none }
+}
+@container (max-width:560px) {
   #decision-stage .tile strong { font-size:clamp(1rem,4cqi,1.15rem) }
   #decision-stage .tile .amount { font-size:.8rem; line-height:1.12 }
   #decision-stage .tile:has(.amount:not(:empty)) .art { display:none }
@@ -288,6 +294,23 @@
   #decision-stage.browsing:not(.presenting,.tour-layout) .directory { width:min(100%,38rem); align-self:center }
   #decision-stage.browsing:not(.presenting,.tour-layout) .directory-step { display:none }
   #decision-stage:not(.tour-layout) .mast .topic { display:none }
+}
+@container (560px < width <= 905px) and (width >= 150svh) {
+  #decision-stage:not(.presenting,.tour-layout)[data-projection=cube] :is(.field,.space:not(:has(.method-panel))) {
+    --size:clamp(238px,60svh,300px);
+  }
+  #decision-stage:not(.presenting,.tour-layout)[data-projection=cube] .map { --depth:1.29 }
+  #decision-stage:not(.presenting,.tour-layout) .solid:not(.method-panel) .sticker { --face-pad:var(--s8) }
+  #decision-stage:not(.presenting,.tour-layout) .solid:not(.method-panel) .sticker:not(.wide-word) strong { font-size:clamp(.96rem,calc(var(--size)*.064),1.2rem) }
+}
+@container (700px <= width <= 905px) and (width >= 150svh) {
+  #decision-stage.browsing:not(.presenting,.tour-layout,.in-focus) {
+    .scene-book { display:grid; grid-template-columns:minmax(0,36%) minmax(0,1fr); align-items:start }
+    .world { width:100% }
+    .mast h2 { font-size:1.3rem; padding-bottom:var(--s4) }
+    .directory { align-self:start }
+    .area-list button { flex-basis:92% }
+  }
 }
 @container (min-width:906px) {
   #decision-stage.presenting .area-list { grid-template-columns:repeat(3,minmax(0,1fr)) }

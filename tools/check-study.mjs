@@ -189,7 +189,6 @@ try {
   assert.equal(await phone.evaluate(()=>scrollY),scroll,'A column swipe on a Workspace piece leaves the page in place')
   assert.deepEqual(await phone.locator('.rig .tile strong').allTextContents(),['Audit the rule','Set terms','Use rules','Check a reply'])
   await touch.detach()
-  await phone.locator('.mast [data-reset-faces]').tap()
   const areas=phone.locator('.navigator .read-card'), next=phone.locator('.navigator [data-do=next]')
   await areas.tap()
   const arrow=await next.boundingBox()
@@ -238,6 +237,8 @@ try {
   assert.match(await phone.locator('.rig [data-square=review] .amount').innerText(),/62,500/)
   await phone.locator('[data-do=undo-example]').tap()
   assert.equal(await question.innerText(),'How quickly does an answer need to arrive?')
+  await phone.locator('.navigator [data-do=prev]').tap()
+  assert.equal(await tile.locator('strong').innerText(),'Check a reply','Undo restores the previous column labels on the original face')
   await checkStaticEntry(browser,url)
 } finally {
   await browser.close()

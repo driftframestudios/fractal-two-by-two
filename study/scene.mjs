@@ -219,7 +219,8 @@ function showAreas(open, focus=true) {
     target?.focus({preventScroll:nearby})
     if (open || nearby) {
       const top = nearby ? nav : get('.scene-book')
-      if (top.getBoundingClientRect().top < 0) top.scrollIntoView({block:'start'})
+      const besideCube = nearby && open && getComputedStyle(get('.scene-book')).display === 'grid'
+      if (besideCube || top.getBoundingClientRect().top < 0) top.scrollIntoView({block:'start'})
     }
   }
   requestAnimationFrame(thread)
@@ -543,7 +544,7 @@ function proposeExample(sample) {
   const draftWork=sample.panel==='work' ? sample.draft : sample.state.work
   const face=sample.state.area==='use'?comparisons[sample.state.comparison]:areas[sample.state.area]
   exampleDraft={area:sample.state.area,pair:sample.state.comparison,outcome:sample.state.selections[sample.state.area==='use'?sample.state.comparison:sample.state.area],
-    role:sample.state.role,work:{...draftWork},snapshot:{
+    turns:sample.turns,role:sample.state.role,work:{...draftWork},snapshot:{
       area:sample.state.area,comparison:sample.state.comparison,selections:sample.state.selections,layouts:sample.state.layouts,
       paths:sample.paths,role:sample.state.role,work:{...draftWork}}}
   exampleRevision=scenarioStamp()
@@ -570,6 +571,8 @@ function useExample() {
   if (!result.handled) {
     decisionScene.restore(p.snapshot)
   }
+  // Show the labels from the example on this face. Undo restores the visitor’s previous turns.
+  labelTurns[keyOf()]=p.turns[keyOf()] || {}
   detailView.close();draft={...p.work};draw()
   if (panel==='work') show('work',true)
   exampleDraft=undefined;exampleRevision=scenarioStamp()

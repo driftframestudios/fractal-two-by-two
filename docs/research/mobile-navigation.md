@@ -8,6 +8,8 @@ In a 390 × 844 Chrome viewport, the original activity cube ended around 588 CSS
 
 In the revised layout the cube ends at 556. Its axis values come next. **Turn a slice** occupies 611–728 and **Other choices** occupies 740–833. Opening the technical explanation leaves both groups at the same document positions. The figures describe this example at default text size. On a shorter screen, the same sequence matters more than fitting a particular height.
 
+At 844 × 390 in WebKit, stacking the open area list above the cube left only its top visible. The list now sits to the side in wide phone layouts. The arrows, current question and all four front tiles of **Model strategy and cost** fit together.
+
 | Visitor action | What the interface does | Why |
 | --- | --- | --- |
 | Compare areas | The arrows beside **All areas** step through the catalog. Keep the list open and mark the active entry as the cube changes. | [WAI guidance on previous and next controls](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) keeps focus available for another press. |
