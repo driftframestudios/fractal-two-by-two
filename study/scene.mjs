@@ -8,6 +8,7 @@ import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs
 import {applyDesign} from './design.mjs'
 import {markOffsiteLinks} from './offsite.mjs'
 import {mountEdges} from './edges.mjs'
+import {audiences,mountAudience} from './audiences.mjs'
 
 const root = document.getElementById('decision-stage')
 const get = selector => root.querySelector(selector)
@@ -75,7 +76,7 @@ root.innerHTML = `
       <section class="edge-station" aria-label="Axis choices"></section>
     </div>
     <svg class="thread" aria-hidden="true"><path fill="none"/><circle r="3"/></svg>
-    <aside><small></small><h3></h3><div class="conditions"></div><p></p><div class="next"></div></aside>
+    <aside><small></small><h3></h3><div class="conditions"></div><p></p><div class="next"></div><div class="audience-reading"></div></aside>
   </div>
   <section class="closeup" hidden></section>
   <nav class="directory" id="area-directory" aria-label="${w.all}" hidden>
@@ -127,8 +128,8 @@ root.innerHTML = `
     <label class="snapshot-options"><input type="checkbox" name="include-axes"> ${w.labeled}</label>
     <form id="human-work" hidden>
       <div class="inputs">${fieldKeys.map(key => `<div><label for="review-${key}">${w[key]}</label>
-        <input id="review-${key}" type="number" min="${key === 'pace' ? 1 : 0}" step="1"
-          inputmode="numeric" required name="${key}" aria-describedby="error-${key}">
+        <input id="review-${key}" type="number" min="0" step="any"
+          inputmode="decimal" required name="${key}" aria-describedby="error-${key}">
         <span class="error" id="error-${key}"></span></div>`).join('')}</div>
       <div class="result" aria-live="polite"></div>
       <div class="tools">${action('preset', w.trySlower)}${action('undo', w.undo)}${action('cancel', w.cancel)}
@@ -157,6 +158,14 @@ const detailView = mountFocus(root, w, choose, {
   mainCube.burst(null,true)
 })
 const pairs = get('.pair-choices')
+const extraReading=document.createElement('div')
+extraReading.className='audience-reading'
+get('.point-card').append(extraReading)
+function chooseRole(role) { state.role=role;accept({type:'role',role});refreshReadings() }
+const audienceViews=all('.audience-reading').map(host=>mountAudience(host,chooseRole))
+function refreshReadings() {
+  for (const update of audienceViews) update({area:state.area,face:current(),id:inspecting ?? selection(),role:state.role,work:state.work})
+}
 pairs.querySelector('div').innerHTML = Object.entries(w.compareLabels).map(([id, label]) =>
   '<button type="button" data-pair="' + id + '">' + label + '</button>').join('')
 const areaSelect = pick('area', w.area, Object.fromEntries(Object.entries(areas).map(([id, a]) => [id, a.label])))
@@ -309,6 +318,7 @@ function inspect(id) {
     (parent ? action('parent',w.home(areas[parent].short)) : '') +
     (id !== undefined && id !== selection() ? action('select', w.use) : '')
   if (get('.next').innerHTML !== actions) get('.next').innerHTML = actions
+  refreshReadings()
   requestAnimationFrame(thread)
 }
 
@@ -370,7 +380,8 @@ function updateEstimate() {
   const result = estimate(draft)
   for (const name of fieldKeys) {
     const input = get('[name=' + name + ']')
-    const invalid = !Number.isSafeInteger(draft[name]) || draft[name] < (name === 'pace' ? 1 : 0)
+    const n=draft[name]
+    const invalid = !Number.isFinite(n) || n>Number.MAX_SAFE_INTEGER || (name==='pace' ? n<=0 : n<0)
     input.setAttribute('aria-invalid',String(invalid))
     get('#error-' + name).textContent = invalid ? (name === 'pace' ? w.needPace : w.needAmount) : ''
   }
@@ -392,7 +403,7 @@ function updateEstimate() {
   get('[data-do=undo]').hidden = !prior
   const review = get('.active [data-square=review] .amount')
   if (review) {
-    const price = leading + w.perMonth(total)
+    const price = total===undefined ? 'Review estimate open' : leading + w.perMonth(total)
     review.textContent = labelTurns[keyOf()]?.review ? '' : price
     detailView.setCost(price)
   }
@@ -833,10 +844,10 @@ export const decisionScene = {
     const edited = Object.fromEntries(fieldKeys.map(key=>[key,!Object.is(draft[key],state.work[key])]))
     restoring = true
     try {
-      if (walkthrough?.sample()) walkthrough.close()
+    if (walkthrough?.sample()) walkthrough.close()
       if (changedFace) { detailView.close(); hideReading(); mainCube.cancel() }
       for (const key of fieldKeys) if (!edited[key]) draft[key]=snapshot.work[key]
-      Object.assign(state,{area:snapshot.area,comparison:snapshot.comparison,selections:{...snapshot.selections},
+      Object.assign(state,{area:snapshot.area,comparison:snapshot.comparison,role:snapshot.role || state.role,selections:{...snapshot.selections},
         layouts:structuredClone(snapshot.layouts),work:{...snapshot.work}})
       const previous=paths
       paths=Object.fromEntries(Object.entries(snapshot.paths).map(([area,path])=>[area,path.map((step,i)=>{
@@ -852,7 +863,7 @@ export const decisionScene = {
   describe() {
     const view=matrix(), cell=view.cells.find(c=>c.id===selection())
     return {area:state.area,comparison:keyOf(),outcomeId:selection(),outcome:cell?.title || current().label,
-      question:current().prompt,conditions:cell?.conditions || '',work:{...state.work},presenting,
+      question:current().prompt,conditions:cell?.conditions || '',work:{...state.work},presenting,persona:audiences[state.role],role:state.role,
       path:[...incoming().map(step=>areas[step.area].label),current().label],
       axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
       matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title}))}

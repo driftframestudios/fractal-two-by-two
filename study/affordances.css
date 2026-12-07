@@ -1,4 +1,8 @@
 /* The focus ring sits outside the button. Selection and disclosure stay inside. */
+#decision-stage .audience-reading { border-block-start:1px solid var(--line); margin-top:var(--s16); padding-top:var(--s8) }
+#decision-stage .audience-tabs { display:flex; gap:var(--s4); flex-wrap:wrap; margin-block:var(--s4) var(--s8) }
+#decision-stage .audience-tabs button { padding-inline:var(--s8); font-size:.9rem }
+#decision-stage .audience-tabs [aria-pressed=true]::before { content:"✓ " / "" }
 #decision-stage .edge-station { width:min(100%,27rem); justify-self:center; text-align:center }
 #decision-stage .edge-triggers, #decision-stage .native-edges, #decision-stage .edge-options,
 #decision-stage .mode-slot { display:flex; align-items:end; flex-wrap:wrap; justify-content:center; gap:var(--s8) }
