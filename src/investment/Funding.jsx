@@ -18,7 +18,7 @@ export function Funding({s,store}) {
     <p className="iw-note">The baseline uses the opening example’s pace. The pilot uses the accepted queue. The rollout scales the queue by its stated share. Required time is valued in the operating receipt. Each initiative buys the hours left uncovered.</p>
     <Segment label="Initiative to inspect" value={option} options={Object.entries(stages)} onChange={setOption}/>
     <Table caption={stages[option]+' investment · '+quantity(f.months,'months','month')} headers={['Line item','Timing','USD']} numeric={[2]} rows={[
-      ...r.lines.map(x=>[x.label,x.detail,money(x.value)]),[<strong>Known total</strong>,r.complete?'All lines priced':'Partial • '+r.missing.join(', ')+' open',<strong>{money(r.known)}</strong>]]}/>
+      ...r.lines.map(x=>[x.label,x.detail,x.value===null && x.known>0?money(x.known)+' known':money(x.value)]),[<strong>Known total</strong>,r.complete?'All lines priced':'Partial • '+r.missing.join(', ')+' open',<strong>{money(r.known)}</strong>]]}/>
     {r.workValue!==0 && <p className="iw-note">Accepted change work amounts to {paidHours(c.hours)} at {money(c.rate)} per hour. {c.funding==='funded'?'Its owner identified a separate funded allocation.':'Its charge appears once in the initiative.'}</p>}
     <Group title="Adjust funding assumptions" open><Grid>
       {field('funding.months','Comparison horizon (months)')}{field('funding.fundedHours','Review hours funded per month')}

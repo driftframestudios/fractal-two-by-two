@@ -12,13 +12,13 @@ export const stages={baseline:'Baseline',pilot:'Pilot',rollout:'Rollout'}
 // pass. Pricing the remaining hours at the corresponding stage's rate avoids a
 // blended rate that would hide the actual funding gap.
 function allocate(h,workRate,secondRate,capacity) {
-  if (h.totalHours===0) return {gap:0,extra:0}
-  const firstGap=h.hours===null||capacity===null ? null:Math.max(0,h.hours-capacity)
-  const remaining=capacity===null||h.hours===null ? null:Math.max(0,capacity-h.hours)
+  if (h.totalHours===0) return {gap:0,extra:0,knownExtra:0}
+  const firstGap=h.hours===0?0:h.hours===null||capacity===null ? null:Math.max(0,h.hours-capacity)
+  const remaining=capacity===0?0:capacity===null||h.hours===null ? null:Math.max(0,capacity-h.hours)
   const secondGap=h.secondHours===0 ? 0:remaining===null||h.secondHours===null ? null:Math.max(0,h.secondHours-remaining)
   const a=product(firstGap,workRate),b=product(secondGap,secondRate)
   const gap=h.totalHours===null||capacity===null ? null:Math.max(0,h.totalHours-capacity)
-  return {gap,extra:gap===0?0:a===null||b===null?null:a+b}
+  return {gap,extra:gap===0?0:a===null||b===null?null:a+b,knownExtra:(a??0)+(b??0)}
 }
 export function fundingComparison(work,investment) {
   const f=investment.funding, result={}
@@ -29,14 +29,14 @@ export function fundingComparison(work,investment) {
       human:base?{...investment.human,basis:'paid',unit:'perHour',entry:null,secondShare:0}:investment.human}
     const pace=investment.example==='staged-patching/v1'?16:20
     const w=base?{...work,pace}:work,h=humanWork(w,source)
-    const {gap,extra}=allocate(h,w.rate,source.human.secondRate,f.fundedHours)
+    const {gap,extra,knownExtra}=allocate(h,w.rate,source.human.secondRate,f.fundedHours)
     const c=investment.change, applies=!base && c.accepted
     const workValue=applies ? product(c.hours,c.rate):0
     const extraWork=applies && c.funding==='additional' ? workValue : 0
     const lines=[
       {label:'Implementation',value:cfg.setup,detail:'One time'},
       {label:'Training',value:cfg.training,detail:'One time'},
-      {label:'Review staffing above funded time',value:product(extra,f.months),detail:'All months'},
+      {label:'Review staffing above funded time',value:product(extra,f.months),known:product(knownExtra,f.months),detail:'All months'},
       {label:'Recurring service',value:product(cfg.recurring,f.months),detail:'All months'},
       {label:'Accepted change work',value:extraWork,detail:applies && c.funding==='funded'?'Covered by its named allocation':'One time'},
       {label:'Reserve',value:cfg.reserve,detail:'Held separately on the same horizon'}]

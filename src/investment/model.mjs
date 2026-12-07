@@ -9,7 +9,7 @@ export function quantity(value,unit,singular=unit) {
 export const paidHours = n=>quantity(n,'paid hours','paid hour')
 export function sumKnown(rows) {
   const missing=rows.filter(r=>r.value===null)
-  const known=rows.reduce((sum,r)=>sum+(r.value??0),0)
+  const known=rows.reduce((sum,r)=>sum+(r.value??r.known??0),0)
   return {known,total:missing.length ? null : known,missing:missing.map(r=>r.label),complete:!missing.length}
 }
 const sum=(...ns)=>ns.includes(null)?null:ns.reduce((a,b)=>a+b,0)
@@ -28,6 +28,7 @@ export function humanWork(work,investment) {
     batchCost:product(quotient(totalCost,o.incoming),1000),secondDemand,secondHours,secondCost,totalHours,totalCost,
     blendedCost:quotient(totalCost,demand),gap,
     status:demand===null ? 'Enter incoming requests and a review share.' : demand>0 && effective===0 ? 'Review demand needs capacity. Enter a positive effective pace.' :
+    demand>0 && h.basis==='productive' && h.utilization===null ? 'Enter the share of paid time available for review.' :
     demand>0 && effective===null ? 'Enter the review pace to estimate paid hours.' : cost===null ? 'Enter the loaded cost per paid hour.' : ''}
 }
 export function operatingReceipt(work,investment) {

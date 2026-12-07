@@ -17,6 +17,7 @@ export function initialWork():Work
 export function decodeInvestment(raw:unknown):Investment
 export function decodeWork(raw:unknown):Work
 export function acceptRack(prior:{work:Work;investment:unknown},next:Partial<Work>):{work:Work;investment:Investment}
+export function validatePair(work:unknown,investment:unknown):void
 export function normalizeEditing(work:Work,investment:Investment):{work:Work;investment:Investment}
 export function fieldError(path:string,value:unknown):string
 export function effectivePace(human:Investment['human'],work:Work):Amount
