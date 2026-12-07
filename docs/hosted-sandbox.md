@@ -37,3 +37,18 @@ The browser sends one JSON POST to `/api/workspace` with `X-Adjustable-Workspace
 Access ends exactly 24 hours after creation. Start sweeps at most 100 expired workspaces. The operator can run `node server/cleanup.mjs` with the ordinary connection settings to sweep another batch. Record the actual cleanup cadence before making any claim about when expired rows are removed.
 
 The [Workspace database proof](../.github/workflows/database-proof.yml) exercises the production HTTP API against an ephemeral MySQL 8.4 service. It provisions a limited runtime identity and observes setup resumption, cookie scope, lost replies, conflicting IDs, stale edits, a rolled-back receipt write, restart, expiry, cleanup and reset. Real hosting remains an operator check.
+
+## Package the private release
+
+Use an accepted tracked revision and a new output directory. The command reads Git source and writes two ZIPs, a manifest with each archive's source files and commands, and SHA-256 checksums.
+
+```sh
+node tools/package-host.mjs /path/to/new-release-directory REVISION
+shasum -a 256 -c SHA256SUMS
+```
+
+Run the checksum command inside the output directory. Keep the manifest and checksums with the two ZIPs. Use the setup ZIP when an operator installs the matching workspace schema. Remove setup credentials from hosting after setup. Use the ordinary ZIP for ongoing deployment and rollback. The ordinary archive builds the client and runs the receiver with the host's `PORT`. It exposes the revision and workspace schema at `/release.json`.
+
+To verify a release with an initialized disposable database, run the **Workspace database proof** workflow with the previous compatible revision. The proof extracts both ordinary packages and the setup package, builds each using the production dependencies, then boots the setup artifact. It saves a decision before the ordinary redeploy and reads it from the same workspace afterward. It opens a shared decision on the new build, follows the learning and image links and reopens the saved decision again after rolling back the application.
+
+On GoDaddy, compare `/release.json` against the manifest, open a representative shared decision and inspect its assets and learning link. Save a scenario before an ordinary redeploy and reopen it afterward from the same browser. Record the actual engine, granted schema access, artifact digest, setup result and receiving observations for the operator. Keep the previous compatible ordinary ZIP accessible. Restore earlier application source first if a release needs rollback. A database restore uses its own operator decision.
