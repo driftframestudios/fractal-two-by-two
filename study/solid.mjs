@@ -305,10 +305,14 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     if (g.capture.hasPointerCapture(g.id)) g.capture.releasePointerCapture(g.id)
     preview('y',0,0)
     cueSlice(g)
-    if (!g.move && commit) return
+    if (!g.move && commit && !g.tap) return
     suppress = g
     setTimeout(()=>{if (suppress === g) suppress=null},350)
-    if (!g.move) return
+    if (!g.move) {
+      // Touch browsers can omit the click immediately after a swipe. Activate once on release.
+      if (commit && g.tap.isConnected) g.tap.click()
+      return
+    }
     if (commit && Math.abs(g.travel) >= g.threshold) {
       const finish = g.orbit ? onOrbit : onTwist
       finish({...g.move,offset:g.angle})
@@ -331,7 +335,8 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     // Keep the original click target until the pointer actually drags.
     origin.capture.setPointerCapture(e.pointerId)
     const threshold=!orbit && e.pointerType==='mouse' ? 18 : 28
-    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY, orbit, threshold, ...origin}
+    const tap=orbit && e.pointerType==='touch' ? tile : null
+    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY, orbit, threshold, tap, ...origin}
     rig.ownerDocument.addEventListener('keydown',escapeGesture,true)
   })
   function steer(e) {
