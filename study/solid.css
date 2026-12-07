@@ -96,6 +96,14 @@
 #decision-stage .field:has(.solid:is(.steering,.rolling)) .thread,
 #decision-stage .closeup:has(.solid:is(.steering,.rolling)) .leader { visibility:hidden }
 #decision-stage .solid.steering { cursor:grabbing }
+@container (min-width:19.01rem) {
+  #decision-stage:not(.presenting,.flat) :is(.map,.zoom-box) { --slice-cursor:grab }
+  #decision-stage:not(.presenting,.flat) :is(.map,.zoom-box):has([data-slice-drag]) { --slice-cursor:grabbing; cursor:grabbing }
+  #decision-stage:not(.presenting,.flat) :is(.solid,.solid .sticker,.solid [data-edge]) { cursor:var(--slice-cursor) }
+}
+#decision-stage .sticker[data-slice-drag] { outline:3px dashed var(--face-ink); outline-offset:-6px }
+#decision-stage .slice-group [data-slice-drag] { outline:2px dashed var(--focus); outline-offset:1px }
+#decision-stage :is(.solid,.slice-group) [data-slice-drag=ready] { outline-style:solid }
 #decision-stage .mast { pointer-events:auto }
 #decision-stage .slice-tools { display:grid; gap:var(--s8); margin-top:var(--s32); max-width:100%; min-width:0 }
 #decision-stage .slice-label { font:600 .94rem/1.25 var(--display); color:var(--muted); text-align:left }

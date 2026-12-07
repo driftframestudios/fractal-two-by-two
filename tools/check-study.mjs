@@ -16,6 +16,39 @@ try {
   const click = selector => page.locator(selector + ':visible').click()
   const command = name => click('[data-do=' + name + ']')
 
+  const center=async selector=>{
+    const b=await page.locator(selector).first().boundingBox()
+    return [b.x+b.width/2,b.y+b.height/2]
+  }
+  const drag=async(x,y,dx,{dy=0,wobble,cancel=false}={})=>{
+    await page.mouse.move(x,y);await page.mouse.down()
+    if(wobble)await page.mouse.move(x+wobble[0],y+wobble[1])
+    await page.mouse.move(x+dx,y+dy,{steps:5})
+    if(cancel)await page.keyboard.press('Escape')
+    await page.mouse.up()
+  }
+  // A short row pull at the joint can start diagonally. Turn again while the labels settle.
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  const beforeSlices=page.url(),labels=()=>page.locator('.rig .tile strong').allTextContents()
+  const audit=await center('[data-square=audit]'),lead=await center('[data-square=lead]')
+  const seam=audit.map((value,i)=>(value+lead[i])/2)
+  const top=await center('.rig [data-edge=up]'),review=await center('[data-square=review]')
+  await drag(...seam,23,{dy:5,wobble:[7,10]})
+  assert.deepEqual(await labels(),['Audit a bill','Set terms','Use rules','Review together'])
+  await drag(...seam,52)
+  assert.deepEqual(await labels(),['Decision log','Approval queue','Use rules','Review together'])
+  await drag(...top,10,{dy:-65,wobble:[10,-7]})
+  assert.deepEqual((await labels()).slice(1),['Approval queue','Apply a fee','Review together'])
+  assert.equal(await page.locator('.rig [data-square=review]').getAttribute('aria-pressed'),'true')
+  const beforeEscape=await labels()
+  await drag(...seam,-62,{cancel:true})
+  assert.deepEqual(await labels(),beforeEscape)
+  assert.equal(page.url(),beforeSlices,'A slice only changes the displayed labels')
+  await page.mouse.click(...review)
+  await page.locator('.in-focus .focus-name h2').filter({hasText:'Review together'}).waitFor()
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await click('[data-return]');await click('.mast [data-reset-faces]')
+
   // Delivery also belongs to Evaluation. The route through Models must win on return.
   await command('child')
   await command('right')
@@ -54,12 +87,6 @@ try {
   // Drag an exposed side, then pull back from the empty stage before the first turn settles.
   await page.emulateMedia({reducedMotion:'no-preference'})
   await command('present')
-  const drag=async(x,y,dx,cancel=false)=>{
-    await page.mouse.move(x,y);await page.mouse.down()
-    await page.mouse.move(x+dx,y,{steps:5})
-    if(cancel)await page.keyboard.press('Escape')
-    await page.mouse.up()
-  }
   const face=page.locator('h2.showcase-title'),startOfTurn=page.url()
   const edge=await page.locator('.rig [data-edge=right]').first().boundingBox()
   await drag(edge.x+edge.width/2,edge.y+edge.height/2,-85)
@@ -70,7 +97,7 @@ try {
   assert.equal(await face.textContent(),'How quickly does an answer need to arrive?')
   await page.locator('.rig:not(.rolling)').waitFor()
   const beforeCancel=page.url()
-  await drag(picture.x+9,picture.y+11,85,true)
+  await drag(picture.x+9,picture.y+11,85,{cancel:true})
   assert.equal(page.url(),beforeCancel,'Escape cancels a background drag even when focus leaves the cube')
   await drag(picture.x+9,picture.y+11,15)
   await page.goBack()
