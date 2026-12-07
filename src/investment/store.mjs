@@ -1,7 +1,7 @@
 import {acceptRack,initialInvestment,initialWork,decodeInvestment} from './contract.mjs'
 import {operatingReceipt,bridge} from './model.mjs'
 import {fundingComparison,lenses} from './funding.mjs'
-import {candidate,example,materialErrors,presets,readPath} from './proposals.mjs'
+import {candidate,cubeEffect,example,materialErrors,presets,readPath} from './proposals.mjs'
 
 const clone=v=>structuredClone(v)
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
@@ -12,7 +12,7 @@ function localDecisionStore() {
   const listeners=new Set(),history=[]
   return {getSnapshot:()=>now,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},
     commit(commands) {
-      const {work,investment}=commands[0]
+      const {work,investment}=commands.at(-1)
       history.push(now);now={revision:now.revision+1,work,investment};listeners.forEach(fn=>fn())
     },undo(){if(!history.length)return;now={...history.pop(),revision:now.revision+1};listeners.forEach(fn=>fn())}}
 }
@@ -38,7 +38,7 @@ export function createInvestmentStore(options={}) {
     const changes=[...ops].filter(([key,value])=>!same(key.startsWith('work.')?readPath(base,key):readPath(base.investment,key),value)).map(([path,to])=>({
       path,from:path.startsWith('work.')?readPath(base,path):readPath(base.investment,path),to}))
     const fresh=accepted()
-    return {id,label,baseRevision:base.revision,stale:base.revision!==fresh.revision,
+    return {id,label,target:cubeEffect(id),baseRevision:base.revision,stale:base.revision!==fresh.revision || !same(base.work,fresh.work) || !same(base.investment,fresh.investment),
       ...project(next),changes,raw:{...raw},errors:validErrors,base:project(base),full:presets[id]?.kind==='Full example'}
   }
   function publish() {
@@ -48,10 +48,11 @@ export function createInvestmentStore(options={}) {
     listeners.forEach(fn=>fn())
   }
   const unsub=decision.subscribe(publish)
-  function write(next,label) {
+  function write(next,label,commands=[]) {
     const prior=accepted()
-    if(same([prior.work,prior.investment],[next.work,next.investment])) return false
-    decision.commit([{type:'financials',work:next.work,investment:next.investment}],label)
+    if(!commands.length && same([prior.work,prior.investment],[next.work,next.investment])) return false
+    const result=decision.commit([...commands,{type:'financials',work:next.work,investment:next.investment}],label)
+    if(result?.ok===false)throw new Error(result.error?.message??'The decision could not accept this change.')
     canUndo=true
     return true
   }
@@ -81,6 +82,11 @@ export function createInvestmentStore(options={}) {
       else {delete pending.errors[path];pending.ops.set(path,value)}
       notice='';publish()
     },
+    editMany(entries,label='Edit scenario assumptions') {
+      if(!pending)begin('custom',label)
+      for(const [path,v] of entries){pending.ops.set(path,v);delete pending.raw[path];delete pending.errors[path]}
+      notice='';publish()
+    },
     stage(id) {
       if(!Object.hasOwn(presets,id) || pending)return false
       const p=presets[id];begin(id,p.label)
@@ -91,10 +97,12 @@ export function createInvestmentStore(options={}) {
     apply() {
       const p=preview()
       if(!p || p.stale || Object.keys(p.errors).length)return false
-      if(viewLens) p.investment.lens=viewLens
+      const held=pending
       pending=null
-      const changed=write(p,p.label)
-      viewLens=null;notice=changed?'Changes applied to the scenario.':'The accepted assumptions are unchanged.'
+      let changed
+      try {changed=write(p,p.label,p.target?.commands??[])} catch(error) {pending=held;notice=error.message;publish();return false}
+      if(p.full)viewLens=null
+      notice=changed?'Changes applied to the scenario.':'The accepted assumptions are unchanged.'
       publish();return true
     },
     cancel(){pending=null;notice='Preview canceled. The accepted scenario is unchanged.';publish()},
