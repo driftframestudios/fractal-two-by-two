@@ -4,7 +4,7 @@
 
 Start with a question a team can use on a call. **If AI drafts the answer, who checks it?** On the floating cube, select **Review together**. The explanation pairs an engineering choice with the work it creates. Open **Human work**, change the pace from 20 to 16 reviews per paid hour and watch the monthly estimate move from about $50,000 to $62,500. The team can now ask whether the extra 125 hours are available. The [worked example](decision-brief.md#human-work-calculator) shows the inputs.
 
-The first implementation follows that choice into model strategy, offers a terminal architecture and returns to the point of departure. Business leadership and AI engineering can read the same case together. The [cube map](cube-experience.md) gives every decision area a home and a direct selector. The [interaction study](../study/index.html) explores turning, inspecting, estimating and presenting. The sections below describe the product to build.
+A visitor can follow that choice into model strategy, inspect an architecture and return to the originating square. Business leadership and AI engineering can read the same case together. The [cube map](cube-experience.md) shows how the areas connect. [View links](view-links.md) let a colleague open the same reading on another screen.
 
 ## One decision, several levels of detail
 

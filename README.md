@@ -56,4 +56,4 @@ The [maintainer runbook](docs/maintainer-runbook.md#check-the-build) explains th
 - [How the cube turns and opens](docs/cube-experience.md) · [How to read an estimate](docs/decision-brief.md)
 - [Learning and glossary](docs/learning-and-glossary.md) · [Renderer and code choices](docs/research/architecture.md)
 - [Type and writing](docs/research/typography.md) · [Color and controls](docs/research/visual-direction.md)
-- [Planned work](docs/backlog.md) · [Working guidance](AGENTS.md) · [Maintainer runbook](docs/maintainer-runbook.md)
+- [Implementation and verification](docs/backlog.md) · [Working guidance](AGENTS.md) · [Maintainer runbook](docs/maintainer-runbook.md)

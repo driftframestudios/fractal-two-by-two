@@ -1,8 +1,6 @@
-# Implementation sequence
+# Implementation and verification
 
-The [working study](../README.md#try-a-decision) demonstrates the cube, the Guide, Showcase, method comparisons and review estimates. The issues below carry those choices into the production application. Each issue owns its acceptance example and prerequisites.
-
-Start with [#2](https://github.com/driftframestudios/fractal-two-by-two/issues/2). Give the opening decision stable IDs and a typed command model. The production build in [#3](https://github.com/driftframestudios/fractal-two-by-two/issues/3) can proceed alongside it. Once both are ready, the face controls and shared links can use the same accepted scenario. The [product direction](decision-engine.md) explains how the later work fits together.
+[Try the cube](../README.md#try-a-decision) to inspect a choice, price the work, or share a view. The issues below record each capability, its prerequisites and the example used to verify it. See [open issues](https://github.com/driftframestudios/fractal-two-by-two/issues?q=is%3Aissue+is%3Aopen) for checks still awaiting evidence.
 
 ## Make a decision on a shared screen
 
@@ -10,6 +8,7 @@ Start with [#2](https://github.com/driftframestudios/fractal-two-by-two/issues/2
 - [Load a usable first decision on mobile and make the build reproducible](https://github.com/driftframestudios/fractal-two-by-two/issues/3)
 - [Put decision controls on the cube](https://github.com/driftframestudios/fractal-two-by-two/issues/4)
 - [Reopen a shared decision with its selected path and assumptions](https://github.com/driftframestudios/fractal-two-by-two/issues/5)
+- [Open the same view on another screen](https://github.com/driftframestudios/fractal-two-by-two/issues/43) · [View addresses and sharing](view-links.md)
 - [Preview a choice and explain it to business and engineering audiences](https://github.com/driftframestudios/fractal-two-by-two/issues/6)
 - [Compare rules, traditional machine learning and generative AI where work happens](https://github.com/driftframestudios/fractal-two-by-two/issues/29)
 - [Calculate monthly cost and human verification](https://github.com/driftframestudios/fractal-two-by-two/issues/7)
@@ -46,4 +45,4 @@ Start with [#2](https://github.com/driftframestudios/fractal-two-by-two/issues/2
 - [Implement the 24-hour hosted scenario sandbox](https://github.com/driftframestudios/fractal-two-by-two/issues/24)
 - [Verify a repeatable hosted release](https://github.com/driftframestudios/fractal-two-by-two/issues/25)
 
-Visual refinement can start with the first interactive face. Storage and documentation can proceed as soon as their inputs are available. The [runbook](maintainer-runbook.md) links the source precedents, interaction checks and host verification.
+The [runbook](maintainer-runbook.md) links the source precedents, interaction checks and host verification.
