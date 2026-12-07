@@ -57,7 +57,7 @@
 }
 #decision-stage .plane.right .edge-word { transform:translate(-50%,-50%) rotate(90deg) scaleY(2.45) }
 #decision-stage .departing {
-  display:flex; align-items:flex-end; position:absolute; inset:0; border-radius:inherit; background:var(--paint);
+  display:flex; align-items:flex-end; position:absolute; inset:0; border-radius:inherit; background:var(--paint); pointer-events:none;
   color:var(--face-ink); padding:8%; font:660 clamp(.95rem,2.2cqi,1.5rem)/1.1 var(--display);
 }
 #decision-stage .solid .sticker {
@@ -97,6 +97,11 @@
 #decision-stage .closeup:has(.solid:is(.steering,.rolling)) .leader { visibility:hidden }
 #decision-stage .solid.steering { cursor:grabbing }
 @container (min-width:19.01rem) {
+  /* A swipe starting on a 3D piece turns its row or column. The margin and shallow reading still scroll. */
+  #decision-stage:not(.presenting,.flat) .solid:not(.method-panel),
+  #decision-stage:not(.presenting,.flat) .solid:not(.method-panel) :is(.sticker,[data-edge]) { touch-action:pinch-zoom }
+  /* During a turn an isometric corner can extend beyond the rig. Its plane still needs to receive the next press. */
+  #decision-stage:not(.presenting,.flat) .solid.rolling:not(.method-panel) .plane { pointer-events:auto; cursor:grab }
   #decision-stage:not(.presenting,.flat) :is(.map,.zoom-box) { --slice-cursor:grab }
   #decision-stage:not(.presenting,.flat) :is(.map,.zoom-box):has([data-slice-drag]) { --slice-cursor:grabbing; cursor:grabbing }
   #decision-stage:not(.presenting,.flat) :is(.solid,.solid .sticker,.solid [data-edge]) { cursor:var(--slice-cursor) }
@@ -141,6 +146,10 @@
 #decision-stage .point-path button { padding-inline:var(--s12); text-align:left; line-height:1.22 }
 #decision-stage .return-tools { max-width:29%; justify-content:flex-start }
 #decision-stage .return-tools button { line-height:1.18 }
+/* A mixed slice clears both checks. Keep their shared space so the toolbar can't rewrap and move the cube. */
+#decision-stage .point-mode:not(:has([aria-pressed=true])) button:first-child::before {
+  content:"✓ " / ""; font-weight:750; visibility:hidden;
+}
 #decision-stage .implementation { margin:var(--s12) 0; font:580 1rem/1.23 var(--display); color:var(--ink) }
 #decision-stage .point-card h3 { font-size:1.5rem }
 #decision-stage .inspection { align-items:start }
