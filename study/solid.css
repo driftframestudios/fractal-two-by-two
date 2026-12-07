@@ -1,0 +1,197 @@
+/* Each transform lives on a separate node. Clipping or compositing a 3D parent flattens its pieces. */
+#decision-stage .solid {
+  --joint:clamp(2px,.32cqi,4px); --radius:calc(var(--size) * .025);
+  --half:calc(var(--size) / 4 - var(--joint) / 2);
+  --shell:#101b30; --scale:1;
+  position:relative; width:var(--size); height:var(--size);
+  --camera:rotateX(var(--tilt)) rotateY(var(--yaw)) scale3d(var(--scale),var(--scale),var(--scale));
+  transform:var(--camera);
+  user-select:none; -webkit-user-select:none;
+}
+#decision-stage :is(.solid,.cubie,.block) { transform-style:preserve-3d }
+#decision-stage .solid.separated { --scale:.82 }
+#decision-stage .cubie { position:absolute; inset:0; pointer-events:none }
+#decision-stage .block { position:absolute; inset:calc(25% + var(--joint) / 2); transform:var(--offset) }
+#decision-stage .plane {
+  position:absolute; inset:0; background:var(--shell);
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  border-radius:var(--radius);
+}
+#decision-stage .plane.front { transform:translateZ(var(--half)) }
+#decision-stage .plane.back { transform:rotateY(180deg) translateZ(var(--half)) }
+#decision-stage .plane.top { transform:rotateX(90deg) translateZ(var(--half)) }
+#decision-stage .plane.bottom { transform:rotateX(-90deg) translateZ(var(--half)) }
+#decision-stage .plane.left { transform:rotateY(-90deg) translateZ(var(--half)) }
+#decision-stage .plane.right { transform:rotateY(90deg) translateZ(var(--half)) }
+/* Some software capture paths flatten nested transforms. At rest each visible
+   plane carries its complete projection, including the camera and piece offset. */
+@container (min-width:19.01rem) {
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling) { transform:none }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .block { transform:none }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane:is(.bottom,.back,.left) { visibility:hidden }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane.front {
+    transform:var(--camera) var(--offset) translateZ(var(--half)); z-index:3;
+  }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane.top {
+    transform:var(--camera) var(--offset) rotateX(90deg) translateZ(var(--half)); z-index:2;
+  }
+  #decision-stage:not(.flat) .solid:not(.steering,.rolling) .plane.right {
+    transform:var(--camera) var(--offset) rotateY(90deg) translateZ(var(--half)); z-index:2;
+  }
+}
+#decision-stage .plane.inside {
+  background:radial-gradient(circle at center,#293850 0 14%,#182437 14% 22%,#27364c 22% 24%,#111c31 25% 100%);
+  box-shadow:inset 0 0 0 2px #3a4960,inset 0 0 15px #050b18;
+}
+#decision-stage .plane.exterior:not(.front) {
+  background:linear-gradient(140deg,#ffffff0a,transparent),color-mix(in srgb,var(--paint) 69%,var(--shell));
+  box-shadow:inset 0 0 0 1px #0611228c,inset 0 2px 0 #ffffff35;
+}
+#decision-stage .plane.exterior.top { background:linear-gradient(160deg,#ffffff20,transparent),color-mix(in srgb,var(--paint) 87%,var(--shell)) }
+#decision-stage .plane[data-edge] { pointer-events:auto; cursor:pointer }
+#decision-stage .edge-word {
+  position:absolute; left:50%; top:50%; color:var(--on-dark); background:var(--on-light);
+  white-space:nowrap; pointer-events:none; padding:.22em .5em; border-radius:3px;
+  font:630 clamp(.83rem,1.45cqi,1.05rem)/1.2 var(--display); font-stretch:90%;
+  transform:translate(-50%,-50%) scaleY(3.2);
+}
+#decision-stage .plane.right .edge-word { transform:translate(-50%,-50%) rotate(90deg) scaleY(2.45) }
+#decision-stage .departing {
+  display:flex; align-items:flex-end; position:absolute; inset:0; border-radius:inherit; background:var(--paint);
+  color:var(--face-ink); padding:8%; font:660 clamp(.95rem,2.2cqi,1.5rem)/1.1 var(--display);
+}
+#decision-stage .solid .sticker {
+  position:absolute; inset:0; width:100%; height:100%; min-inline-size:0; min-block-size:0; max-width:100%;
+  border-radius:var(--radius); pointer-events:auto; text-align:left; display:flex; flex-direction:column;
+  align-items:flex-start; justify-content:flex-end; gap:0; padding:clamp(9px,1.35cqi,19px);
+  box-shadow:inset 0 2px 1px #ffffff4d,inset 0 -3px 2px #040e2325,inset 0 0 0 1px #0b183324;
+  touch-action:pan-y pinch-zoom; -webkit-tap-highlight-color:transparent;
+}
+#decision-stage .sticker > * { pointer-events:none }
+#decision-stage .sticker strong { max-width:100%; font-stretch:90%; line-height:1.09; text-wrap:balance }
+#decision-stage .sticker.long strong { font-size:clamp(.96rem,1.9cqi,1.35rem) }
+#decision-stage .sticker.longer strong { font-size:clamp(.92rem,1.77cqi,1.23rem) }
+#decision-stage .sticker .wire-origin { position:absolute; height:0; width:0; right:4px; top:48% }
+#decision-stage .solid .pin.tracking, #decision-stage .solid .tile:hover { box-shadow:inset 0 0 0 3px var(--face-ink),inset 0 0 0 5px var(--paint) }
+#decision-stage .solid .pin .art { width:21%; height:6%; background:currentColor; border-radius:0; opacity:.6; clip-path:none; box-shadow:none }
+#decision-stage .solid .pin.coral .art { width:6%; height:19% }
+#decision-stage .solid .pin.cobalt .art { width:32%; background:linear-gradient(90deg,currentColor 28%,transparent 28% 43%,currentColor 43%) }
+#decision-stage .solid .pin.tiffany .art { width:16%; height:16%; background:none; border:3px solid currentColor }
+#decision-stage .facet-label {
+  align-self:stretch; margin-bottom:auto; font:560 clamp(.79rem,1.27cqi,.95rem)/1.1 var(--display);
+  font-stretch:90%; text-wrap:balance; color:inherit;
+}
+#decision-stage .sticker[aria-pressed=true] .facet-label { padding-right:1.3rem }
+#decision-stage .solid:is(.steering,.rolling) :is(.sticker,.plane) { pointer-events:none }
+#decision-stage .field:has(.solid:is(.steering,.rolling)) .thread,
+#decision-stage .closeup:has(.solid:is(.steering,.rolling)) .leader { visibility:hidden }
+#decision-stage .solid.steering { cursor:grabbing }
+#decision-stage .mast { pointer-events:auto }
+#decision-stage .slice-tools { display:grid; gap:var(--s8); margin-top:var(--s32); max-width:100%; min-width:0 }
+#decision-stage .slice-label { font:600 .94rem/1.25 var(--display); color:var(--muted); text-align:left }
+#decision-stage .slice-group { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s8) }
+#decision-stage .slice-tools button {
+  display:flex; align-items:center; justify-content:center; gap:var(--s8);
+  padding:var(--s8); font:570 .93rem/1.12 var(--display); color:var(--ink);
+  border-color:color-mix(in srgb,var(--line) 50%,var(--stage));
+}
+#decision-stage .slice-tools button:hover { border-color:var(--link) }
+#decision-stage .slice-group button { flex-direction:column; min-width:0 }
+#decision-stage .slice-group i {
+  display:block; flex:none; width:21px; height:21px; border-radius:2px;
+  background:linear-gradient(90deg,transparent 44%,var(--panel) 44% 56%,transparent 56%),
+    linear-gradient(var(--link) 44%,var(--panel) 44% 56%,color-mix(in srgb,var(--muted) 43%,var(--panel)) 56%);
+}
+#decision-stage .slice-group [data-slice=bottom] i { transform:rotate(180deg) }
+#decision-stage .slice-group [data-slice=left] i { transform:rotate(-90deg) }
+#decision-stage .slice-group [data-slice=right] i { transform:rotate(90deg) }
+#decision-stage .piece-tools { display:flex; justify-content:center; flex-wrap:wrap; gap:var(--s8) }
+#decision-stage .piece-tools button { flex:auto }
+#decision-stage .piece-tools [aria-pressed=true] { background:var(--ink); color:var(--stage) }
+#decision-stage .space {
+  --size:min(32cqi,360px); --yaw:-19deg; --tilt:-11deg;
+  display:grid; justify-items:center; gap:var(--s16); padding:var(--s16) 0; min-width:0; align-self:start;
+}
+#decision-stage .zoom-box { display:grid; place-items:center; width:calc(var(--size) * 1.32); height:calc(var(--size) * 1.29) }
+#decision-stage .space .slice-tools { margin:0; width:94% }
+#decision-stage .space .slice-label { text-align:center }
+#decision-stage .space .slice-group { grid-template-columns:repeat(4,minmax(0,1fr)) }
+#decision-stage .space .piece-tools button { flex:initial; padding-inline:var(--s16) }
+#decision-stage .pin-state { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:var(--s8) }
+#decision-stage .pin-state button { padding:var(--s8); font-size:.9rem; color:var(--link); min-height:var(--hit) }
+#decision-stage .point-path, #decision-stage .return-tools { display:flex; flex-wrap:wrap; gap:var(--s8) }
+#decision-stage .point-path button { padding-inline:var(--s12); text-align:left; line-height:1.22 }
+#decision-stage .return-tools { max-width:29%; justify-content:flex-start }
+#decision-stage .return-tools button { line-height:1.18 }
+#decision-stage .implementation { margin:var(--s12) 0; font:580 1rem/1.23 var(--display); color:var(--ink) }
+#decision-stage .point-card h3 { font-size:1.5rem }
+#decision-stage .inspection { align-items:start }
+#decision-stage .parked { padding-top:var(--s48) }
+#decision-stage .point-card { margin-top:var(--s24); min-width:0; width:100% }
+#decision-stage .point-card details { margin-top:var(--s8) }
+#decision-stage .parked button { max-width:100% }
+#decision-stage :is(.point-card,.method-reading,.rack-notes) a { overflow-wrap:anywhere }
+#decision-stage .point-card details a { display:block; margin-block:var(--s8) }
+#decision-stage .solid.flat, #decision-stage.flat .solid { transform:none; transition:none }
+#decision-stage.flat .solid .block { transform:none !important; position:relative; inset:auto }
+#decision-stage.flat .solid .cubie:not(.fore),
+#decision-stage.flat .plane:not(.front), #decision-stage.flat .slice-tools { display:none }
+#decision-stage.flat .solid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:var(--joint) }
+#decision-stage.flat .cubie, #decision-stage.flat .block { position:relative; width:100%; height:100% }
+#decision-stage.flat .plane.front { transform:none }
+#decision-stage.flat .zoom-box { width:var(--size); height:var(--size) }
+#decision-stage[data-theme=contrast] .plane.exterior:not(.front) { background:var(--stage); box-shadow:inset 0 0 0 2px var(--ink) }
+#decision-stage[data-theme=contrast] .slice-group i { outline:1px solid var(--ink) }
+#decision-stage[data-theme=contrast] .slice-tools button { border-color:var(--ink) }
+@container (max-width:905px) {
+  #decision-stage .field { grid-template-areas:"topic" "title" "picture" "turns" "note" }
+  #decision-stage .mast { display:contents }
+  #decision-stage .mast .topic { grid-area:topic; text-align:center; padding-block:var(--s8) }
+  #decision-stage .mast h2 { grid-area:title; text-align:center; margin-top:0 }
+  #decision-stage .world { grid-area:picture }
+  #decision-stage .field aside { grid-area:note }
+  #decision-stage .mast .slice-tools { grid-area:turns; margin:0 auto var(--s16); width:min(100%,450px) }
+  #decision-stage .slice-group { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  #decision-stage .slice-label { text-align:center }
+  #decision-stage .piece-tools button { flex:initial; padding-inline:var(--s16) }
+  #decision-stage .space { --size:min(68cqi,354px); padding-top:var(--s8) }
+  #decision-stage .space .slice-tools { width:min(90cqi,460px) }
+  #decision-stage .parked { padding:var(--s16) 0 }
+  #decision-stage .return-tools { max-width:100%; justify-content:center }
+  #decision-stage .point-card { margin-top:0 }
+  #decision-stage .slice-group button { gap:var(--s4); padding:var(--s8) var(--s4) }
+}
+@container (max-width:560px) {
+  #decision-stage .space { --size:min(76cqi,276px); --yaw:-10deg; --tilt:-8deg }
+  #decision-stage .zoom-box { width:calc(var(--size) * 1.17); height:calc(var(--size) * 1.18) }
+  #decision-stage .solid .sticker { padding:var(--s8) }
+  #decision-stage .solid .pin strong { font-size:clamp(1rem,4.7cqi,1.23rem) }
+  #decision-stage .solid .long strong, #decision-stage .solid .longer strong { font-size:.97rem }
+  #decision-stage .edge-word { display:none }
+  #decision-stage .solid .pin .art { height:5%; width:22% }
+  #decision-stage .slice-tools button { font-size:.88rem }
+  #decision-stage .sticker .facet-label { font-size:.8rem }
+  #decision-stage .solid [aria-pressed=true] .facet-label { padding-inline-end:1.1rem }
+  #decision-stage .closeup h2 { font-size:1.5rem }
+  #decision-stage .return-tools { flex-wrap:wrap }
+  #decision-stage .return-tools button { font-size:.94rem }
+}
+@container (max-width:19rem) {
+  #decision-stage .solid, #decision-stage .zoom-box, #decision-stage .space {
+    width:100%; max-width:100%; height:auto; aspect-ratio:auto; transform:none; display:grid;
+    grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:var(--s8);
+  }
+  #decision-stage .solid .cubie:not(.fore),#decision-stage .plane:not(.front),#decision-stage .slice-tools,
+  #decision-stage .solid .pin .art { display:none }
+  #decision-stage .solid .cubie.fore,#decision-stage .solid .block,#decision-stage .solid .plane.active,
+  #decision-stage .solid .sticker {
+    position:relative; inset:auto; height:auto; width:100%; transform:none !important; min-width:0;
+  }
+  #decision-stage .pin[aria-pressed=true]::after { position:static; order:-1 }
+  #decision-stage .sticker .facet-label { margin-bottom:var(--s8) }
+  #decision-stage .solid .sticker { touch-action:auto }
+}
+@media (forced-colors:active) {
+  #decision-stage .plane.exterior { border:1px solid CanvasText }
+  #decision-stage .solid .sticker[aria-pressed=true] { border:4px double Highlight }
+}

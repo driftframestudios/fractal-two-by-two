@@ -1,0 +1,111 @@
+#decision-stage.in-focus .field { display:none }
+#decision-stage .closeup { padding:var(--s16) clamp(var(--s12),3cqi,var(--s32)) var(--s24); overflow:clip }
+#decision-stage .close-top {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--s16);
+}
+#decision-stage .focus-name { text-align:center }
+#decision-stage .closeup h2 { margin-top:var(--s4); font-size:clamp(1.5rem,3.5cqi,2.4rem) }
+#decision-stage .point-mode { display:flex; flex-wrap:wrap; gap:var(--s4) }
+#decision-stage .point-mode button { padding-inline:var(--s12) }
+#decision-stage :is(.point-mode,.method-bank,.lenses) [aria-pressed=true] { color:var(--stage); background:var(--ink); border-color:var(--ink) }
+#decision-stage .inspection {
+  display:grid; grid-template-columns:17% 52% 31%; align-items:center; position:relative;
+  background:radial-gradient(ellipse at 44% 48%,color-mix(in srgb,var(--selection) 19%,transparent),transparent 63%);
+}
+#decision-stage .parked { display:grid; justify-items:start; gap:var(--s12) }
+#decision-stage .closeup small { color:var(--link); font:550 1rem/1.3 var(--display) }
+#decision-stage .parked button {
+  display:flex; align-items:center; gap:var(--s16); border-color:transparent; padding:var(--s8) var(--s4);
+  text-align:start; line-height:1.2; color:var(--muted); background:transparent; min-height:64px;
+}
+#decision-stage .parked i {
+  position:relative; flex:none; width:32px; height:32px; background:var(--paint); border-radius:3px;
+  opacity:.66; transform:skewY(6deg); transition:opacity .2s,translate .2s;
+}
+#decision-stage .parked i::before, #decision-stage .parked i::after { content:""; position:absolute; background:inherit }
+#decision-stage .parked i::before { left:0; right:0; height:8px; top:-8px; transform-origin:bottom; transform:skewX(-46deg); filter:brightness(1.14) }
+#decision-stage .parked i::after { width:8px; right:-8px; top:0; bottom:0; transform-origin:left; transform:skewY(-44deg); filter:brightness(.72) }
+#decision-stage .parked button:is(:hover,:focus-visible) i { opacity:1; translate:0 -4px }
+#decision-stage .parked button:is(:hover,:focus-visible) { color:var(--ink); border-color:var(--line) }
+#decision-stage .pin {
+  display:flex; align-items:flex-end; position:relative; text-align:start; padding:clamp(10px,1.5cqi,20px);
+  width:100%; min-width:0; border-radius:2px; font:670 clamp(1rem,2.1cqi,1.55rem)/1.08 var(--display);
+  border:0; color:var(--face-ink); background:var(--paint); font-stretch:90%;
+  transition:transform .22s cubic-bezier(.18,.82,.24,1.18);
+}
+#decision-stage .pin.tracking { box-shadow:inset 0 0 0 3px var(--face-ink) }
+#decision-stage .pin[aria-pressed=true]::after {
+  content:"✓" / ""; position:absolute; top:6%; right:9%; font:720 1.25rem var(--display);
+}
+#decision-stage .pin:focus-visible { outline:3px solid var(--face-ink); outline-offset:-7px }
+#decision-stage .rack-notes { max-width:62ch; margin-top:var(--s12) }
+#decision-stage .rack-notes p { margin:var(--s8) 0 }
+#decision-stage .rack-notes a { color:var(--link) }
+#decision-stage .space .conditions { text-align:center; margin:0; color:var(--ink); font-size:1rem }
+#decision-stage .leader { position:absolute; width:100%; height:100%; inset:0; pointer-events:none; color:var(--ink) }
+#decision-stage .leader path { stroke:currentColor; stroke-width:1.3; opacity:.85; filter:drop-shadow(0 1px 2px #0a1120) }
+#decision-stage .leader circle { fill:var(--ink) }
+#decision-stage .closeup.opening .leader { visibility:hidden }
+#decision-stage .point-card {
+  align-self:start; margin-top:var(--s32); position:relative; background:var(--panel); padding:var(--s16); border-inline-start:3px solid var(--link);
+}
+#decision-stage .point-card h3,#decision-stage .method-reading h3 { font:680 1.4rem/1.15 var(--display); margin-block:var(--s8) }
+#decision-stage :is(.point-card,.method-reading) p { color:var(--muted); margin-block:var(--s8); line-height:1.48 }
+#decision-stage :is(.point-card,.method-reading) a { color:var(--link); text-underline-offset:3px }
+#decision-stage :is(.point-card,.method-reading) h4 { font:620 1rem/1.25 var(--display); margin:var(--s16) 0 var(--s4) }
+#decision-stage .point-cost { font:650 1.1rem/1.4 var(--display); font-variant-numeric:tabular-nums; color:var(--link) }
+#decision-stage .point-path:not(:empty) { margin-top:var(--s12) }
+#decision-stage .point-card summary { padding-inline:0 }
+#decision-stage .lenses { display:flex; flex-wrap:wrap; gap:var(--s8); margin-block:var(--s12) }
+#decision-stage .lenses button { padding:var(--s8) var(--s12) }
+#decision-stage .data-example strong { color:var(--link) }
+#decision-stage .method-layout { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap:var(--s24); padding-top:var(--s12) }
+#decision-stage .method-index { min-width:0 }
+#decision-stage .method-filter { margin:var(--s4) 0 var(--s12) }
+#decision-stage .method-bank { display:flex; align-content:start; flex-wrap:wrap; gap:var(--s8) }
+#decision-stage .method-bank button { font-size:.95rem; padding-inline:var(--s12) }
+#decision-stage .method-reading { max-width:60ch; border-left:3px solid var(--link); padding-left:var(--s16) }
+#decision-stage .method-reading h3 { margin-top:0 }
+#decision-stage .method-current { display:none }
+#decision-stage .method-shelf[open] .method-current { display:inline }
+#decision-stage .method-shelf[open] .method-current::before { content:" · " }
+#decision-stage[data-theme=contrast] .pin { background:var(--panel); border:1px solid var(--ink); color:var(--ink); --face-ink:var(--ink) }
+@container (max-width:905px) {
+  #decision-stage .close-top { justify-content:center }
+  #decision-stage .leader { display:none }
+  #decision-stage .inspection { grid-template-columns:minmax(0,1fr); justify-items:center; gap:var(--s12) }
+
+  #decision-stage .parked { order:3; display:flex; justify-content:center; flex-wrap:wrap; gap:var(--s8) }
+  #decision-stage .parked small { width:100%; text-align:center }
+  #decision-stage .parked button { width:min(27cqi,9rem); padding:var(--s4); flex-direction:column; align-items:center; text-align:center; font-size:.95rem; gap:var(--s8) }
+  #decision-stage .parked i { width:24px; height:24px }
+  #decision-stage .point-card { width:min(100%,35rem); margin-top:0 }
+  #decision-stage:not(.presenting) .space { display:contents }
+  #decision-stage .space .slice-tools { order:2 }
+  #decision-stage .point-card { order:1 }
+  #decision-stage .space .conditions { background:var(--stage); z-index:1; padding:var(--s4) }
+}
+@container (max-width:650px) {
+  #decision-stage .focus-name { width:100%; order:-1 }
+  #decision-stage .close-top { gap:var(--s8) }
+  #decision-stage .method-layout { grid-template-columns:minmax(0,1fr); gap:var(--s16) }
+  #decision-stage .method-bank { flex-wrap:nowrap; overflow-x:auto; padding:var(--s8) }
+  #decision-stage .method-bank button { flex:none; max-width:min(70cqi,15rem) }
+  #decision-stage .point-mode button { padding-inline:var(--s8) }
+
+}
+@container (max-width:19rem) {
+  #decision-stage .method-bank { display:grid; grid-template-columns:minmax(0,1fr); overflow:visible; padding:var(--s4) 0 }
+  #decision-stage .method-bank button { max-width:100%; width:100%; padding-inline:var(--s8) }
+}
+@media (forced-colors:active) {
+  #decision-stage .pin.tracking { border:3px double Highlight }
+  #decision-stage :is(.point-mode,.method-bank,.lenses) [aria-pressed=true] { border:3px double Highlight }
+}
+#decision-stage .brand b { margin:0; width:34px; height:34px; background:url('./icon.svg') center / contain no-repeat; box-shadow:none; border-radius:0 }
+#decision-stage .in-focus .grips { display:none }
+@container(max-width:400px) {
+  #decision-stage .brand { font-size:1rem; gap:var(--s4) }
+  #decision-stage .brand b { width:28px; height:28px }
+  #decision-stage header .tools button { padding-inline:var(--s8) }
+}

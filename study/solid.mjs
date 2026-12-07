@@ -1,0 +1,333 @@
+// Camera coordinates use right, down and toward the viewer as their positive axes.
+const directions = ['front','right','back','left','top','bottom']
+const normals = [[0,0,1],[1,0,0],[0,0,-1],[-1,0,0],[0,-1,0],[0,1,0]]
+const quarters = {top:['y',-1],bottom:['y',1],left:['x',-1],right:['x',1]}
+const cubeWords = {
+  slice:'Turn a slice', together:'Reassemble', apart:'Separate', reset:'Reset labels',
+  top:'Top row', bottom:'Bottom row', left:'Left column', right:'Right column',
+  close:'Close up the pieces', open:'Separate the pieces to see the inside',
+  change:'Turn the slice to change the labels',
+}
+const signs = [-1,1]
+const spaces = [1,-1].flatMap(z=>signs.flatMap(y=>signs.map(x=>[x,y,z])))
+const positionOf = ([x,y,z]) => (z === 1 ? 0 : 4) + (y === 1 ? 2 : 0) + (x === 1 ? 1 : 0)
+const includesPiece = (pos,axis,band) => !band || pos[axis === 'x' ? 0 : 1] === band
+const withoutMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function quarterTurn([x,y,z], axis, sign) {
+  return axis === 'x' ? [x,-sign*z,sign*y] : [sign*z,y,-sign*x]
+}
+
+export function sliceTurn(band, sign=1) {
+  const [axis,side] = quarters[band]
+  return {axis,side,sign,band}
+}
+
+// A label stays attached to its decision through a change of layout.
+export function rollLabels(items, labelsById, move, period) {
+  const next = {...labelsById}
+  for (const [i,item] of items.entries()) {
+    if (includesPiece(spaces[i],move.axis,move.side)) {
+      next[item.id] = ((labelsById[item.id] || 0) + move.sign + period) % period
+    }
+  }
+  return next
+}
+
+export function sliceControls() {
+  return '<div class="slice-tools" role="group" aria-label="' + cubeWords.slice + '">' +
+    '<span class="slice-label">' + cubeWords.slice + '</span><div class="slice-group">' +
+    Object.keys(quarters).map(key => '<button type="button" data-slice="' + key + '" aria-description="' + cubeWords.change +
+      '"><i aria-hidden="true"></i>' + cubeWords[key] + '</button>').join('') + '</div>' +
+    '<div class="piece-tools"><button type="button" data-split aria-pressed="false">' + cubeWords.apart +
+    '</button><button type="button" data-reset-faces hidden>' + cubeWords.reset + '</button></div></div>'
+}
+
+function rotateBy(pos,move) {
+  if (move.axis === 'diagonal') return [pos[1],pos[0],-pos[2]]
+  const once = quarterTurn(pos,move.axis,move.sign)
+  return move.half ? quarterTurn(once,move.axis,move.sign) : once
+}
+const rotation = (axis,angle) => axis === 'diagonal' ? 'rotate3d(1,1,0,' + angle + 'deg)' :
+  'rotate' + axis.toUpperCase() + '(' + angle + 'deg)'
+
+function makePiece(pos,index) {
+  const el = document.createElement('div')
+  el.className = 'cubie'
+  el.dataset.piece = String(index)
+  el.innerHTML = '<div class="block">' + directions.map(dir => '<div class="plane ' + dir + '"></div>').join('') + '</div>'
+  const body = el.firstElementChild
+  return {el,body,sides:[...body.children],pos}
+}
+
+export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, onOrbit}) {
+  const root = rig.closest('#decision-stage')
+  const flat = () => root.classList.contains('flat') || root.clientWidth <= 19 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const pieces = spaces.map(makePiece)
+  const splitButton = controls.querySelector('[data-split]')
+  const reset = controls.querySelector('[data-reset-faces]')
+  const live = root.querySelector('[role=status]')
+  let open = false, batch = [], gesture, suppress, model = [], neighbors = {}
+  rig.classList.add('solid')
+  rig.append(...pieces.map(p=>p.el))
+  const bodyTranslation = (pos,spread) => 'translate3d(' + pos.map(v=>'calc(var(--size) * ' + (v*(spread ? .344 : .25)) + ')').join(',') + ')'
+  const active = p=>p.pos[2] === 1
+  function locate(p) {
+    p.el.dataset.location = p.pos.join(',')
+    p.el.classList.toggle('fore',active(p))
+    const [x,y,z] = p.pos
+    // With the camera above and to the right, the upper right front piece is nearest.
+    p.el.style.zIndex = 4 + 2*z + x + (1-y)/2
+    p.body.style.setProperty('--offset',bodyTranslation(p.pos,open))
+  }
+  function cancel() {
+    for (const animation of batch) animation.cancel()
+    batch = []
+    rig.classList.remove('rolling','steering')
+    for (const p of pieces) p.el.style.removeProperty('transform')
+    for (const ghost of rig.querySelectorAll('.departing')) ghost.remove()
+  }
+  function play(motions) {
+    if (!motions.length) {onSettle();return}
+    const current = batch = motions
+    rig.classList.add('rolling')
+    Promise.allSettled(motions.map(m=>m.finished)).then(()=>{
+      if (current !== batch) return
+      cancel()
+      onSettle()
+    })
+  }
+  function explode(value,animate=true) {
+    cancel()
+    const from = open
+    open = !!value
+    rig.classList.toggle('separated',open)
+    splitButton.textContent = open ? cubeWords.together : cubeWords.apart
+    splitButton.setAttribute('aria-pressed',String(open))
+    splitButton.setAttribute('aria-description',open ? cubeWords.close : cubeWords.open)
+    const motions = []
+    for (const p of pieces) {
+      locate(p)
+      if (!animate || withoutMotion() || flat() || from === open) continue
+      motions.push(p.body.animate([
+        {transform:bodyTranslation(p.pos,from)},
+        {transform:bodyTranslation(p.pos,open)}
+      ],{duration:435,easing:'cubic-bezier(.22,.84,.29,1.15)'}))
+    }
+    if (motions.length) {
+      const camera = 'rotateX(var(--tilt)) rotateY(var(--yaw)) '
+      motions.push(rig.animate([from,open].map(spread=>{
+        const k=spread ? .82 : 1
+        return {transform:camera + 'scale3d(' + [k,k,k].join(',') + ')'}
+      }),{duration:435,easing:'cubic-bezier(.22,.84,.29,1.15)'}))
+    }
+    play(motions)
+  }
+  function surface(p,i) {
+    const [x,y,z] = p.pos
+    const plane = p.sides[i]
+    const exterior = normals[i].some((v,j)=>v === p.pos[j])
+    const dir = directions[i]
+    plane.className = 'plane ' + dir + (exterior ? ' exterior' : ' inside')
+    plane.removeAttribute('data-edge')
+    plane.setAttribute('aria-hidden','true')
+    plane.replaceChildren()
+    if (!exterior) return
+    const u = [x,-z,-x,z,x,x][i], v = [y,y,y,y,z,-z][i]
+    const index = (u === 1 ? 1 : 0) + (v === 1 ? 2 : 0)
+    if (i === 0) {
+      const item = model[index]
+      plane.classList.add('active')
+      plane.removeAttribute('aria-hidden')
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'sticker ' + item.kind + ' ' + item.tone
+      btn.dataset[item.kind === 'tile' ? 'square' : 'point'] = item.id
+      btn.dataset.slot = String(index)
+      btn.setAttribute('aria-pressed',String(Boolean(item.selected)))
+      btn.setAttribute('aria-description',item.description)
+      btn.innerHTML = (item.kicker ? '<span class="facet-label">' + item.kicker + '</span>' : '<span class="art" aria-hidden="true"></span>') +
+        '<strong>' + item.title + '</strong><span class="amount"></span><i aria-hidden="true" class="wire-origin"></i>'
+      if (item.title.length > 15) btn.classList.add('long')
+      if (item.title.length > 21) btn.classList.add('longer')
+      plane.append(btn)
+    } else {
+      const side = neighbors[dir]
+      const tone = side?.paints?.[index] || model[(index+i)%4].tone
+      plane.classList.add(tone)
+      if (side?.key) plane.dataset.edge = side.key
+      if (side?.label && ((dir==='right' && y===-1 && z===1) || (dir==='top' && x===1 && z===1))) {
+        const tag = document.createElement('span')
+        tag.className = 'edge-word'
+        tag.textContent = side.label
+        plane.append(tag)
+      }
+    }
+  }
+  // The incoming material is already on the destination face. The outgoing
+  // label rides its original piece until the new face settles in front.
+  function roll(p,move,old,offset,animations) {
+    const deg = (move.half ? 180 : 90) * move.sign
+    const axis = move.axis
+    const sideIndex = move.half || axis === 'diagonal' ? 2 :
+      axis === 'y' ? (move.sign > 0 ? 1 : 3) : (move.sign > 0 ? 4 : 5)
+    const initial = rotation(axis,offset-deg)
+    const timing = {duration:move.half ? 590 : 490, easing:'cubic-bezier(.18,.73,.23,1)'}
+    if (old) {
+      const ghost = document.createElement('div')
+      ghost.className = 'departing ' + old.tone
+      ghost.setAttribute('aria-hidden','true')
+      ghost.textContent = old.title
+      if (axis === 'diagonal') ghost.style.transform='rotate(90deg)'
+      p.sides[sideIndex].append(ghost)
+      animations.push(ghost.animate([{opacity:1},{opacity:1,offset:.48},{opacity:0}],timing))
+    }
+    animations.push(p.el.animate([
+      {transform:initial},
+      {transform:rotation(axis,move.sign*3.3),offset:.76},
+      {transform:rotation(axis,0)}
+    ],timing))
+  }
+  function paint(items, edges={}, motion=null, custom=false) {
+    const focused = document.activeElement
+    const key = rig.contains(focused) ? focused.dataset.square || focused.dataset.point : null
+    const previous = model
+    cancel()
+    neighbors = edges
+    model = items
+    reset.hidden = !custom
+    const animations = []
+    const physical = motion && !flat() && previous.length
+    const carried = new Map()
+    for (const p of pieces) {
+      if (physical && includesPiece(p.pos,motion.axis,motion.side)) {
+        const spin = motion.opposed && p.pos[motion.axis === 'x' ? 0 : 1] === -1 ? {...motion,sign:-motion.sign} : motion
+        carried.set(p,{old:active(p) ? previous[positionOf(p.pos)] : null,spin})
+        p.pos = rotateBy(p.pos,spin)
+      }
+      locate(p)
+      p.sides.forEach((_,i)=>surface(p,i))
+    }
+    pieces.sort((a,b)=>positionOf(a.pos)-positionOf(b.pos))
+    for (const [i,p] of pieces.entries()) {
+      if (rig.children[i] !== p.el) rig.insertBefore(p.el,rig.children[i])
+    }
+    if (physical && !withoutMotion()) {
+      for (const [piece,{old,spin}] of carried) roll(piece,spin,old,motion.offset || 0,animations)
+    } else if (motion && !withoutMotion() && flat()) {
+      for (const p of pieces.filter(active)) if (includesPiece(p.pos,motion.axis,motion.side)) {
+        const axis = motion.axis==='x' ? 'x' : 'y'
+        animations.push(p.el.animate([{transform:rotation(axis,-74)},{transform:'none'}],{duration:310,easing:'ease-out'}))
+      }
+    }
+    play(animations)
+    if (key) [...rig.querySelectorAll('button')].find(b=>b.dataset.square===key || b.dataset.point===key)?.focus({preventScroll:true})
+  }
+  function burst(origin,reverse=false) {
+    if (withoutMotion() || flat()) return
+    cancel()
+    const box = rig.getBoundingClientRect()
+    const shiftX = origin?.width ? origin.x + origin.width/2 - box.x - box.width/2 : 0
+    const shiftY = origin?.width ? origin.y + origin.height/2 - box.y - box.height/2 : 0
+    const group = []
+    for (const {el,pos} of pieces) {
+      const [x,y,z] = pos
+      const distance = reverse ? 5 : 13
+      group.push(el.animate([
+        {transform:'translate3d(' + shiftX + 'px,' + shiftY + 'px,0) scale(' + (reverse ? 1.16 : .36) + ') rotateY(' + 52*x*z + 'deg) rotateX(' + -36*y + 'deg)'},
+        {transform:'translate3d(' + x*distance + '%,' + y*distance + '%,0) scale(.94) rotateY(' + -9*x + 'deg) rotateX(' + 7*y + 'deg)',offset:.48},
+        {transform:'scale(1.018)',offset:.79},{transform:'none'}
+      ],{duration:reverse ? 390 : 565,easing:'cubic-bezier(.22,.72,.29,1)'}))
+    }
+    play(group)
+  }
+  function preview(axis,side,angle) {
+    // A preference or layout can change while a pointer is still down.
+    if (!angle || flat() || withoutMotion()) {
+      rig.classList.remove('steering')
+      for (const p of pieces) p.el.style.removeProperty('transform')
+      return
+    }
+    for (const p of pieces) {
+      p.el.style.transform = includesPiece(p.pos,axis,side) ? rotation(axis,angle) : ''
+    }
+    rig.classList.toggle('steering',Boolean(angle))
+  }
+  function endGesture(commit=false) {
+    if (!gesture) return
+    const g = gesture
+    gesture = null
+    if (rig.hasPointerCapture(g.id)) rig.releasePointerCapture(g.id)
+    preview('y',0,0)
+    if (!g.move) return
+    suppress = g.id
+    setTimeout(()=>{if (suppress === g.id) suppress=null},350)
+    if (commit && Math.abs(g.travel) >= 28) {
+      const finish = g.orbit ? onOrbit : onTwist
+      finish({...g.move,offset:g.angle})
+    } else if (!withoutMotion() && !flat()) {
+      const {axis,side} = g.move
+      play(pieces.filter(p=>includesPiece(p.pos,axis,side)).map(p=>p.el.animate([
+        {transform:rotation(axis,g.angle)},{transform:rotation(axis,0)}
+      ],{duration:260,easing:'cubic-bezier(.19,.82,.37,1.16)'})))
+    }
+  }
+  rig.addEventListener('pointerdown',e=>{
+    const tile = e.target.closest('[data-slot]')
+    if (!e.isPrimary) { endGesture(); return }
+    if (batch.length || flat() || !tile || e.button!==0) return
+    suppress = null
+    tile.setPointerCapture(e.pointerId)
+    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY, slot:Number(tile.dataset.slot)}
+  })
+  rig.addEventListener('pointermove',e=>{
+    if (!gesture || gesture.id !== e.pointerId) return
+    const g = gesture
+    const dx=e.clientX-g.x, dy=e.clientY-g.y
+    if (!g.move && Math.hypot(dx,dy)<8) return
+    if (!g.move) {
+      const row = Math.abs(dx)>Math.abs(dy)
+      g.move = sliceTurn(row ? (g.slot<2?'top':'bottom') : (g.slot%2?'right':'left'))
+      g.orbit = root.classList.contains('presenting')
+      if (g.orbit) g.move.side=0
+      rig.setPointerCapture(g.id)
+    }
+    g.travel = g.move.axis==='y' ? dx : -dy
+    g.move.sign = g.travel<0 ? -1 : 1
+    g.angle = 79*Math.tanh(g.travel/108)
+    preview(g.move.axis,g.move.side,g.angle)
+  })
+  rig.addEventListener('pointerup',e=>{if(e.pointerId===gesture?.id)endGesture(true)})
+  for (const name of ['pointercancel','lostpointercapture']) {
+    rig.addEventListener(name,e=>{
+      if (name==='lostpointercapture' && e.target!==rig && gesture?.move) return
+      if(e.pointerId===gesture?.id) endGesture()
+    })
+  }
+  rig.addEventListener('click',event=>{
+    if ((suppress != null && event.detail && (event.pointerId===suppress || !event.pointerId)) || (batch.length && event.detail)) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
+    const edge = event.target.closest('[data-edge]')
+    if (edge) { event.stopPropagation(); onEdge(edge.dataset.edge) }
+  },true)
+  controls.addEventListener('click',event=>{
+    const btn=event.target.closest('button')
+    if(!btn) return
+    if(btn===splitButton) explode(!open)
+    else if(btn===reset) { onReset(); controls.querySelector('[data-slice]').focus({preventScroll:true}) }
+    else if(btn.dataset.slice) onTwist(sliceTurn(btn.dataset.slice))
+  })
+  return {
+    paint, burst, cancel, preview, explode,
+    moving:()=>Boolean(batch.length || gesture?.move),
+    isOpen:()=>open,
+    abort:()=>{ if (!gesture) return false; endGesture(); return true },
+    snap(){cancel();preview('y',0,0)},
+    announce(move,values){
+      live.textContent = cubeWords[move.band] + '. ' + values.filter((_,i)=>includesPiece(spaces[i],move.axis,move.side)).map(v=>v.title).join('. ')
+    }
+  }
+}

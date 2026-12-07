@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Site identity -->
+  <title>Adjustable 2×2 for AI decisions | Driftframe Studios</title>
+  <meta name="description" content="Turn the cube to explore where AI fits, who checks the work and what a change could cost.">
+  <meta name="application-name" content="Adjustable 2×2">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0a1120">
+  <link rel="canonical" href="https://driftframestudio.com/">
+  <link rel="describedby" href="llms.txt" type="text/plain">
+  <link rel="icon" href="icon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="icon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Driftframe Studios">
+  <meta property="og:title" content="Adjustable 2×2 for AI decisions | Driftframe Studios">
+  <meta property="og:description" content="Turn the cube to explore where AI fits, who checks the work and what a change could cost.">
+  <meta property="og:url" content="https://driftframestudio.com/">
+  <meta property="og:image" content="https://driftframestudio.com/adjustable-2x2-preview.png?v=3de0f99baa7e">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adjustable 2×2 shows how task determinism and verification effort shape a decision about human review.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Adjustable 2×2 for AI decisions | Driftframe Studios">
+  <meta name="twitter:description" content="Turn the cube to explore where AI fits, who checks the work and what a change could cost.">
+  <meta name="twitter:image" content="https://driftframestudio.com/adjustable-2x2-preview.png?v=3de0f99baa7e">
+  <meta name="twitter:image:alt" content="Adjustable 2×2 shows how task determinism and verification effort shape a decision about human review.">
+  <!-- End site identity -->
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="rack.css">
+  <link rel="stylesheet" href="focus.css">
+  <link rel="stylesheet" href="solid.css">
+  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="guide.css">
+  <link rel="modulepreload" href="scene.mjs">
+  <style>
+    body { margin: 0; background: #0a1120 }
+    body:has([data-theme=light]) { background: #fffaf2 }
+    body:has([data-theme=contrast]) { background: #05090f }
+    .summary { padding:2rem; color:#17345f; background:#fffaf2; font:1.15rem/1.5 system-ui }
+    .summary p { max-width:60ch }
+    .summary button { font:inherit; min-height:44px; padding:.4rem .8rem }
+  </style>
+  <noscript>
+    <style>
+      #decision-stage { display: none }
+    </style>
+  </noscript>
+</head>
+<body>
+  <main id="decision-stage"></main>
+  <noscript>
+    <main class="summary">
+      <h1>Adjustable 2×2</h1>
+      <p>Where would AI help, and who would check its work?</p>
+      <p>When a task allows several good answers and a person can check one quickly, try a draft with human review. In this example, 10,000 reviews at 20 per paid hour take about 500 hours a month.</p>
+      <p>Read the <a href="learn.html#matrix">decision matrix</a> or open the <a href="learn.html">learning and developer notes</a>.</p>
+    </main>
+  </noscript>
+  <template id="startup-recovery">
+    <main class="summary">
+      <h1>Adjustable 2×2</h1>
+      <p role="alert">The cube couldn’t open. Try loading it again or read the same decision in the <a href="learn.html#matrix">decision matrix</a>.</p>
+      <button type="button">Try again</button>
+    </main>
+  </template>
+  <script type="module">
+    try {
+      await import('./scene.mjs')
+    } catch (error) {
+      const recovery = document.getElementById('startup-recovery').content.cloneNode(true)
+      recovery.querySelector('button').addEventListener('click', () => location.reload())
+      document.getElementById('decision-stage').replaceWith(recovery)
+      console.error(error)
+    }
+  </script>
+</body>
+</html>

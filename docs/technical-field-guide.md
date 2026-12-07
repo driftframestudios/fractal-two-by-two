@@ -1,0 +1,42 @@
+# How to follow a decision into the technical details
+
+A customer asks why a fee changed. The fee schedule determines the amount. A prediction might move an urgent case up the queue. A language model can help explain the calculation. A person reviews the explanation and resolves an exception. Treating the entire request as one AI task would hide the most important design choices.
+
+## A path through the study
+
+1. Open **Use rules**. Switch between the action and its technology. Compare the policy lookup with a learned score. Ask which part has a correct answer before a model runs.
+2. Choose **Review together** from **Other choices**. Open **Find sources**. The applicable date and access scope matter as much as relevance. See [when an exact lookup is enough](research/method-shelf.md).
+3. Pin **Grade a reply** and open **Technical details**. A model grader can assess support for a claim. Check the amount and applicable policy with code. Have a reviewer resolve conflicting evidence. [How agents work](research/agents-and-evaluation.md) explains the distinction.
+4. Open **Human work**. If the reviewer needs longer, compare the extra paid hours with the time available. **Apply** changes the accepted estimate. [The two readings](research/shared-decisions.md) show what a team lead and an engineer can do with that result.
+5. Use **Compare methods** to find “harness”, “episodic”, “parallel”, “SDLC” or “workload”. Each entry explains the fit, another approach and a check a team can actually perform. The [learning page](../study/learn.html) carries the readings in HTML.
+
+A second path starts in **Software delivery and change control**. Select **Review the result → Review results**. GitHub Actions can run checks and gate a deployment. **Open cube** puts the task beside its implementation, a preview deployment and a check on who may approve. Choose **Replay a case** to compare an Inspect AI task, a unit test and a scorer that checks the resulting state. The same distinction applies to an agent that reports success while its requested edit remains unsaved.
+
+[Choice examples](../study/activities.mjs) supply the work and its context. [Methods](../study/methods.mjs) explain the fit, alternatives and evidence. [Implementation examples](../study/technology.mjs) pair a real technology with its documented mechanism and a failure to investigate. These are authored examples. The browser runs the decision study locally.
+
+## What each surface needs
+
+The study exercises the first path. The table gives the delivery contract for the full experience, including the views still to build.
+
+| Surface | What a person can learn immediately | What opens with the example |
+| --- | --- | --- |
+| Face and axes | A decision question, both named conditions and the four possible actions | The definition and direction of each constraint, concrete high and low cases and what would move this task across an endpoint |
+| Expanded square | Work that belongs to this outcome | A named activity, technology, simplest viable alternative, failure signal, next owner and direct evidence. The other quadrants stay available separately. |
+| Child decision | Which decision is next and which choice led here | A preview of the next pair or the end state. Preserve the actual incoming edge when two routes meet. |
+| Rules | Why this outcome matched | Expand the conjunction into the exact facts, predicates, policy version and exception. A compound expression can cover several outcomes. Show them together. |
+| Compare methods | Which part needs a rule, prediction, generation or human judgment | Show the source, access, computation, checks and fallback of each alternative. A method can appear under several tasks. |
+| Review and funding racks | Who does the work, when, at what pace and for how much | Units, source, editable assumptions, reviewed volume, rework and capacity. Separate one-time costs and recurring work. Distinguish cash flow from a potential loss. |
+| Proposed setup | What would change and who can accept it | Source assumption, affected decisions, consequences, recovery and competing proposal. The solving animation previews a change. Apply accepts it. |
+| Engineering and business readings | One consequence in two vocabularies | A measured signal, evidence status, possible cost over an explicit period, options, decision owner and the test that would distinguish them |
+| Evaluation | What a result can support | Task population, harness, permissions, attempts, grader, variation and disagreement. See [benchmark evidence](research/evaluation-evidence.md). |
+| Table and frozen briefing | Choices, conditions, methods, estimates, owner and open questions | A source and observation period for each measured claim. Preserve the baseline and accepted revision when live settings change. |
+| Presentation and Guide | One visible decision and a reversible adjustment | Reach the same reading in the lower drawer. End the walkthrough with a choice the visitor can explain, then return focus to it. |
+| Learning and developer pages | Same example in permanent HTML | Terms, diagrams, direct links, implementation approach, versioned technical references and recovery paths |
+
+## Keep the examples connected
+
+Use an area ID, comparison ID and outcome ID to locate the parent. Keep a stable example ID for the activity and technology pair. Store references to methods, checks, evidence, roles, source scope, affected assumptions and optional child destinations. Resolve words and positions from those records. A gesture, search result or change of vocabulary should never rewrite the estimate.
+
+The [study catalog](../study/methods.mjs) associates a leading example with related checks. In the product, promote a recurring example to its own record when more than one task uses the same method within one outcome. Keep measured coordinates separate from the order of the tiles. For assessments with limited evidence, expose the missing fact and ask the question it would settle.
+
+The [coverage map](research/technical-coverage.md) follows the nine areas into technical choices. The [exemplar review](research/exemplar-map.md) identifies the source behavior behind the recommendations. Use the [maintainer runbook](maintainer-runbook.md) when changing them.

@@ -1,0 +1,723 @@
+import {mountGuide} from './guide.mjs'
+import {saveSnapshot} from './snapshot.mjs'
+import {mountSolid, sliceControls, rollLabels} from './solid.mjs'
+import {mountFocus} from './focus.mjs'
+import {methodText, shelfWords, faceLabel} from './methods.mjs'
+import {mountRack} from './rack.mjs'
+import {project, rearrange} from './matrix.mjs'
+import {areas, comparisons, estimate, reviewChange, words as w} from './copy.mjs'
+import {applyDesign} from './design.mjs'
+
+const root = document.getElementById('decision-stage')
+const get = selector => root.querySelector(selector)
+const all = selector => [...root.querySelectorAll(selector)]
+const homes = ['use', 'model', 'scale', 'data', 'eval', 'access']
+const swatches = ['tiffany', 'cobalt', 'gold', 'coral']
+const fieldKeys = ['rate', 'pace', 'monthly']
+const initial = {
+  area:'use', comparison:'task', selections:{task:'review'}, layouts:{}, mode:'dark', flat:false,
+  work:{rate:100, pace:20, monthly:10000}
+}
+const state = structuredClone(initial)
+let draft = {...state.work}
+let prior, inspecting, drag
+let panel = '', presenting = false
+const areaIds = Object.keys(areas)
+const keyOf = () => state.area === 'use' ? state.comparison : state.area
+const current = () => state.area === 'use' ? comparisons[state.comparison] : areas[state.area]
+const position = () => homes.indexOf(current().parent || state.area)
+const selection = () => state.selections[keyOf()]
+const choice = () => current().choices[inspecting ?? selection()]
+const matrix = () => project(current(), state.layouts[keyOf()])
+const activeTile = () => get('.rig .tile[aria-pressed=true]') || get('.rig .tile')
+function focusChoice() {
+  const target = activeTile()
+  target.focus({preventScroll:true})
+  target.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+const selectedInfo = () => matrix().cells.find(c => c.id === (inspecting ?? selection()))
+const action = (id, text, cls = '') => '<button type="button" data-do="' + id + '" class="' + cls + '">' + text + '</button>'
+const pick = (id, name, options) =>
+  '<label class="picker"><span class="field-label">' + name + '</span><select data-pick="' + id + '">' +
+  Object.entries(options).map(([key, value]) => '<option value="' + key + '">' + value + '</option>').join('') + '</select></label>'
+
+root.innerHTML = `
+  <h1 class="visually showcase-title">${w.product} · ${w.present}</h1>
+  <h2 class="visually showcase-title"></h2>
+  <header>
+    <h1 class="brand"><b aria-hidden="true"></b>${w.product}</h1>
+    <div class="tools">${action('guide', w.guide)}${action('present', w.present, 'primary')}</div>
+  </header>
+  <section class="guide-shell" hidden></section>
+  <div class="scene-book">
+  <div class="field">
+    <div class="mast">
+      <div class="topic"></div><h2 id="decision-question"></h2>
+      ${sliceControls()}
+    </div>
+    <div class="world">
+      <div class="grips">${['left','right','up','down'].map((key,i) =>
+        '<button type="button" class="grip ' + key + '" data-do="' + key + '" aria-label="' + w.turn[i] + '">' + ['←','→','↑','↓'][i] + '</button>').join('')}</div>
+      <div class="map">
+        <div class="orbit" aria-hidden="true"></div>
+        <div class="rig" role="group" aria-label="${w.matrix}"></div>
+        <div class="rails">${action('rows', w.rows)}${action('cols', w.cols)}</div>
+      </div>
+    </div>
+    <svg class="thread" aria-hidden="true"><path fill="none"/><circle r="3"/></svg>
+    <aside><small></small><h3></h3><div class="conditions"></div><p></p><div class="next"></div></aside>
+  </div>
+  <section class="closeup" hidden></section>
+  <nav class="directory" id="area-directory" aria-label="${w.all}" hidden>
+    <div class="directory-head"><strong>${w.all}</strong>
+      <div class="directory-step">
+        <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
+        <button type="button" data-do="next" aria-label="${w.next}">→</button>
+      </div>
+      ${action('close-areas',w.close)}
+    </div>
+    <div class="area-list"></div>
+  </nav>
+  </div>
+  <div class="bar">
+    <div class="area-slot"></div>
+    <nav class="navigator" aria-label="${w.area}">
+      <span class="field-label">${w.area}</span>
+      <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
+      <button type="button" class="read-card" data-do="areas" aria-expanded="false"><strong></strong><span>${w.all} ↗</span></button>
+      <button type="button" data-do="next" aria-label="${w.next}">→</button>
+    </nav>
+    <div class="tools">${action('work', w.work)}${action('flat', w.square)}<div class="mode-slot"></div></div>
+  </div>
+  <div class="arrange">
+    ${action('transpose', w.transpose)}
+    <details class="pair-choices"><summary>${w.compareBy}</summary><div></div></details>
+    <details class="method-shelf"><summary>${shelfWords.heading}<span class="method-current"></span></summary>
+      <div class="method-layout">
+        <div class="method-index"><label>${shelfWords.search}<input type="search" class="method-filter"></label>
+          <div class="method-bank"></div><p class="empty-methods" hidden>${shelfWords.empty}</p></div>
+        <section class="method-reading"></section>
+      </div>
+    </details>
+    <details class="comparison"><summary>${w.breakdown}</summary><div></div></details>
+  </div>
+  <nav class="showcase-strip" aria-label="${w.showControls}">
+    ${action('exit','← ' + w.exit)}${action('up-level',w.return)}${action('dismiss',w.hideReading)}
+    ${action('drawer',w.controls,'handle')}${action('snapshot',w.save,'primary')}
+  </nav>
+  <div class="snapshot-message" role="alert" hidden></div>
+  <section class="drawer" hidden>
+    <div class="drawer-head"><h3></h3>${action('close', w.close)}</div>
+    <div class="showcase-rotation">
+      <span>${w.rotate}</span>
+      ${['left','right','up','down'].map((key,i)=>'<button type="button" aria-label="' + w.turn[i] + '" data-do="' + key + '">' + ['←','→','↑','↓'][i] + '</button>').join('')}
+      ${action('toggle-layer',w.ideas)}
+    </div>
+    <div class="presentation-tools"></div>
+    <label class="snapshot-options"><input type="checkbox" name="include-axes"> ${w.labeled}</label>
+    <form>
+      <div class="inputs">${fieldKeys.map(key => `<div><label for="review-${key}">${w[key]}</label>
+        <input id="review-${key}" type="number" min="${key === 'pace' ? 1 : 0}" step="1"
+          inputmode="numeric" required name="${key}" aria-describedby="error-${key}">
+        <span class="error" id="error-${key}"></span></div>`).join('')}</div>
+      <div class="result" aria-live="polite"></div>
+      <div class="tools">${action('preset', w.trySlower)}${action('undo', w.undo)}${action('cancel', w.cancel)}
+        <button type="submit" class="primary">${w.apply}</button></div>
+      <details class="rack-notes"><summary>${shelfWords.costBasis}</summary>${methodText('labor')}</details>
+    </form>
+  </section>
+  <div class="visually" role="status"></div>`
+
+get('[data-do=present]').setAttribute('aria-description',w.showcaseHint)
+get('.handle').setAttribute('aria-expanded','false')
+const rack = mountRack(get('form'), w)
+// Browsing changes the visible area. Only following a decision replaces its return path.
+let paths = {}
+const incoming = () => paths[state.area] || []
+const previousArea = () => incoming().at(-1)?.area || current().parent
+const detailView = mountFocus(root, w, choose, {
+  enter:() => perform('child'),
+  label:key => areas[key].label
+}, () => {
+  detailView.close()
+  hideReading()
+  draw()
+  focusChoice()
+  mainCube.burst(null,true)
+})
+const pairs = get('.pair-choices')
+pairs.querySelector('div').innerHTML = Object.entries(w.compareLabels).map(([id, label]) =>
+  '<button type="button" data-pair="' + id + '">' + label + '</button>').join('')
+const areaSelect = pick('area', w.area, Object.fromEntries(Object.entries(areas).map(([id, a]) => [id, a.label])))
+const directory = get('.directory')
+const areaList = get('.area-list')
+areaList.innerHTML = areaIds.map(id => {
+  const a = areas[id]
+  return '<button type="button" data-destination="' + id + '"><strong>' + a.label +
+    '</strong><span>' + a.prompt + '</span></button>'
+}).join('')
+
+function revealArea() {
+  const target = areaList.querySelector('[aria-current=true]')
+  if (directory.hidden || !target) return
+  const box = areaList.getBoundingClientRect(), item = target.getBoundingClientRect()
+  if (item.left < box.left || item.right > box.right) {
+    areaList.scrollLeft += item.left - box.left - (box.width - item.width) / 2
+  }
+}
+
+function showAreas(open, focus=true) {
+  directory.hidden = !open
+  root.classList.toggle('browsing',open)
+  for (const control of all('[data-do=areas]')) {
+    control.setAttribute('aria-expanded', String(open))
+    control.setAttribute('aria-controls',directory.id)
+  }
+  if (open) revealArea()
+  if (focus) {
+    const target = open ? areaList.querySelector('[aria-current=true]') :
+      all('[data-do=areas]').find(button=>button.offsetWidth)
+    target?.focus()
+    if (open) {
+      const book = get('.scene-book')
+      if (book.getBoundingClientRect().top < 0) book.scrollIntoView({block:'start'})
+    }
+  }
+  requestAnimationFrame(thread)
+}
+
+const modeSelect = pick('mode', w.view, w.modes)
+get('.area-slot').innerHTML = areaSelect + action('areas', w.all)
+get('.mode-slot').innerHTML = modeSelect
+get('.presentation-tools').innerHTML = areaSelect + action('areas', w.all, 'present-areas') + modeSelect + action('work',w.work) + action('guide',w.guide) +
+  action('rows',w.rows) + action('cols',w.cols) + action('transpose', w.transpose) + action('flat',w.square)
+const labelTurns = {}
+const mainCube = mountSolid(get('.rig'),get('.mast .slice-tools'),{
+  onTwist(move) {
+    const items = matrix().cells
+    labelTurns[keyOf()] = rollLabels(items,labelTurns[keyOf()] || {},move,4)
+    const values = paintMain(matrix(),move)
+    updateEstimate()
+    mainCube.announce(move,values)
+  },
+  onReset() {
+    delete labelTurns[keyOf()]
+    paintMain(matrix(),{axis:'y',sign:1})
+    updateEstimate()
+  },
+  onSettle:()=>requestAnimationFrame(thread),
+  onOrbit:move=>turn(move.axis === 'y' ? (move.sign>0 ? 'left' : 'right') : (move.sign>0 ? 'down' : 'up'),move.offset),
+  onEdge:dir=>turn(dir)
+})
+
+function paintMain(view,move) {
+  const entries = current()
+  const order = Object.keys(entries.choices)
+  const labels = labelTurns[keyOf()] || {}
+  const values = view.cells.map(c=>{
+    const type = labels[c.id] || 0
+    const title = faceLabel(entries,c,type)
+    return {kind:'tile',id:c.id,title,kicker:w.facet[type],tone:swatches[order.indexOf(c.id)],
+      selected:c.id === selection(),description:(type ? c.title + '. ' : '') + c.conditions}
+  })
+  const edges = {}
+  for(const [face,key] of [['top','up'],['right','right'],['left','left'],['bottom','down']]) {
+    const target=areas[turnTarget(key)]
+    const ids = Object.keys(target.choices)
+    edges[face] = {key,label:target.short,paints:project(target).cells.map(c=>swatches[ids.indexOf(c.id)])}
+  }
+  mainCube.paint(values,edges,move,Object.values(labels).some(Boolean))
+  return values
+}
+
+function paintAxis(id, axis, direction) {
+  const [first,last] = axis.endpoints.map(endpoint => endpoint[1])
+  const rail = get('.rails [data-do=' + id + ']')
+  rail.innerHTML = '<i class="direction">' + w[id] + ' · ' + (id === 'rows' ? '↓' : '→') +
+    '</i><strong>' + axis.label + '</strong><span class="first">' + first + '</span><span>' + last + '</span>'
+  rail.setAttribute('aria-description', w[id] + '. ' + direction + ' · ' + first + ' → ' + last)
+  const tool = get('.presentation-tools [data-do=' + id + ']')
+  tool.textContent = w[id] + ' · ' + axis.label + ' (' + first + ' → ' + last + ')'
+}
+
+function readMatrix({x,y,cells}) {
+  const row = i => '<tr><th scope="row">' + y.endpoints[i][1] + '</th>' +
+    cells.filter(c => c.row === i + 1).map(c =>
+      '<td>' + (c.id === selection() ? '<strong>' + c.title + ' · ' + w.select + '</strong>' : c.title) + '</td>'
+    ).join('') + '</tr>'
+  get('.comparison div').innerHTML = '<table><caption>' + current().prompt + '</caption><thead><tr><th scope="col">' +
+    y.label + ' ↓</th>' + x.endpoints.map(([,value]) => '<th scope="col">' + x.label + ' · ' + value + '</th>').join('') +
+    '</tr></thead><tbody>' + row(0) + row(1) + '</tbody></table>'
+}
+
+function draw(move) {
+  const view = matrix()
+  applyDesign(root, state.mode)
+  root.classList.toggle('flat', state.flat)
+  root.classList.toggle('presenting', presenting)
+  root.classList.toggle('open', Boolean(panel))
+  get('.topic').textContent = current().label
+  get('.read-card strong').textContent = current().label
+  get('.present-areas').textContent = current().label + ' · ' + w.all
+  for (const button of all('[data-destination]')) button.setAttribute('aria-current', String(button.dataset.destination === state.area))
+  revealArea()
+  pairs.hidden = state.area !== 'use'
+  for (const btn of all('[data-pair]')) btn.setAttribute('aria-pressed',String(btn.dataset.pair === state.comparison))
+  paintAxis('rows',view.y,w.rowOrder)
+  paintAxis('cols',view.x,w.colOrder)
+  readMatrix(view)
+  get('#decision-question').textContent = current().prompt
+  get('h2.showcase-title').textContent = current().prompt
+  for (const grip of all('.grip')) grip.setAttribute('aria-label', w.open(areas[turnTarget(grip.dataset.do)].label))
+  for (const control of all('[data-do=flat]')) control.textContent = state.flat ? w.cube : w.square
+  all('select').forEach(el => { el.value = state[el.dataset.pick] })
+  paintMain(view,move)
+  detailView.update(view)
+  updateEstimate()
+  inspect()
+}
+
+function inspect(id) {
+  inspecting = id
+  const [title, description, next] = choice() || [current().label, w.previewChoice]
+  get('aside .conditions').textContent = selectedInfo()?.conditions || ''
+  const parent = previousArea()
+  get('aside small').textContent = choice() ? (id === undefined || id === selection() ? w.select : w.look) : w.area
+  get('aside h3').textContent = title
+  get('aside p').textContent = description
+  const actions = (presenting && selection() ? action('open-selected',w.deeper,'primary') : '') + (next ? action('child', w.open(areas[next].short)) : '') +
+    (parent ? action('parent',w.home(areas[parent].short)) : '') +
+    (id !== undefined && id !== selection() ? action('select', w.use) : '')
+  if (get('.next').innerHTML !== actions) get('.next').innerHTML = actions
+  requestAnimationFrame(thread)
+}
+
+function thread() {
+  if (detailView.active() || presenting || !directory.hidden || get('.field').clientWidth < 760 || root.classList.contains('turning')) return
+  const tile = get('.active [data-square="' + (inspecting ?? selection()) + '"]')
+  get('.thread').toggleAttribute('hidden', !tile)
+  if (!tile) return
+  const b = get('aside').getBoundingClientRect(), box = get('.field').getBoundingClientRect()
+  const anchor = tile.querySelector('.wire-origin').getBoundingClientRect()
+  const x = anchor.x - box.left, y = anchor.y - box.top
+  const end = b.left - box.left, bottom = b.top + 12 - box.top
+  get('path').setAttribute('d', `M${x} ${y} C${x + 48} ${y},${end - 52} ${bottom},${end} ${bottom}`)
+  get('circle').setAttribute('cx', x)
+  get('circle').setAttribute('cy', y)
+}
+
+let entrySide = 0
+function browse(key, side = 0, followingEdge = false, motion) {
+  hideReading()
+  const from = position()
+  const previous = state.area
+  detailView.close()
+  entrySide = side
+  const home = areas[key].parent || key
+  const target = homes.indexOf(home)
+  state.area = key
+  let turn = motion
+  if (!turn && !followingEdge && from !== target) {
+    const vertical = target>=4 || from>=4
+    turn = vertical ? {axis:'x',sign:target===4 || from===5 ? -1 : 1,half:from>=4 && target>=4}
+      : {axis:'y',sign:(target-from+4)%4===3 ? 1 : -1,half:Math.abs(target-from)===2}
+  }
+  if (!turn && !followingEdge && previous!==key) turn={axis:'y',sign:areas[key].parent ? -1 : 1}
+  draw(turn)
+  get('[role=status]').textContent = w.areaChanged(current().label)
+}
+
+function turnTarget(key) {
+  const at = position()
+  const ring = at < 4 ? at : entrySide
+  const horizontal = key === 'right' || key === 'left'
+  const returns = at === 4 ? key === 'down' : key === 'up'
+  const target = horizontal ? (ring + (key === 'right' ? 1 : 3)) % 4
+    : at < 4 ? (key === 'up' ? 4 : 5) : (ring + (returns ? 0 : 2)) % 4
+  return homes[target]
+}
+
+function turn(key,offset=0) {
+  const side = position() < 4 ? position() : entrySide
+  const axis = key === 'left' || key === 'right' ? 'y' : 'x'
+  const sign = key === 'left' || key === 'down' ? 1 : -1
+  browse(turnTarget(key),side,false,{axis,sign,offset})
+}
+
+function updateEstimate() {
+  rack.refresh()
+  const result = estimate(draft)
+  for (const name of fieldKeys) {
+    const input = get('[name=' + name + ']')
+    const invalid = !Number.isSafeInteger(draft[name]) || draft[name] < (name === 'pace' ? 1 : 0)
+    input.setAttribute('aria-invalid',String(invalid))
+    get('#error-' + name).textContent = invalid ? (name === 'pace' ? w.needPace : w.needAmount) : ''
+  }
+  const preview = !result.invalid && panel === 'work' && fieldKeys.some(k => draft[k] !== state.work[k])
+  const {unit, total, reading} = preview ? result : estimate(state.work)
+  const leading = preview ? w.preview + ' · ' : ''
+  const line = get('.result')
+  if (result.invalid) {
+    line.textContent = result.time ? w.costPending(result.time) :
+      fieldKeys.filter(k => get('[name=' + k + ']').getAttribute('aria-invalid') === 'true')
+        .map(k => w[k] + ' · ' + get('#error-' + k).textContent).join(' ')
+  } else line.textContent = leading + unit + ' · ' + reading
+  if (preview) {
+    const change = document.createElement('strong')
+    change.textContent = reviewChange(state.work, draft)
+    line.prepend(change)
+  }
+  get('button[type=submit]').disabled = Boolean(result.invalid)
+  get('[data-do=undo]').hidden = !prior
+  const review = get('.active [data-square=review] .amount')
+  if (review) {
+    const price = leading + w.perMonth(total)
+    review.textContent = labelTurns[keyOf()]?.review ? '' : price
+    detailView.setCost(price)
+  }
+}
+
+function show(key,quiet=false) {
+  rack.endGesture()
+  panel = key
+  get('.handle').setAttribute('aria-expanded',String(Boolean(panel)))
+  get('.drawer').hidden = !key
+  if (!key && presenting && !directory.hidden) showAreas(false,false)
+  root.classList.toggle('open', Boolean(key))
+  get('.drawer-head h3').textContent = key === 'controls' ? w.showControls : w.sample
+  get('form').hidden = key !== 'work'
+  if (key === 'work') fieldKeys.forEach(k => {get('[name=' + k + ']').value = Number.isFinite(draft[k]) ? draft[k] : ''})
+  updateEstimate()
+  if (quiet) return
+  if (key) {
+    get('[data-do=close]').focus({preventScroll:true})
+    if (get('.drawer').getBoundingClientRect().bottom > window.innerHeight)
+      get('.drawer').scrollIntoView({block:'nearest'})
+  }
+  else get(presenting ? '.handle' : '[data-do=' + (lastTool === 'work' ? 'work' : 'guide') + ']').focus()
+  requestAnimationFrame(thread)
+}
+
+function hideReading() {
+  root.classList.remove('show-reading')
+  get('.snapshot-message').hidden=true
+}
+
+function showcaseSelect(id) {
+  if (id === selection() && root.classList.contains('show-reading')) { hideReading(); return }
+  state.selections[keyOf()] = id
+  for(const button of all('.rig [data-square]')) button.setAttribute('aria-pressed',String(button.dataset.square===id))
+  inspect()
+  readMatrix(matrix())
+  root.classList.add('show-reading')
+  get('[role=status]').textContent=choice()[0] + '. ' + choice()[1]
+}
+
+async function saveImage() {
+  const button = get('[data-do=snapshot]')
+  if (button.disabled) return
+  const zoom = detailView.active()
+  const stage = get(zoom ? '.point-grid' : '.rig')
+  const include = get('[name=include-axes]').checked
+  const view = matrix()
+  const axes = [view.x,view.y].map(a=>a.label + ' · ' + a.endpoints.map(pair=>pair[1]).join(' → ')).join('     /     ')
+  const question = zoom ? current().prompt + ' · ' + get('.focus-name h2').textContent : current().prompt
+  const context = zoom ? selectedInfo()?.conditions : axes
+  const note = get('.snapshot-message')
+  note.hidden=true
+  button.disabled=true
+  button.textContent=w.saving
+  try {
+    await saveSnapshot(stage,include ? question : '',include ? context : '')
+    get('[role=status]').textContent=w.saved
+  } catch (error) {
+    note.textContent=error.name==='AbortError' ? w.exportChanged : w.exportError
+    note.hidden=false
+  } finally {
+    button.disabled=false
+    button.textContent=w.save
+  }
+}
+
+let lastTool = 'work'
+function perform(key) {
+  if (key === 'next' || key === 'prev') {
+    const offset = key === 'next' ? 1 : -1
+    browse(areaIds[(areaIds.indexOf(state.area) + offset + areaIds.length) % areaIds.length])
+  }
+  if (key === 'areas') showAreas(directory.hidden)
+  if (key === 'close-areas') showAreas(false)
+  if (['left','right','up','down'].includes(key)) turn(key)
+  if (key === 'flat') { state.flat = !state.flat; draw() }
+  if (['rows','cols','transpose'].includes(key)) {
+    state.layouts[keyOf()] = rearrange(state.layouts[keyOf()], key)
+    draw({axis:key === 'rows' ? 'x' : key === 'cols' ? 'y' : 'diagonal',half:true,sign:1,opposed:key !== 'transpose'})
+    const {x, y} = matrix()
+    const say = axis => w.announceAxis(axis.label, ...axis.endpoints.map(([,v]) => v))
+    get('[role=status]').textContent = [say(x), say(y), choice()?.[0]].filter(Boolean).join('. ')
+  }
+  if (key === 'select' && inspecting !== undefined) {
+    choose(inspecting)
+  }
+  if (key === 'child' || key === 'parent') {
+    const destination = key === 'parent' ? previousArea() : choice()?.[2]
+    if (destination) {
+      let side = 0
+      if (key === 'child') {
+        state.selections[keyOf()] = inspecting ?? selection()
+        paths[destination] = [...incoming(), {
+          area:state.area, side:entrySide, comparison:state.comparison, outcome:selection(),
+          layout:state.layouts[keyOf()], turns:labelTurns[keyOf()], split:mainCube.isOpen()
+        }]
+      } else if (incoming().length) {
+        const parent = incoming().at(-1)
+        paths[destination] = incoming().slice(0,-1)
+        side = parent.side
+        if (destination === 'use') state.comparison = parent.comparison
+        const id = destination === 'use' ? state.comparison : destination
+        state.selections[id] = parent.outcome
+        state.layouts[id] = parent.layout
+        labelTurns[id] = parent.turns
+        mainCube.explode(parent.split,false)
+      }
+      browse(destination,side,true)
+      mainCube.burst(null,key==='parent')
+      focusChoice()
+    }
+  }
+  if (key === 'present' || key === 'exit') {
+    if (!directory.hidden) showAreas(false)
+    presenting = key === 'present'
+    hideReading()
+    show('')
+    draw()
+    const target = presenting ? get('.handle') : get('[data-do=present]')
+    target.focus({preventScroll:true})
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({block:'start'})
+  }
+  if (key === 'snapshot') saveImage()
+  if (key === 'up-level') { hideReading(); detailView.back() }
+  if (key === 'toggle-layer') { hideReading(); detailView.flip() }
+  if (key === 'open-selected' && selection()) { hideReading(); choose(selection()) }
+  if (key === 'dismiss') {
+    hideReading()
+    const origin = detailView.active() ? get('.pin[aria-pressed=true]') : activeTile()
+    origin?.focus({preventScroll:true})
+  }
+  if (key === 'guide') walkthrough.open()
+  if (key === 'work') { lastTool = key; show(key) }
+  if (key === 'drawer') show(panel ? '' : 'controls')
+  if (key === 'close') show('')
+  if (key === 'preset') { draft.pace = 16; get('[name=pace]').value = 16; updateEstimate() }
+  if (key === 'cancel') { draft = {...state.work}; show('') }
+  if (key === 'undo' && prior) { state.work = prior; prior = undefined; draft = {...state.work}; show('work') }
+}
+
+function choose(id, source) {
+  // Read the old geometry before hiding it. The new face and its parked peers own all interaction.
+  mainCube.cancel()
+  const pieces = Object.fromEntries(all('.rig .tile').map(t => [t.dataset.square,t.getBoundingClientRect()]))
+  const start = source?.getBoundingClientRect() ?? pieces[id]
+  const colors = Object.fromEntries(Object.keys(current().choices).map((key,i) => [key,swatches[i]]))
+  const parked = detailView.active() ? null : pieces
+  detailView.close()
+  state.selections[keyOf()] = id
+  draw()
+  detailView.open(current(),matrix(),id,colors,start,parked)
+}
+
+root.addEventListener('click', e => {
+  const button = e.target.closest('button')
+  if (button?.dataset.pair) {
+    detailView.close()
+    state.comparison = button.dataset.pair
+    pairs.open = false
+    draw()
+    get('[role=status]').textContent = current().prompt + ' ' + (choice()?.[0] || w.previewChoice)
+    get('.rails [data-do=cols]').focus()
+  }
+  else if (button?.dataset.destination) {
+    browse(button.dataset.destination)
+    button.focus({preventScroll:true})
+  }
+  else if (button?.matches('[data-square]')) {
+    if (presenting) showcaseSelect(button.dataset.square)
+    else choose(button.dataset.square,button)
+  }
+  else if (button?.dataset.do) perform(button.dataset.do)
+  else if (!button && presenting && e.target.closest('.world,.zoom-box')) hideReading()
+})
+root.addEventListener('change', e => {
+  if (e.target.dataset.pick === 'area') browse(e.target.value)
+  if (e.target.dataset.pick === 'mode') { state.mode = e.target.value; draw() }
+})
+root.addEventListener('focusin', e => {
+  if (!presenting && !root.classList.contains('following') && e.target.matches('.active .tile')) inspect(e.target.dataset.square)
+})
+root.addEventListener('pointerover', e => {
+  if (!presenting && !root.classList.contains('following') && !drag && !mainCube.moving() && e.pointerType === 'mouse' && e.target.matches('.active .tile')) inspect(e.target.dataset.square)
+})
+get('.field').addEventListener('pointerleave', e => {
+  // A touch release can leave the field before the browser dispatches its click.
+  if (!presenting && e.pointerType === 'mouse' && !get('aside').contains(document.activeElement)) inspect()
+})
+root.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return
+  if (walkthrough.escape()) {e.preventDefault();return}
+  if (!directory.hidden) {
+    showAreas(false)
+  }
+  else if (e.target.closest('details[open]')) {
+    const details = e.target.closest('details')
+    details.open = false
+    details.querySelector('summary').focus()
+  }
+  else if (drag) stopDrag()
+  else if (mainCube.abort() || detailView.abort()) e.preventDefault()
+  else if (panel) show('')
+  else if (presenting && root.classList.contains('show-reading')) perform('dismiss')
+  else if (presenting) perform('exit')
+  else if (detailView.active()) detailView.escape()
+  else inspect()
+})
+get('form').addEventListener('input', e => {
+  if (!fieldKeys.includes(e.target.name)) return
+  draft[e.target.name] = e.target.valueAsNumber
+  updateEstimate()
+})
+get('form').addEventListener('submit', e => {
+  e.preventDefault()
+  prior = state.work
+  state.work = {...draft}
+  show('')
+  get('[role=status]').textContent = estimate(state.work).reading
+})
+
+const demoAreas = {openAreas:'use',models:'model',data:'data',grounding:'retrieval'}
+const demoArea = step=>demoAreas[step.id] || (step.tour.id==='release' ? 'delivery':'use')
+const usesRack = step=>step.tour.id==='work' && step.id!=='basis'
+function replaceTurns(turns) {
+  for (const id of Object.keys(labelTurns)) delete labelTurns[id]
+  Object.assign(labelTurns,turns)
+}
+
+function keepSetup() {
+  return structuredClone({
+    state, draft, prior, paths, entrySide, turns:labelTurns, split:mainCube.isOpen(), focus:detailView.capture(),
+    panel, presenting, reading:root.classList.contains('show-reading'), browsing:!directory.hidden,
+    caption:get('[name=include-axes]').checked, filter:get('.method-filter').value,
+    method:get('.method-bank [aria-pressed=true]')?.dataset.method, instrument:get('.inputs').scrollLeft,
+    panels:all('.arrange > details').map(d=>d.open)
+  })
+}
+
+function returnSetup(saved) {
+  detailView.close()
+  mainCube.abort()
+  Object.assign(state,saved.state)
+  draft=saved.draft
+  prior=saved.prior
+  presenting=saved.presenting
+  paths=saved.paths
+  entrySide=saved.entrySide
+  replaceTurns(saved.turns)
+  mainCube.explode(saved.split,false)
+  showAreas(false,false)
+  draw()
+  if (saved.focus && selection()) {
+    choose(selection())
+    detailView.restore(saved.focus)
+  }
+  show(saved.panel,true)
+  showAreas(saved.browsing,false)
+  root.classList.toggle('show-reading',saved.reading)
+  get('[name=include-axes]').checked=saved.caption
+  all('.arrange > details').forEach((d,i)=>{d.open=saved.panels[i]})
+  if(saved.method) detailView.read(saved.method)
+  get('.method-filter').value=saved.filter
+  get('.method-filter').dispatchEvent(new Event('input'))
+  get('.inputs').scrollLeft=saved.instrument
+  requestAnimationFrame(thread)
+}
+
+function demonstrate(step) {
+  const target=demoArea(step)
+  const zoom=step.tour.id==='release' && step.id!=='delivery'
+  const here=state.area===target && selection()==='reviewChange' && detailView.active()
+  const priorArea=state.area
+  const mode=state.mode
+  presenting=false
+  hideReading()
+  show('',true)
+  for(const pane of all('.arrange > details')) pane.open=false
+  Object.assign(state,structuredClone(initial),{area:priorArea,mode})
+  paths={}
+  draft={...state.work}
+  prior=undefined
+  replaceTurns({})
+  mainCube.explode(false,false)
+  showAreas(step.tour.id==='areas',false)
+  if (!zoom || !here || step.id==='review' || detailView.capture()?.split || detailView.capture()?.layer) {
+    browse(target)
+    if(zoom) choose('reviewChange')
+  } else state.selections.delivery='reviewChange'
+  if (zoom) detailView.showExample(step.id)
+  if (usesRack(step)) {
+    if (step.id!=='rack') draft.pace=16
+    show('work',true)
+    const strip=get('.inputs')
+    const instrument=get('[name=pace]').parentElement
+    strip.scrollLeft=instrument.offsetLeft-(strip.clientWidth-instrument.clientWidth)/2
+  }
+}
+
+function demoReady(step) {
+  if (state.area!==demoArea(step)) return false
+  if (step.tour.id==='areas') return !directory.hidden && get('.area-list [aria-current=true]')?.dataset.destination===state.area
+  if (usesRack(step)) return panel==='work' && draft.pace===(step.id==='rack' ? 20 : 16)
+  if (step.tour.id!=='release' || step.id==='delivery') return !detailView.active()
+  const closeup=detailView.capture()
+  if (!closeup || selection()!=='reviewChange') return false
+  if (step.id==='implementation' || step.id==='harness') return closeup.level===(step.id==='implementation'?'release':'harness')
+  return !closeup.level && (step.id==='review' || closeup.held && closeup.pinned==='release')
+}
+const walkthrough=mountGuide(root,{capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady})
+
+const grips = get('.grips')
+function stopDrag() {
+  const last = drag
+  drag = undefined
+  root.classList.remove('dragging')
+  if (last?.el.hasPointerCapture(last.id)) last.el.releasePointerCapture(last.id)
+  mainCube.preview('y',0,0)
+}
+grips.addEventListener('pointerdown', e => {
+  if (drag || !e.isPrimary || e.button !== 0 || !e.target.matches('.grip')) return stopDrag()
+  drag = {el:e.target, id:e.pointerId, x:e.clientX, y:e.clientY, delta:0}
+  e.target.setPointerCapture(e.pointerId)
+})
+grips.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return
+  const horizontal = ['left','right'].includes(drag.el.dataset.do)
+  const delta = horizontal ? e.clientX - drag.x : e.clientY - drag.y
+  if (Math.abs(delta) < 5 && !drag.moved) return
+  drag.moved = true
+  drag.delta = delta
+  root.classList.add('dragging')
+  drag.angle = (horizontal ? 1 : -1) * 68 * Math.tanh(delta / 115)
+  mainCube.preview(horizontal ? 'y' : 'x',0,drag.angle)
+})
+grips.addEventListener('pointerup', e => {
+  if (e.pointerId !== drag?.id) return
+  const {moved,delta,el,angle} = drag
+  stopDrag()
+  if (!moved) return
+  const suppress = ev => ev.stopPropagation()
+  el.addEventListener('click', suppress, {once:true})
+  setTimeout(() => el.removeEventListener('click', suppress), 0)
+  if (Math.abs(delta) > 32) turn(['left','right'].includes(el.dataset.do) ? (delta < 0 ? 'right' : 'left') : (delta < 0 ? 'down' : 'up'),angle)
+})
+for (const event of ['lostpointercapture','pointercancel']) grips.addEventListener(event, () => { if (drag) stopDrag() })
+showAreas(false,false)
+new ResizeObserver(() => { if (drag) stopDrag(); revealArea(); thread() }).observe(get('.field'))
+draw()

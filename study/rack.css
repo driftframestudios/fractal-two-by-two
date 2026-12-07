@@ -1,0 +1,71 @@
+#decision-stage .inputs {
+  position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--s12); padding:var(--s8) 0; align-items:stretch;
+}
+#decision-stage .inputs > div {
+  --accent:var(--tiffany); --type:var(--on-light);
+  display:grid; grid-template-rows:auto auto 1fr auto; min-width:0; position:relative;
+  padding:var(--s12) var(--s16); color:var(--type); background:var(--accent);
+  border:1px solid var(--line); border-radius:var(--s12);
+}
+#decision-stage .inputs > div:nth-child(2) { --accent:var(--gold) }
+#decision-stage .inputs > div:nth-child(3) { --accent:var(--coral) }
+#decision-stage .inputs label { color:inherit; font-weight:620 }
+#decision-stage .inputs > div > label { margin-bottom:var(--s8) }
+#decision-stage .inputs input[type=number] {
+  font:650 1.45rem/1.1 var(--display); font-variant-numeric:tabular-nums;
+  background:var(--on-light); color:var(--on-dark); padding:var(--s8) var(--s12);
+  border:2px solid var(--on-light); box-shadow:inset 0 3px 4px #0005;
+}
+#decision-stage .inputs input[type=number][aria-invalid=true] { border:3px dashed var(--on-dark) }
+#decision-stage .inputs .error { font-weight:600 }
+#decision-stage .inputs input:focus-visible { outline:3px solid var(--type); outline-offset:2px }
+#decision-stage .native-rate__dials { display:flex; justify-content:space-evenly; gap:var(--s8); margin-top:var(--s12) }
+#decision-stage .native-rate__part { display:grid; justify-items:center; align-content:start; min-width:0; gap:var(--s4) }
+#decision-stage .native-rate__label { order:2; font-size:.9rem; font-weight:550; text-align:center; margin:0 }
+#decision-stage .native-knob {
+  position:relative; cursor:grab; touch-action:none; height:76px; width:76px; border-radius:50%;
+  background:repeating-conic-gradient(var(--type) 0deg 2deg, transparent 2deg 30deg);
+}
+#decision-stage .native-knob__face {
+  position:absolute; inset:7px; border-radius:50%; border:2px solid var(--on-light);
+  background:radial-gradient(circle at 35% 25%, #536276,#142137 62%,#0a1120); box-shadow:0 4px 3px #0a11205c,inset 0 2px #fff7;
+}
+#decision-stage .native-knob__pointer { position:absolute; inset:0; transform:rotate(var(--native-knob-angle)) }
+#decision-stage .native-knob__pointer::before {
+  content:""; position:absolute; height:34%; width:4px; border-radius:2px;
+  left:calc(50% - 2px); top:4px; background:var(--accent); box-shadow:0 0 0 1px var(--on-light);
+}
+#decision-stage .native-knob input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; pointer-events:none }
+#decision-stage .native-knob[data-dragging] { cursor:grabbing }
+#decision-stage .native-knob[data-value-state=unavailable] { opacity:.45 }
+#decision-stage .native-knob:focus-within { outline:3px solid var(--type); outline-offset:3px }
+#decision-stage .volume-control { display:grid; gap:var(--s4); align-content:center; padding-top:var(--s8) }
+#decision-stage .volume-control input { cursor:ew-resize; margin:0; padding:0; height:var(--hit); background:transparent; accent-color:var(--on-light) }
+#decision-stage .volume-control > div { display:flex; justify-content:space-between; font:550 .9rem/1 var(--display); font-variant-numeric:tabular-nums }
+#decision-stage .rack-nav { display:none }
+#decision-stage[data-theme=contrast] .inputs > div { --accent:var(--panel); --type:var(--ink) }
+#decision-stage[data-theme=contrast] .native-knob__pointer::before { background:var(--focus) }
+#decision-stage[data-theme=contrast] .volume-control input { accent-color:var(--focus) }
+@container(max-width: 760px) {
+  #decision-stage .inputs {
+    display:flex; overflow-x:auto; scroll-snap-type:x proximity; overscroll-behavior-inline:contain;
+    scrollbar-color:var(--line) var(--panel); scrollbar-width:thin;
+  }
+  #decision-stage .inputs > div { flex:0 0 min(18rem,92%); scroll-snap-align:start; padding:var(--s12) }
+  #decision-stage .inputs > div:last-child { scroll-snap-align:end }
+  #decision-stage .rack-nav { display:flex; align-items:center; justify-content:space-between; gap:var(--s8); text-align:center }
+  #decision-stage .rack-nav button { min-width:var(--hit) }
+  #decision-stage .rack-nav span { font:600 1rem/1.25 var(--display) }
+}
+@container(max-width: 18rem) {
+  #decision-stage .inputs { display:grid; grid-template-columns:minmax(0,1fr); overflow:visible }
+  #decision-stage .rack-nav { display:none }
+  #decision-stage .native-rate__dials { flex-wrap:wrap }
+}
+@media(forced-colors:active) {
+  #decision-stage .native-knob { background:none; width:100%; height:var(--hit); touch-action:auto }
+  #decision-stage .native-rate__part { flex:1 }
+  #decision-stage .native-knob__face { display:none }
+  #decision-stage .native-knob input { opacity:1; pointer-events:auto; touch-action:auto; padding:0 }
+}

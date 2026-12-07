@@ -1,0 +1,54 @@
+/* The stage keeps the same geometry when a reading or the controls open below it. */
+#decision-stage:not(.presenting) :is(.showcase-title,.showcase-strip,.presentation-tools,.showcase-rotation,.snapshot-options),
+#decision-stage.presenting :is(header,.mast,.thread,.bar,.rails,.grips,.arrange,.orbit,.slice-tools),
+#decision-stage.presenting :is(.close-top,.parked,.leader,.space .conditions,[data-hold]),
+#decision-stage.presenting:not(.show-reading) :is(aside,.point-card,[data-do=dismiss]),
+#decision-stage.presenting:not(.in-focus) :is([data-do=up-level],[data-do=toggle-layer]),
+#decision-stage.presenting.in-focus .showcase-rotation > :not([data-do=toggle-layer]) { display:none }
+#decision-stage.presenting :is(.field,.space) {
+  --size:min(68cqi, max(275px, 65svh), 560px);
+  padding:var(--s16) 0;
+  background:var(--stage);
+}
+#decision-stage.presenting .field { grid-template-columns:minmax(0,1fr); grid-template-areas:"picture" "note" }
+#decision-stage.presenting .world { grid-area:picture; width:100%; padding:0 }
+#decision-stage.presenting .map { margin:0; grid-template-rows:auto }
+#decision-stage.presenting .map::before { display:none }
+#decision-stage.presenting .closeup { padding:0 }
+#decision-stage.presenting .inspection { grid-template-columns:minmax(0,1fr); justify-items:center; background:none; gap:0 }
+#decision-stage.presenting.flat :is(.field,.space) { --size:min(90cqi, max(275px, 76svh), 600px) }
+#decision-stage.presenting.flat .map { --depth:1 }
+#decision-stage.presenting :is(.point-card,aside) { width:min(92%,42rem); margin:0 auto var(--s16); padding:var(--s16) }
+#decision-stage.presenting aside { grid-area:note; align-self:start }
+#decision-stage.presenting .showcase-strip {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--s8);
+  padding:var(--s16) var(--s12) max(var(--s16),env(safe-area-inset-bottom));
+  border-top:1px solid color-mix(in srgb,var(--line) 50%,var(--stage));
+}
+#decision-stage.presenting .showcase-rotation { display:flex; flex-wrap:wrap; gap:var(--s8); align-items:center; margin-block-end:var(--s16) }
+#decision-stage.presenting .showcase-rotation button { min-width:var(--hit); padding-inline:var(--s12) }
+#decision-stage.presenting .presentation-tools { margin-bottom:var(--s16) }
+#decision-stage.presenting .snapshot-options {
+  display:flex; gap:var(--s12); align-items:center; min-height:var(--hit); cursor:pointer; margin-bottom:var(--s12)
+}
+#decision-stage.presenting .snapshot-options input { width:1.3rem; height:1.3rem; min-height:0; margin:0; accent-color:var(--link) }
+#decision-stage .snapshot-message { text-align:center; padding:var(--s12) }
+@container (min-width:19.01rem) {
+  #decision-stage.presenting:not(.flat) .solid .sticker { touch-action:pinch-zoom; cursor:grab }
+  #decision-stage.presenting .map { height:calc(var(--size) * var(--depth)) }
+  #decision-stage.presenting .sticker strong { font-size:clamp(1.07rem,3.3cqi,2.1rem) }
+  #decision-stage.presenting .sticker.long strong { font-size:clamp(1rem,2.7cqi,1.65rem) }
+  #decision-stage.presenting .sticker.longer strong { font-size:clamp(.96rem,2.3cqi,1.45rem) }
+  #decision-stage.presenting .sticker :is(.facet-label,.amount) { font-size:clamp(.86rem,1.7cqi,1.25rem) }
+}
+@container (max-width:560px) {
+  #decision-stage.presenting:not(.flat) :is(.space,.field) { --size:min(80cqi, max(255px,67svh)) }
+  #decision-stage.presenting .showcase-strip { padding-inline:var(--s4); gap:var(--s4) }
+  #decision-stage.presenting .showcase-strip button { padding-inline:var(--s8) }
+  #decision-stage.presenting .sticker strong { font-size:clamp(1.02rem,4.9cqi,1.38rem) }
+  #decision-stage.presenting .sticker.long strong { font-size:clamp(.94rem,4.35cqi,1.2rem) }
+  #decision-stage.presenting .sticker.longer strong { font-size:clamp(.92rem,4cqi,1.1rem) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #decision-stage .solid, #decision-stage .solid .sticker { transition:none }
+}
