@@ -37,21 +37,25 @@ Start at the pure domain and scenario projection. Inspect `work-sessions.mjs`, `
 
 Adapt `time-controls.mjs`, `rate-controls.mjs`, `investment-controls.mjs` and `reel-control.mjs` as DOM interaction specimens or small reusable adapters. For table style, start with `investment-workbench.mjs`, `investment-deck-views.mjs`, the `studio-investment.css` route, and `reports.mjs`. The on-screen Investment receiver provides comparison layout and tabular alignment, and the report supplies explicit rows. Give the receiving application a native table and clear source ownership. Read `change-models.mjs` and `change-proposals.mjs` for versioned interpretation and atomic plan effects.
 
-## Check the prototype
+## Check the build
 
-The [Decision cube workflow](../.github/workflows/study.yml) runs one job for a review-ready PR that changes the study, tools or workflow. It cancels superseded runs. To reproduce it locally, start the server in the [README](../README.md), then run the following commands from the repository root with Node 22.23.5 and Chrome.
+The [Decision cube workflow](../.github/workflows/study.yml) checks the production build for review-ready changes. Follow the [README](../README.md#run-the-site) to reproduce it. Compare the generated pages with their tracked sources after `npm run build`.
 
 ```sh
-node --test study/*.test.mjs
-node tools/prepare-identity.mjs
 git diff --exit-code -- study/index.html study/learn.html study/llms.txt
-npm ci --prefix tools --ignore-scripts --no-audit --no-fund
-node tools/check-study.mjs
 ```
 
-The comparison catches stale generated pages. Review an intentional update and commit the source and generated pages together. The browser follows Models into Delivery and checks the return choice and focus. It interrupts an image capture with a second turn, then saves a labeled picture after the cube settles. Set `CHROME_PATH` to use a specific browser executable.
+The browser follows Models into Delivery and checks the returning choice and focus. It interrupts an image capture with a second turn and saves a labeled picture after the cube settles. On a phone-sized screen it opens a decision while the Guide request waits, then retries the Guide after the request fails.
 
-For a review copy, select **Actions → Decision cube → Run workflow** on the desired revision. The job serves the tracked study at the web root, checks it in Chrome and retains the static preview with its license for seven days. Extract it, run `python3 -m http.server 8000 --bind 127.0.0.1` in that directory and open the local root. Public hosting, database setup and rollback belong to [hosted delivery](hosted-sandbox.md).
+For a review copy, select **Actions → Decision cube → Run workflow** on the desired revision. Extract the artifact and run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` from the extraction directory. The job retains the built preview with its license for seven days.
+
+## Attach a production tool
+
+Vite serves `study/index.html` at `/` and bundles the same scene that runs under `/study/`. The root holds the initial question, reading link and footprint while the interactive scene starts. Keep those routes available when updating the entry or generated pages.
+
+Register a React tool in [tools.tsx](../src/production/tools.tsx) with an ID, a label and a loader returning a default component. Trigger it from the live scene with `new CustomEvent('decision-tool', {bubbles: true, detail: {id, opener: button}})`. Dispatch from the scene or one of its controls. The shell loads React on the first request and the registration loads that tool. Start independent code and data requests together inside the tool loader. It receives an attempt number starting at zero. Use a fresh module address on retry if a failed request can remain in the browser's module cache.
+
+The component receives `scene`, the live stage element, and `close()`, which returns focus to the opener. Connect accepted changes through the scene owner's API. Keep component state for drafts and ephemeral controls. Use the same registration ID from Workspace and Showcase.
 
 ## Check and hand back
 

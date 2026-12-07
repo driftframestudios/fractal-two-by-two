@@ -1,4 +1,3 @@
-import {mountGuide} from './guide.mjs'
 import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, rollLabels} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
@@ -531,8 +530,20 @@ function perform(key) {
     const origin = detailView.active() ? get('.pin[aria-pressed=true]') : activeTile()
     origin?.focus({preventScroll:true})
   }
-  if (key === 'guide') walkthrough.open()
-  if (key === 'work') { lastTool = key; show(panel === 'work' ? (presenting ? 'controls' : '') : key) }
+  if (key === 'guide') {
+    if (guideHost.hidden) openGuide()
+    else if (walkthrough) walkthrough.close()
+    else closeGuideLoading()
+  }
+  if (key === 'retry-guide') openGuide()
+  if (key === 'close-guide-loading') closeGuideLoading()
+  if (key === 'work') {
+    lastTool = key
+    if (panel === 'work' && presenting) {
+      show('controls',true)
+      get('.presentation-tools [data-do=work]').focus({preventScroll:true})
+    } else show(panel === 'work' ? '' : key)
+  }
   if (key === 'drawer') show(panel ? '' : 'controls')
   if (key === 'close') show('')
   if (key === 'preset') { draft.pace = 16; get('[name=pace]').value = 16; updateEstimate() }
@@ -601,7 +612,7 @@ get('.field').addEventListener('pointerleave', e => {
 })
 root.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return
-  if (walkthrough.escape()) {e.preventDefault();return}
+  if (walkthrough?.escape() || closeGuideLoading()) {e.preventDefault();return}
   if (!directory.hidden) {
     showAreas(false)
   }
@@ -724,7 +735,50 @@ function demoReady(step) {
   if (step.id==='implementation' || step.id==='harness') return closeup.level===(step.id==='implementation'?'release':'harness')
   return !closeup.level && (step.id==='review' || closeup.held && closeup.pinned==='release')
 }
-const walkthrough=mountGuide(root,{capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady})
+const guideHost = get('.guide-shell')
+const guideButtons = all('[data-do=guide]')
+const showGuideLoading = open => {
+  guideHost.hidden = !open
+  for (const button of guideButtons) button.setAttribute('aria-expanded', String(open))
+}
+let walkthrough, guideLoading, guideOpener, guideAttempt = 0
+guideHost.id = 'walkthrough'
+guideHost.setAttribute('aria-label', w.guide)
+for (const button of guideButtons) button.setAttribute('aria-controls', guideHost.id)
+showGuideLoading(false)
+
+function closeGuideLoading() {
+  if (walkthrough || guideHost.hidden) return false
+  showGuideLoading(false)
+  guideOpener?.focus({preventScroll:true})
+  return true
+}
+
+function openGuide() {
+  if (walkthrough) return walkthrough.open()
+  if (guideHost.hidden) guideOpener = guideButtons.find(button => button.getClientRects().length)
+  showGuideLoading(true)
+  if (guideLoading) return
+  guideHost.innerHTML = `<div class="invitation">
+    <p role="status">${w.guideLoading}</p>
+    <div class="guide-actions">${action('close-guide-loading', w.close)}</div>
+  </div>`
+  const url = new URL(root.dataset.guideModule || './guide.mjs', document.baseURI)
+  // Give a failed module address a fresh browser module-map key on retry.
+  if (guideAttempt > 0) url.searchParams.set('retry', String(guideAttempt))
+  guideAttempt++
+  guideLoading = import(/* @vite-ignore */ url.href).then(({mountGuide}) => {
+    const open = !guideHost.hidden
+    showGuideLoading(false)
+    walkthrough = mountGuide(root, {capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady})
+    if (open) walkthrough.open()
+  }).catch(() => {
+    guideHost.innerHTML = `<div class="invitation">
+      <p role="alert">${w.guideUnavailable}</p>
+      <div class="guide-actions">${action('retry-guide', w.retry)}${action('close-guide-loading', w.close)}</div>
+    </div>`
+  }).finally(() => { guideLoading = undefined })
+}
 
 const grips = get('.grips')
 function stopDrag() {
