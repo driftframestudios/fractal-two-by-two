@@ -19,6 +19,10 @@ The [Guide](docs/research/guide.md) runs a separate example. Preserve the visito
 
 Run `node tools/prepare-identity.mjs` after changing shared readings or metadata. The [identity guide](docs/research/site-identity.md) covers icon and preview rendering. Keep examples tied to outcomes, preserve the incoming path and use a visible name on each detail block. Report which comparison or action a test protects. A tally of controls, strings or files gives weak evidence for those claims.
 
+## Maintain the Engineering guide
+
+Edit [scenario requirements](study/engineering/), [shared checks](study/engineering/topics.mjs), [public links](study/engineering/paths.mjs) and [route identities](study/field-location.mjs) at their source. Preserve links to older topics. Keep an example’s ranked unit, eligible population, cutoff, source and decision owner together. A report receives a proposed plan only when a visitor selects one. Keep scores, traces and staffing figures with their actual observations or user inputs. Regenerate the learning page and verify the originating activity after a shared view reopens.
+
 ## Submit one reviewable outcome
 
 A small PR can say what changed and how it was checked. Add affected states, tradeoffs and recovery when a reviewer needs them. Keep platform status in GitHub. Before importing upstream code, check the exact revision, license, notices and the behavior that carries over. The [maintainer runbook](docs/maintainer-runbook.md) points to reusable skills, source and proof.

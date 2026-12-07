@@ -97,7 +97,7 @@ try {
   retryTab.setDefaultTimeout(8000)
   let available=false
   const labAsset=url=>/^\/assets\/FieldPanel-[\w-]+\.js$/.test(url.pathname)
-  // Keep the lab unavailable through module preloading and the subsequent import.
+  // Keep the guide module unavailable through module preloading and the subsequent import.
   await retryTab.context().route(labAsset,route=>available ? route.continue() :
     route.fulfill({status:503,contentType:'text/javascript',headers:{'Cache-Control':'no-store'},body:''}))
   const offline=retryTab.waitForResponse(r=>labAsset(new URL(r.url())) && r.status()===503)
@@ -108,7 +108,7 @@ try {
   available=true
   await again.click()
   await retryTab.locator('[data-field-case=access]').waitFor()
-  assert.equal(new URL(retryTab.url()).search,'?view=lab&case=access')
+  assert.equal(new URL(retryTab.url()).search,'?view=engineering&topic=access&example=procurement')
   await retryTab.close()
   await checkViewLinks(browser,address)
 } finally {await browser.close()}

@@ -1,92 +1,123 @@
-import {useId, useMemo, useState} from 'react'
-import {
-  fieldCases, fieldContext, fieldDefaults, fieldEvidence, resourcesFor, runFieldCase,
-  type FieldEvidence, type FieldTable, type FieldValues
-} from '../../study/field-guide.mjs'
+import {useEffect,useId,useRef} from 'react'
+import {cubeActivity,engineeringPlan,guideReading,scenarios,type EngineeringPlan,type Resource} from '../../study/field-guide.mjs'
+import {isTopic,scenarioIds,topicNames,type Example,type Topic} from '../../study/field-location.mjs'
 import './field.css'
-export type {FieldEvidence} from '../../study/field-guide.mjs'
-export interface FieldGuideProps {
-  activityId?:string
-  areaId:string
-  outcomeId?:string
-  pairId?:string
-  audience?:string
-  initialCase?:string
-  routedCase?:string;onCaseChange?:(id:string)=>void
-  onPreviewReview?:(reviewsPerPaidHour:number)=>void
-  onEvidence?:(evidence:FieldEvidence)=>void
+
+type Selection={topic:Topic;example:Example}
+interface Props extends Selection {
+  area:string;outcome?:string;method?:string
+  change:(selection:Partial<Selection>)=>void
+  selected?:EngineeringPlan|null
+  select:(plan:EngineeringPlan|null)=>void
 }
-function EvidenceTable({table}:{table:FieldTable}) {
-  return <div className="field-table" tabIndex={0} role="region" aria-label={table.caption}><table>
-    <caption>{table.caption}</caption><thead><tr>{table.columns.map(col=><th scope="col" key={col}>{col}</th>)}</tr></thead>
-    <tbody>{table.rows.map((row,i)=><tr key={i}>{row.map((value,col)=>col===0?<th scope="row" key={col}>{value}</th>:<td key={col}>{value}</td>)}</tr>)}</tbody>
-  </table></div>
+
+function References({items,labels=false}:{items:Resource[];labels?:boolean}) {
+  return <ul className="engineering-links">{items.map(r=><li key={r.url}>
+    {labels && <span>{r.standing}</span>}
+    <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>
+    <p>{r.use}</p>
+  </li>)}</ul>
 }
-const formatElapsed=(ms:number)=>ms<1?'under 1 ms':Math.round(ms)+' ms'
-export function FieldGuide({areaId,outcomeId='',pairId='',activityId,audience='business',initialCase,routedCase,onCaseChange,onPreviewReview,onEvidence}:FieldGuideProps) {
-  const uid=useId()
-  const origin=JSON.stringify([areaId,pairId,outcomeId,initialCase])
-  const [choices,choose]=useState<Record<string,string>>({})
-  const [drafts,edit]=useState<Record<string,FieldValues>>({})
-  const [receipt,setReceipt]=useState<{stamp:string;text:string}|null>(null)
-  const [timing,time]=useState<{stamp:string;ms:number}|null>(null)
-  const context=fieldContext(areaId,outcomeId,pairId,activityId)
-  const id=(routedCase && Object.hasOwn(fieldCases,routedCase)?routedCase:undefined) || (!onCaseChange && choices[origin]) || (initialCase && Object.hasOwn(fieldCases,initialCase)?initialCase:context.id)
-  const item=fieldCases[id]!
-  const key=origin+'|'+id
-  const values=useMemo(()=>({...fieldDefaults(id,areaId,outcomeId),...drafts[key]}),[id,areaId,outcomeId,drafts,key])
-  const result=useMemo(()=>runFieldCase(id,values),[id,values])
-  const stamp=JSON.stringify([key,values])
-  const resources=resourcesFor(id,values)
-  const technical=audience==='engineering'
-  const example=context.examples[0]
-  return <section className="field-guide" aria-labelledby={uid+'heading'} data-field-case={id}>
-    <div className="field-eyebrow">{id==='workload'?'Released data':'Synthetic worked example'}</div>
-    <h3 id={uid+'heading'}>{item.title}</h3>
-    <p>{technical?item.technical:item.summary}</p>
-    <label className="field-topic">Explore a task<select value={id} onChange={e=>{const id=e.currentTarget.value;if(onCaseChange)onCaseChange(id);else choose({...choices,[origin]:id})}}>
-      {Object.values(fieldCases).map(v=><option value={v.id} key={v.id}>{v.title}</option>)}
-    </select></label>
-    <fieldset className="field-inputs"><legend>Change the example</legend>
-      {item.controls.filter(v=>!v.when||v.when(values)).map(v=><label key={v.id}>{v.label}
-        <select value={values[v.id]} onChange={e=>edit({...drafts,[key]:{...values,[v.id]:e.currentTarget.value}})}>
-          {v.options.map(([value,name])=><option value={value} key={value}>{name}</option>)}
-        </select>
-      </label>)}
-    </fieldset>
-    <div className="field-finding"><span className="field-eyebrow">What follows</span>
-      <p className="field-claim" aria-live="polite" aria-atomic="true">{result.claim}</p>
-      <p>Decision owner · <strong>{item.owner}</strong></p>
+function Requirements({rows}:{rows:[string,string][]}) {
+  return <dl>{rows.map(([name,text])=><div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+}
+const topicIds=Object.keys(topicNames).filter(isTopic)
+const symbols:Record<Example,string>={
+  custody:'M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+  claims:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6',
+  receipts:'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 9h10M7 13h10M7 17h6',
+  knowledge:'M16 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-2 5 7 7',
+  software:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+  manufacturing:'M2 17h20M4 20h3m4 0h2m4 0h3M6 14V3h12v11ZM9 8l2 2 4-4',
+  service:'M3 13v-2a9 9 0 0 1 18 0v6q0 4-6 4h-3M3 10h4v7H3Zm14 0h4v7h-4Z',
+  procurement:'M4 3h16v18H4ZM7 8l1 1 2-3m3 2h4M7 15l1 1 2-3m3 2h4',
+  infrastructure:'M2 12h5l3-8 4 16 3-8h5'
+}
+function ScenarioPicker({example,change}:Pick<Props,'example'|'change'>) {
+  const compact=useRef<HTMLDetailsElement>(null)
+  const step=(delta:number)=>change({example:scenarioIds[(scenarioIds.indexOf(example)+delta+scenarioIds.length)%scenarioIds.length]!})
+  const choices=scenarioIds.map(id=><button type="button" key={id} data-scenario={id} aria-pressed={example===id}
+    onClick={()=>{
+      change({example:id})
+      if(compact.current?.open) {
+        compact.current.open=false
+        const summary=compact.current.querySelector('summary')
+        summary?.focus()
+        summary?.scrollIntoView({block:'nearest'})
+      }
+    }}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={symbols[id]}/></svg>{scenarios[id].area}</span>
+      <strong>{scenarios[id].action}</strong></button>)
+  return <>
+    <div className="engineering-cards" role="group" aria-label="Scenario">{choices}</div>
+    <div className="engineering-mobile">
+      <div className="engineering-chooser" role="group" aria-label="Scenario">
+        <button type="button" aria-label="Previous scenario" onClick={()=>step(-1)}>←</button>
+        <details ref={compact}><summary><span>Scenario</span><strong>{scenarios[example].area}</strong></summary>
+          <div className="engineering-options">{choices}</div>
+        </details>
+        <button type="button" aria-label="Next scenario" onClick={()=>step(1)}>→</button>
+      </div>
     </div>
-    <p>{result.next}</p>
-    {result.sharedHtml && <div className="field-workload" dangerouslySetInnerHTML={{__html:result.sharedHtml}}/>}
-    <details className="field-evidence" key={key+'evidence'}><summary>Inspect the evidence</summary>
-      <p>{item.assumptions}</p>
-      <dl>{result.facts.map(([heading,body])=><div key={heading}><dt>{heading}</dt><dd>{body}</dd></div>)}</dl>
-      {result.tables.map(t=><EvidenceTable key={t.caption} table={t}/>)}
-      {result.trace.length>0 && <details className="field-trace"><summary>Follow the tool trace</summary>
-        <ol>{result.trace.map((step,i)=><li key={i}>{step}</li>)}</ol>
-      </details>}
-      {id==='sources' && <div><button type="button" onClick={()=>{
-        const start=performance.now();runFieldCase(id,values);time({stamp,ms:performance.now()-start})
-      }}>Time this local lookup</button><p aria-live="polite">{timing?.stamp===stamp?'Measured on this device · '+formatElapsed(timing.ms)+'. Only the in-memory lookup and its evidence projection ran.':'Service latency is unmeasured.'}</p></div>}
-    </details>
-    {example && <details className="field-method"><summary>How the selected cube activity works</summary>
-      <h4>{example.task} · {example.term}</h4><p>{example.context}</p>
-      <p><strong>{example.method.name}</strong> · {example.method.fit}</p>
-      <p>{example.method.alternative}</p><p>{example.method.proof}</p><p>{context.owner} can check the result. {context.proof}</p>
-      <a href={example.technology.url} target="_blank" rel="noopener noreferrer">{example.technology.source}</a>
-    </details>}
-    {resources[0] && <p className="field-related">Related tool or reading · <a href={resources[0].url} target="_blank" rel="noopener noreferrer">{resources[0].title}</a></p>}
-    <details className="field-refs"><summary>Tools, skills and primary sources</summary>
-      <ul>{resources.map(r=><li key={r.url}><a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a><p>{r.use} <small>{r.standing}.</small></p></li>)}</ul>
-    </details>
-    {(onEvidence||onPreviewReview) && <div className="field-actions">
-      {onEvidence && <button type="button" onClick={()=>{onEvidence(fieldEvidence(id,values,result));setReceipt({stamp,text:'This finding, its conditions and its evidence were selected for the report.'})}}>Use this finding in the report</button>}
-      {onPreviewReview && ['methods','release','workload'].includes(id) && <button type="button" onClick={()=>{onPreviewReview(16);setReceipt({stamp,text:'Preview requested at 16 replies checked per paid hour. The accepted estimate stays unchanged until you apply it.'})}}>Preview 16 replies checked per paid hour</button>}
-      <span role="status">{receipt?.stamp===stamp?receipt.text:''}</span>
-    </div>}
-    <a className="field-permalink" href={'./learn.html#field-'+id} target="_blank" rel="noopener noreferrer">Read this example in the learning guide</a>
+  </>
+}
+
+export function FieldGuide({topic,example,method,area,outcome,change,selected,select}:Props) {
+  const uid=useId()
+  const guide=useRef<HTMLElement>(null)
+  const reading=guideReading(example,topic)
+  const {scenario,question,steps,tools,checks,sources,anchor}=reading
+  const activity=cubeActivity(area,outcome,method)
+  const chosen=selected?.id===anchor
+  function chooseTopic(id:Topic) {
+    change({topic:id})
+    const question=guide.current?.querySelector('article h4')
+    if(question && question.getBoundingClientRect().top<0)question.scrollIntoView({block:'start'})
+  }
+  useEffect(()=>{
+    // The tools mount below a full-height cube. Reveal the controls once, after the guide has height.
+    guide.current?.parentElement?.scrollIntoView({block:'start'})
+  },[])
+  return <section className="field-guide" ref={guide} aria-labelledby={uid} data-field-case={topic} data-example={example}>
+    <ScenarioPicker example={example} change={change}/>
+    <div className="engineering-mobile engineering-label"><label htmlFor={uid+'-topic'}>Engineering topic</label>
+      <select id={uid+'-topic'} value={topic} onChange={e=>{const id=e.currentTarget.value;if(isTopic(id))change({topic:id})}}>
+        {topicIds.map(id=><option key={id} value={id}>{topicNames[id]}</option>)}
+      </select>
+    </div>
+    <div className="engineering-intro">
+      <h3 id={uid}>{scenario.question}</h3><p>{scenario.context}</p>
+      <span>Decision owner · {scenario.owner}</span>
+    </div>
+    <div className="engineering-layout">
+      <nav aria-label="Engineering topic">{topicIds.map(id=><button type="button" data-topic={id} key={id}
+        aria-pressed={id===topic} onClick={()=>chooseTopic(id)}>{topicNames[id]}</button>)}</nav>
+      <article>
+        <h4 aria-live="polite" aria-atomic="true">{question}</h4>
+        <Requirements rows={steps}/>
+        <p className="engineering-tools"><strong>Example tools</strong> {tools}</p>
+        <details className="engineering-checks">
+          <summary>Technical details · {reading.topic}</summary>
+          <Requirements rows={checks}/>
+        </details>
+        {activity && <details className="field-method">
+          <summary>From the cube · {activity.task}</summary>
+          <h4>{activity.task} · {activity.term}</h4>
+          <p>{activity.context}</p><p><strong>{activity.method.name}</strong> · {activity.method.fit}</p>
+          <p>{activity.method.alternative}</p><p>{activity.method.proof}</p>
+          <a href={activity.technology.url} target="_blank" rel="noopener noreferrer">{activity.technology.source}</a>
+        </details>}
+        <section className="engineering-practice" aria-label="Related work">
+          <References items={scenario.paths} labels/>
+        </section>
+        <details className="field-refs"><summary>Sources for {reading.topic} and {scenario.area}</summary><References items={sources}/></details>
+        <div className="engineering-report">
+          <button type="button" onClick={()=>select(chosen?null:engineeringPlan(example,topic))}>
+            {chosen?'Remove plan from report':selected?'Replace plan in report':'Add plan to report'}
+          </button>
+          <p role="status">{selected?'In Cost and funding → Scenario summary · '+selected.title:'The report keeps your chosen plan for this visit.'}</p>
+        </div>
+        <a href={'./learn.html#'+anchor} target="_blank" rel="noopener noreferrer">Read this topic on the learning page</a>
+      </article>
+    </div>
   </section>
 }
-export default FieldGuide

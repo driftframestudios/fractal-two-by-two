@@ -84,6 +84,8 @@ export async function checkStaticEntry(browser, url) {
     await scriptsOff.goto(new URL('learn.html#method-memory',url).href)
     await scriptsOff.locator('#method-memory summary').click()
     await scriptsOff.getByRole('heading',{name:'LangGraph Store'}).waitFor()
+    await scriptsOff.goto(new URL('learn.html#field-receipts-recall',url).href)
+    await scriptsOff.locator('#field-receipts-recall').getByText(/Hit@N.*exact match/).waitFor()
   } finally {
     await scriptsOff.close()
   }

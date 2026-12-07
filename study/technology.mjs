@@ -1,8 +1,8 @@
 export const technology = {
   rules: {
     name: 'Open Policy Agent',
-    fit: 'Write the fee waiver in Rego and send unmatched cases to review with a default decision.',
-    alt: 'Use a lookup table when each account type has a fixed fee.',
+    fit: 'Use a Rego rule to check whether a signed schedule covers the service date. Send unmatched cases to review.',
+    alt: 'Use a lookup table for fixed rates and a calculation for tiered fees.',
     check: 'Remove the eligibility date and confirm the policy sends the request to a reviewer.',
     source: 'Open Policy Agent · Rego defaults',
     url: 'https://www.openpolicyagent.org/docs/policy-language'

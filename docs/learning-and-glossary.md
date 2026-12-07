@@ -6,6 +6,10 @@ The study serves `learn.html` beside the cube. Its glossary, matrix and method r
 
 For the production build, keep `/learn.html` as the stable entry. Link to additional HTML pages for model contracts, responsive controls, technology, hosting and verification as those features ship. Verify direct requests, titles, landmarks and link focus at the receiving base path.
 
+## Engineering guide
+
+The [Engineering guide](technical-field-guide.md) lists implementation requirements and checks across nine work settings. The [learning page](../study/learn.html#field-tools) provides the same scenario and topic readings with native disclosures. Direct links reach the chosen entry with scripts disabled. The [research notes](research/field-tools.md) explain which sources support each distinction.
+
 ## Guide sequence
 
 The [Guide](research/guide.md) lets visitors compare decision areas, inspect a software change and estimate the workload of reviewing a draft. Choosing a question opens it for manual exploration. **Watch walkthrough** advances through the working cube after each view settles. The playhead, Back and Next reach the same steps. Reduced motion opens the step-by-step route.

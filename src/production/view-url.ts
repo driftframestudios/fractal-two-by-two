@@ -1,7 +1,6 @@
 // The URL selects known UI readings. It cannot name a module, host, record or draft input.
-import {isLabMethod,labCases} from '../../study/field-location.mjs'
-export {labCases}
-export const surfaces=['workspace','showcase','matrix','rules','lab','cost','guide','choice'] as const
+import {isGuideMethod,isTopic,scenarioIds,type Topic,type Example} from '../../study/field-location.mjs'
+export const surfaces=['workspace','showcase','matrix','rules','engineering','cost','guide','choice'] as const
 export const projections=['cube','square','isometric'] as const
 export const costPanes=['receipt','brief','funding','proposals','report'] as const
 export const guideQuestions=['areas','release','work'] as const
@@ -12,29 +11,32 @@ export const choiceFacets=['case','implementation','alternative','check'] as con
 export interface ChoiceReading {activity?:string;level?:'implementation';facet?:typeof choiceFacets[number];labels?:'technology';technical?:'open'}
 export interface ViewRoute extends ChoiceReading {
   view:Surface; projection:Projection; stage?:'showcase'; pane?:'rule'|'share'|CostPane
-  case?:typeof labCases[number];method?:string;from?:'choice';question?:typeof guideQuestions[number]
+  topic?:Topic;example?:Example;method?:string;from?:'choice';question?:typeof guideQuestions[number]
 }
 export const workspace=():ViewRoute=>({view:'workspace',projection:'cube'})
 const inList=<T extends string>(s:unknown,list:readonly T[]):s is T=>typeof s==='string' && list.includes(s as T)
-const routeKeys=['view','projection','stage','pane','case','method','question','from','activity','level','facet','labels','technical'] as const
+const routeKeys=['view','case','projection','stage','pane','topic','example','method','question','from','activity','level','facet','labels','technical'] as const
 export function readView(url:URL):{route:ViewRoute;notice?:string} {
   const p=url.searchParams
   const fallback=()=>({route:workspace(),notice:'This view is unavailable. Workspace is open with your accepted decision.'})
   if(url.search.length>2048 || routeKeys.some(k=>p.getAll(k).length>1))return fallback()
-  const view=p.get('view')??'workspace',projection=p.get('projection')??'cube'
+  const legacy=p.get('view')==='lab'
+  const view=legacy?'engineering':p.get('view')??'workspace',projection=p.get('projection')??'cube'
   if(!inList(view,surfaces)||!inList(projection,projections))return fallback()
   const route:ViewRoute={view,projection}
-  const stage=p.get('stage'),pane=p.get('pane'),item=p.get('case'),q=p.get('question')
-  if(stage!==null){if(stage!=='showcase'||!['rules','lab','cost','guide','choice'].includes(view))return fallback();route.stage='showcase'}
+  const stage=p.get('stage'),pane=p.get('pane'),item=p.get(legacy?'case':'topic'),example=p.get('example'),q=p.get('question')
+  if(stage!==null){if(stage!=='showcase'||!['rules','engineering','cost','guide','choice'].includes(view))return fallback();route.stage='showcase'}
   if(pane!==null){
     if(view==='rules' && inList(pane,['rule','share'] as const))route.pane=pane
     else if(view==='cost' && inList(pane,costPanes))route.pane=pane
     else return fallback()
   }
-  if(item!==null){if(view!=='lab'||!inList(item,labCases))return fallback();route.case=item}
+  if(p.has(legacy?'topic':'case'))return fallback()
+  if(item!==null){if(view!=='engineering'||!isTopic(item))return fallback();route.topic=item}
+  if(example!==null){if(view!=='engineering'||!inList(example,scenarioIds))return fallback();route.example=example}
   const method=p.get('method'),from=p.get('from')
-  if(method!==null){if(view!=='lab'||!isLabMethod(method))return fallback();route.method=method}
-  if(from!==null){if(from!=='choice'||!['lab','rules','cost'].includes(view))return fallback();route.from=from}
+  if(method!==null){if(view!=='engineering'||!isGuideMethod(method))return fallback();route.method=method}
+  if(from!==null){if(from!=='choice'||!['engineering','rules','cost'].includes(view))return fallback();route.from=from}
   if(q!==null){if(view!=='guide'||!inList(q,guideQuestions))return fallback();route.question=q}
   const activity=p.get('activity'),level=p.get('level'),facet=p.get('facet'),labels=p.get('labels'),technical=p.get('technical')
   if([activity,level,facet,labels,technical].some(v=>v!==null) && view!=='choice' && !route.from)return fallback()
@@ -50,12 +52,12 @@ export function viewAddress(base:URL,route:ViewRoute,hash:string):URL {
   const url=new URL(base.pathname,base.origin)
   if(route.view!=='workspace')url.searchParams.set('view',route.view)
   if(route.projection!=='cube')url.searchParams.set('projection',route.projection)
-  for(const k of ['stage','pane','case','method','question','from','activity','level','facet','labels','technical'] as const)if(route[k])url.searchParams.set(k,route[k]!)
+  for(const k of ['stage','pane','topic','example','method','question','from','activity','level','facet','labels','technical'] as const)if(route[k])url.searchParams.set(k,route[k]!)
   if(hash.startsWith('#scenario='))url.hash=hash
   return url
 }
 export const baseView=(route:ViewRoute):ViewRoute=>({view:route.stage==='showcase'||route.view==='showcase'?'showcase':'workspace',projection:route.projection})
-export const readingView=(route:ViewRoute,view:Surface):ViewRoute=>({view,projection:route.projection,...(baseView(route).view==='showcase' && ['rules','lab','cost','guide','choice'].includes(view)?{stage:'showcase' as const}:{})})
+export const readingView=(route:ViewRoute,view:Surface):ViewRoute=>({view,projection:route.projection,...(baseView(route).view==='showcase' && ['rules','engineering','cost','guide','choice'].includes(view)?{stage:'showcase' as const}:{})})
 // Only accepted, named reading dimensions can accompany a tool back to the cube.
 export function choiceReading(r:ChoiceReading):ChoiceReading {
   const {activity,level,facet,labels,technical}=r
