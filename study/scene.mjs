@@ -512,7 +512,13 @@ function perform(key) {
     origin?.focus({preventScroll:true})
   }
   if (key === 'guide') walkthrough.open()
-  if (key === 'work') { lastTool = key; show(panel === 'work' ? (presenting ? 'controls' : '') : key) }
+  if (key === 'work') {
+    lastTool = key
+    if (panel === 'work' && presenting) {
+      show('controls',true)
+      get('.presentation-tools [data-do=work]').focus({preventScroll:true})
+    } else show(panel === 'work' ? '' : key)
+  }
   if (key === 'drawer') show(panel ? '' : 'controls')
   if (key === 'close') show('')
   if (key === 'preset') { draft.pace = 16; get('[name=pace]').value = 16; updateEstimate() }
