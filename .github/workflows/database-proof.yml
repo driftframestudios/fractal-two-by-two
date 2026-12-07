@@ -1,0 +1,63 @@
+name: Workspace database proof
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'server/**'
+      - 'tests/mysql-workspace-http.mjs'
+      - 'src/decision/bounds.ts'
+      - 'src/decision/exchange.ts'
+      - 'src/investment/contract.mjs'
+      - '.github/workflows/database-proof.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workspace-db-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mysql-http:
+    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4.13
+        env:
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_ROOT_PASSWORD: disposable-ci-root
+          MYSQL_DATABASE: adjustable_ci_proof
+          MYSQL_USER: adjustable_setup
+          MYSQL_PASSWORD: disposable-ci-setup
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: adjustable_ci_proof
+      DB_USER: adjustable_runtime
+      DB_PASSWORD: disposable-ci-runtime
+      DB_SETUP_USER: adjustable_setup
+      DB_SETUP_PASSWORD: disposable-ci-setup
+      DB_ADMIN_PASSWORD: disposable-ci-root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node --test tests/mysql-workspace-http.mjs
+        env:
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}

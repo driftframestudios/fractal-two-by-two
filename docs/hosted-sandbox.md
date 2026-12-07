@@ -23,3 +23,17 @@ Produce separate committed-source setup and ordinary ZIPs from one accepted revi
 Use a disposable MySQL schema for transactions, HTTP for cookie and origin behavior, and the receiving host for deployment. Choose the observation that can reveal the fault. Cover exact expiry with an injected clock, two-browser isolation, duplicate and uncertain writes, a stale concurrent write, rollback between projection and receipt, restart, reset, cleanup independently of access, retention after ordinary redeploy, and recovery from an interrupted setup. Hosted evidence records the revision, artifact digest, engine and normalized result. Previous ordinary ZIP and compatible schema provide application rollback. A schema restore or cleanup uses its own procedure and authorized operator.
 
 See [Maintainer runbook](maintainer-runbook.md) for the source precedents and receiving checks.
+
+## Run the production receiver
+
+Use the pinned Node and npm in the [README](../README.md#run-the-site). Run `npm ci`, `npm run build` and `npm start`. The server reads `PORT` from the host. Set `HOST=127.0.0.1` for local checks. Public HTML and assets stay available when the workspace database is unavailable.
+
+Set `APP_ORIGIN` to the exact HTTPS origin served to visitors. Preview and publication each use their own configured origin, including an explicit port where applicable. The receiver checks the incoming Host and Origin headers. Supply `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Use `DB_TLS=required` when the host provides a verified TLS connection and set `DB_CA` if its certificate needs a private CA. Local disposable databases can use `DB_TLS=disabled`.
+
+The database owner grants the setup identity DDL privileges for the selected schema. The setup artifact uses `DB_SETUP_USER` and `DB_SETUP_PASSWORD`. Grant the ordinary app identity SELECT on `adjustable_workspace_schema`, SELECT, INSERT, UPDATE and DELETE on `adjustable_workspaces`, and SELECT and INSERT on `adjustable_workspace_receipts`. InnoDB removes scoped receipts when it removes their workspace. Apply the grant through the receiving database account or its operator console.
+
+The browser sends one JSON POST to `/api/workspace` with `X-Adjustable-Workspace: 1`. It names Start, Status, Load, Save or Reset. Save supplies a command ID, expected workspace revision and exported scenario. A save uses the accepted decision and its assumptions. Pending commands are available for an identical retry while the current app is open. An earlier receipt reports its own accepted revision and the current server revision.
+
+Access ends exactly 24 hours after creation. Start sweeps at most 100 expired workspaces. The operator can run `node server/cleanup.mjs` with the ordinary connection settings to sweep another batch. Record the actual cleanup cadence before making any claim about when expired rows are removed.
+
+The [Workspace database proof](../.github/workflows/database-proof.yml) exercises the production HTTP API against an ephemeral MySQL 8.4 service. It provisions a limited runtime identity and observes setup resumption, cookie scope, lost replies, conflicting IDs, stale edits, a rolled-back receipt write, restart, expiry, cleanup and reset. Real hosting remains an operator check.
