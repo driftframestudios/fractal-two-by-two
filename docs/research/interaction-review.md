@@ -56,3 +56,11 @@ A keyboard and pointer journey in local Chrome and Playwright WebKit opened a ch
 ## Showcase and settled labels
 
 The [Showcase journey](showcase.md) exposed a difference between operating a button and seeing it. A WebKit capture showed the back planes over clickable front buttons. Composing the camera and piece offset on each resting plane restored the lettering and the depth of the exposed sides. Chrome and WebKit both showed readable choices in the assembled, separated and nested views. The repeated axe scan of the matrix, pinned technical reading, Showcase, its controls, the Guide questions, playhead, open area list, compact field recovery and learning page reported no violations. Review the contrast and visible names on the final surfaces with people who use them.
+
+## Recognizing a control before pressing it
+
+A right-pointing caret marks a closed disclosure. It points down when the content is open. Human work keeps its unfinished values when the visitor closes it and exposes its state to keyboard and screen-reader users. The outer Showcase drawer remains open when its Human work section closes. These behaviors follow the [WAI disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
+
+The selected area and choice carry a check mark. Keyboard focus has a separate outer ring. An unavailable button has a dashed edge and a textured background. This allows someone to identify the state with the color removed. See [WCAG use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html).
+
+A boxed arrow marks a link that leaves the site. The learning page includes the cue in its HTML, so it works with scripting disabled. Relative links to these notes stay unmarked even when a new tab opens. The shape follows the [Impact Map example](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/collaboration/impact-map-visual-variants/index.html#L688-L691) and the [USWDS link guidance](https://designsystem.digital.gov/components/link/).

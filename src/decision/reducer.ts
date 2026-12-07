@@ -1,5 +1,5 @@
 import {catalog, cellFor, flip} from './catalog.ts'
-import {MAX_PATH, defaultWork, failure, isRecord, success, type Catalog, type Command, type Frame, type Result, type Scenario, type Step, type Work} from './types.ts'
+import {MAX_PATH, defaultWork, failure, isRecord, success, type Catalog, type CoreCommand, type Frame, type Result, type Scenario, type Step, type Work} from './types.ts'
 
 export function firstScenario(): Scenario {
   return {revision: 0, area: 'use', comparison: 'task', role: 'business', selections: {task: 'review'}, layouts: {}, paths: {}, work: {...defaultWork}}
@@ -25,7 +25,7 @@ export function readWork(value: unknown, area: string): Result<Work> {
   }
   return failure('work', area, 'work', 'A review assumption is outside the accepted range.', 'Use a finite, nonnegative amount or leave the value unknown.')
 }
-export function reduceScenario(s: Scenario, cmd: Command, source: Catalog = catalog): Result<Scenario> {
+export function reduceScenario(s: Scenario, cmd: CoreCommand, source: Catalog = catalog): Result<Scenario> {
   const frame = frameAt(s, s.area, source), pair = source.pairs.get(frame.pair)!
   switch (cmd.type) {
     case 'select':
@@ -48,10 +48,14 @@ export function reduceScenario(s: Scenario, cmd: Command, source: Catalog = cata
       if (!next || next.area !== s.area || (s.area !== 'use' && cmd.pair !== frame.pair)) {
         return failure('pair', s.area, 'pair', 'The pair “' + cmd.pair + '” has no authored mapping in this area.', 'Keep this face or choose a pair in Compare by.')
       }
-      if (frame.pair === cmd.pair) return success(s)
+      if (cmd.layout !== undefined && (!isRecord(cmd.layout) || Object.entries(cmd.layout).some(([k,v])=>!['rows','cols','transpose'].includes(k) || typeof v!=='boolean'))) {
+        return failure('pair',s.area,'layout','The requested axis order is unavailable.','Keep the current order or choose an edge on the face.')
+      }
+      if (frame.pair === cmd.pair && cmd.layout === undefined) return success(s)
+      const layouts=cmd.layout === undefined ? s.layouts : {...s.layouts,[cmd.pair]:Object.fromEntries(Object.entries(cmd.layout).filter(([,v])=>v))}
       const selections = {...s.selections}
       if (!selections[cmd.pair] && frame.outcome && cellFor(next, frame.outcome)) selections[cmd.pair] = frame.outcome
-      return success({...s, comparison: cmd.pair, selections})
+      return success({...s, comparison: s.area === 'use' ? cmd.pair : s.comparison, selections, layouts})
     }
     case 'browse': {
       if (!source.areas.has(cmd.area)) return failure('destination', s.area, 'area', 'This decision area is unavailable.', 'Choose an entry in All areas.')

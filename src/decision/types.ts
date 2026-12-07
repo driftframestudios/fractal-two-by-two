@@ -23,15 +23,18 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | {[key: 
 export interface Scenario {
   revision: number; area: string; comparison: string; role: Role; work: Work
   selections: Record<string, string>; layouts: Record<string, Layout>; paths: Record<string, Step[]>
+  investment?: JsonValue
 }
 export type SceneCommand =
   | {type: 'select' | 'visit'; outcome: string}
   | {type: 'reorder'; axis: 'rows' | 'cols' | 'transpose'}
-  | {type: 'replace'; pair: string}
+  | {type: 'replace'; pair: string; layout?: Layout}
   | {type: 'browse'; area: string}
   | {type: 'return'}
   | {type: 'work'; work: Work}
-export type Command = SceneCommand | {type: 'role'; role: Role}
+  | {type: 'role'; role: Role}
+export type CoreCommand = SceneCommand
+export type Command = CoreCommand | {type: 'financials'; work: Work; investment: unknown}
 export type RecoveryCode = 'catalog' | 'destination' | 'mapping' | 'cycle' | 'pair' | 'outcome' | 'path' | 'work' | 'role' | 'format' | 'limit' | 'version' | 'rule' | 'investment'
 export interface Recovery {code: RecoveryCode; area: string; field: string; message: string; next: string}
 export type Result<T> = {ok: true; value: T} | {ok: false; error: Recovery}
