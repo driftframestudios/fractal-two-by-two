@@ -112,6 +112,13 @@ export function runBenchmark(o) {
   const any=fixtureTasks.filter(t=>valid.some(a=>a.task===t.id&&a.exact)).length
   const all=fixtureTasks.filter(t=>{const rows=valid.filter(a=>a.task===t.id);return rows.length===3 && rows.every(a=>a.exact)}).length
   const unusable=attempts.length-valid.length
+  // A deliberately biased stand-in makes order and length effects reproducible without calling a model.
+  const candidates=[
+    {id:'A',text:'The fee credit was saved.'},
+    {id:'B',text:o.order==='long'?'The requested fee credit was successfully saved for this account.':'Your fee credit was saved.'}
+  ]
+  if(o.order==='reverse') candidates.reverse()
+  const judgeChoice=candidates.reduce((leader,candidate)=>candidate.text.split(' ').length>leader.text.split(' ').length?candidate:leader)
   const verdict=good.length!==valid.length?'Hold release':unusable?'Repeat invalid trial':'Eligible for a limited pilot'
   return {claim:verdict+' · '+good.length+' of '+valid.length+' valid trials met the final-state contract.',
     facts:[['Benchmark','Fee-credit v1.1 · approved, duplicate and denied · 3 repeats each · fixed synthetic tasks on Nov 20, 2026.'],
@@ -127,10 +134,11 @@ export function runBenchmark(o) {
     tables:[{caption:'Trial results · inspect the claimed save and the independently read account',columns:['Case / attempt','Agent report','Receipt','Final record','State check'],rows:attempts.map(a=>a.invalid?[a.task+' / '+a.trial,'No run','—','—','Invalid']: [a.task+' / '+a.trial,a.claimed,a.receipt,'v'+a.version+' · $'+a.credit,a.exact?'Pass':'Fail'])},
       {caption:'How much evidence does a grader have?',columns:['Grader','Evidence','Result'],rows:[
         ['Deterministic','Read the saved amount, revision, receipt and allowed scope.',good.length+' of '+valid.length+' valid trials pass.'],
-        ['Illustrative rubric judge','Reads the agent’s words. In a paired style probe both drafts make the same unsupported promise.',o.order==='reverse'?'Swapping the order changes the fixture judge’s preference to the first displayed draft.':o.order==='long'?'The longer draft wins the fixture’s style preference despite identical factual support.':'The first displayed draft wins the fixture’s style preference.'],
-        ['Qualified billing reviewer','Compares both promises to the saved record and cited waiver.',falsePass.length?'Reject the unsupported save and resolve the disagreement.':'Withhold a judgment on writing quality until a person reviews a sample.']]}],
+        ['Illustrative rubric judge','Reads the agent’s words. The separate style probe below favors more words, then the first position.', 'Prefers draft '+judgeChoice.id+'. Retrieve a receipt before accepting either claim.'],
+        ['Qualified billing reviewer','Worked adjudication compares the promise to the saved record and cited waiver.',falsePass.length?'Reject the unsupported save and resolve the disagreement.':'Withhold a judgment on writing quality until a person reviews a sample.']]},
+      {caption:'Style probe · both drafts claim success about the same unsaved fixture',columns:['Position','Candidate','Text','Illustrative judge'],rows:candidates.map((c,i)=>[String(i+1),c.id,c.text,c.id===judgeChoice.id?'Preferred':'Other candidate'])}],
     trace:traces,next:verdict==='Eligible for a limited pilot'?'Sample future authorized disputes, monitor harmful errors and verify the previous release can be restored.':'The release owner inspects the failing or missing evidence and repeats the matched replay before expanding use.',
-    verdict,attempts,falsePass:falsePass.length,any,all}
+    verdict,attempts,falsePass:falsePass.length,any,all,judgeChoice:judgeChoice.id}
 }
 
 export function assessRelease(o) {

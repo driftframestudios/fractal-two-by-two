@@ -10,7 +10,7 @@ export const fieldCases: Record<string,FieldRecord>
 export function fieldCaseFor(areaId:string,outcomeId?:string):string
 export function fieldDefaults(id:string,areaId?:string,outcomeId?:string):FieldValues
 export function fieldSettings(id:string,values:FieldValues):FieldValues
-export function fieldContext(areaId:string,outcomeId?:string,pairId?:string):{id:string;title:string;summary:string;owner:string;technical:string;examples:FieldExample[];href:string}
+export function fieldContext(areaId:string,outcomeId?:string,pairId?:string):{id:string;title:string;summary:string;owner:string;proof:string;technical:string;examples:FieldExample[];href:string}
 export function resourcesFor(id:string,values:FieldValues):FieldResource[]
 export function runFieldCase(id:string,values:FieldValues):FieldResult
 export function fieldEvidence(id:string,values:FieldValues,result?:FieldResult):FieldEvidence
