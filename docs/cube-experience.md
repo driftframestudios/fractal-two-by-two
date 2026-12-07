@@ -1,38 +1,84 @@
-# Recursive decision cube
+# A cube for a live decision
 
-## One model, three ways to work
+Open on **AI use cases** with the cube floating just below the title. The front squares carry the choices. A slim top and right edge hint at where to turn. Put the most useful question beside the chosen square. Everything else opens on demand. A visitor can make a decision before using the Guide.
 
-The default experience is a floating, angled cube. Each active face exposes four decision outcomes in a 2×2. The flat view keeps equal square tiles in layout. The isometric view projects those same squares as rhombi. The 3D view gives the square face tiles depth as the exposed sides of eight cubies in a 2×2×2 assembly. Use an orthographic camera when parallel edges and equal axis foreshortening are the desired isometric reading. A perspective camera can provide a separate spatial feeling after comparison.
+## A map people can remember
 
-A face selects an authored constraint pair for a decision area. Each pair owns four stable outcome IDs keyed by endpoint IDs. A face overlay names its area, both constraints, and the available swap and replacement commands. A topic picker reaches the full catalog. The cube can show up to six faces at a time from the active topic or a curated group. Other areas remain reachable on the in-scene picker. A rear or obscured face has an equivalent visible control. Visible adjacent faces either identify actual authored choices or serve as quiet geometry.
+Each face has a stable home. Left and right turns tell a story from the use case to the model, through scale and back to the data. A vertical turn reaches who may act or how to check the result. A convex cube has six outer faces. From an ordinary external viewpoint at most three face interiors are visible, with one face given the reading position.
 
-An outcome with a child edge can become a full cube. Select the square, show its miniature 2×2 preview, and offer **Open decision**. The chosen cubie moves forward and subdivides into the child's eight cubies while the parent recedes. A stable breadcrumb and an **Up one level** action restore the originating face and outcome. Render the active node and one transition peer, with shallow discovery previews for reachable children. Load deeper geometry as requested. A terminal outcome opens its architecture and decision brief.
+| Home face | Decision | A choice that opens more detail |
+| --- | --- | --- |
+| Front | AI use cases | Review together → Model strategy and cost |
+| Right | Model strategy and cost | Reserve capacity → Performance and scale |
+| Back | Performance and scale | Protect capacity → Access and approvals |
+| Left | Data and context | Look up sources → Retrieval and grounding |
+| Top | Evaluation and monitoring | Stage a release → Software delivery and change control |
+| Bottom | Access and approvals | Limit data access → Data governance and isolation |
 
-The **Rule builder** and **Scenario summary** read the accepted scenario through their own views. The builder edits a typed, bounded constraint draft and shows a decision, ambiguous matches, or an unresolved condition. A compiler can turn an admitted pair into a conjunction of its two typed endpoint predicates. Map builder drafts back to a face only when the applicable constraints determine one supported mapping. Richer AND/OR groups and unknown values stay visible as an editable rule with its decision summary. Preserve every predicate when a rule crosses to another view. Test exact round-trip for the shared subset and an explicit continuation for richer rules. The four cube cells and the rule evaluator must agree on the same fixtures.
+The last three destinations are full decisions with their own axes, choices and links. Each has a dedicated child cube. **Decision area** reaches every area directly, including children. Direct entry uses a canonical path. Entry from a selected outcome records its edge so **Back to parent** restores that exact choice, face, axis order and focus. Treat links between home areas as navigation. Only a declared child edge increases depth. Keep the nesting graph acyclic.
 
-## Camera, controls, and motion
+For a larger catalog, index each area by ID, title, aliases and the question a visitor would ask. Add a branch when an answer changes a decision. Attach tools, alternatives, explanations and evidence to the relevant choice. For example, “How do I check the source?” can lead from live lookup to retrieval, access filters, reranking and a worked evaluation. A direct search for RAG opens the same place. A lens changes which explanation leads. It leaves the map stable.
 
-| Visitor action | Semantic command | Flat and isometric motion | Spatial motion |
+We considered a second rotating bank of faces and a cube per audience. A rotating bank moves a remembered destination, and separate audience cubes make the shared decision harder to follow. Start with fixed homes and branches. Offer saved tours through those same destinations when people repeatedly use a particular route.
+
+## Read the face
+
+Keep the [axis names and endpoint pairs](decision-axes.md) attached to the front decision. The axis text sits on a screen-aligned plane beside the projected edge. Use the settled corners to center the columns and rows. On a phone, give each dimension a wrapping button with the order and direction visible. Opening **Read the matrix** shows the same choice under native row and column headings. Follow the [interaction review](research/interaction-review.md) for text enlargement, labels and recovery.
+
+## What moves
+
+| Action | Feedback during movement | What settles |
+| --- | --- | --- |
+| Drag a round grip, press a turn arrow or tap the exposed side | The whole cube follows the hand, with a little resistance near the next stop | A legal face comes forward. The visitor is browsing. Their scenario and cost stay put. |
+| Pull a row or column rail | A translucent arc shows the current dimension and neighboring compatible alternatives. The target stays still as the strip moves. | Releasing over a named alternative loads that pair’s authored outcomes. The native select offers the same choices. |
+| Choose **Swap rows** or **Swap columns** | The two strips exchange positions. In a flat view they fold and reopen. | Each outcome moves with its endpoint IDs. The selected outcome remains selected. |
+| Choose **Swap axes** | The off-diagonal squares trade places. The dimensions exchange edges. | The selected pair still describes the same choice. |
+| Hover, focus or tap a tile | A fine line connects the visible tile to its explanation. A tap selects it. | Its question, recommendation, consequence and next action remain available. Opening a child requires a separate action. |
+| Open a child | The chosen cubie lifts clear. Its small preview expands into a new 2×2×2. The surrounding pieces separate and dissolve. | The child’s own question and choices replace the parent. Returning reverses the path. |
+| Try a preset | A short sequence of turns assembles a preview. A before-and-after reading names the change. | Apply accepts the proposal. Undo restores the prior scenario. Cancel leaves the original in place. |
+
+A physical quarter-turn moves stickers between faces. A logical swap reverses the order of a dimension. Keep these operations distinct. Use an animated strip with a temporary underside to reveal a replacement, then settle on the authored mapping. A row gesture must never silently change an unrelated decision on the back. For a literal puzzle variant, keep sticker permutations in a separate presentation model and restore the decision map before editing.
+
+Use a single active pointer, with capture on the chosen grip. Decide the gesture from the starting zone. Follow intent after a small travel threshold and settle at the nearest allowed stop with a damped snap. A short movement returns to the starting pose. Release after a drag suppresses the click. A second pointer, lost capture, Escape or interruption restores the last settled pose. Leave ordinary page scroll and pinch zoom available outside the grips. Give tap and keyboard users explicit turns, swaps, selectors and return. Announce the destination after settling.
+
+## A legible stage
+
+Start at 18° yaw and 12° pitch, with zero roll, then move closer to straight on for narrow screens. Fit projected corners into the free space. Use square geometry before projection. A flat layout shows equal squares, while an isometric preview shows rhombi. Keep the full label on the front face and shorten side labels to the area name where readable. Rear faces stay out of hit testing and keyboard order. When even the short label would clip, show the same choice in the square view or a full-width list.
+
+Desktop has room for an anchored explanation beside the cube. On tablet, place the detail below the active face when space gets tight. On a phone, use a compact turn rail and a bottom sheet. An on-screen keyboard, device rotation or zoom can move the sheet and refit the scene while preserving the active field and draft. Preserve a scrollable route to all controls in short landscape windows.
+
+The hover panel also opens on focus and tap. Keep it open as the pointer crosses the gap. Let Escape dismiss it until the visitor re-enters. Pin the chosen reading independently of hover. Draw the line on a separate SVG plane from the same projected anchor. Hide the line when its tile turns out of view. Keep the pinned choice named. Reduced motion gives the final pose, focus and result immediately.
+
+## Choosing an interaction
+
+Choose the control by the question the visitor is trying to answer. Keep the frequent alternatives in sight. A person who knows the destination can jump directly. Someone exploring the vocabulary benefits from seeing the question attached to each title.
+
+| Task | Desktop | Tablet | Phone or high zoom |
 | --- | --- | --- | --- |
-| Explore a different angle | Local camera move | Rotate the illustrative projection or use view buttons | Orbit and pan with a stable selected face until the visitor explicitly chooses another face |
-| Reverse a row or column dimension | Reorder its endpoints | Fold the affected tiles along their shared edge and unfold at the new positions | Turn a bounded slice, then settle at a canonical orientation |
-| Replace a row or column constraint | Select an authored compatible pair | Fold and reveal the new labels and four authored outcomes | Reveal a named alternate face or reassemble the slice around the new pair |
-| Enter or leave a branch | Navigate along a stable edge ID | Expand the selected tile into its next square grid, or fold back | Separate the selected cubie and resolve it into a child cube, or reverse the sequence |
-| Preview a scenario preset | Prepare a versioned draft | Show change markers and unfold the proposed arrangement | Stage a short sequence of turns and snaps that ends at the proposed arrangement |
-| Apply or undo a scenario change | Commit or restore one accepted state | Settle the view and announce the result once | Settle transforms and labels at the reducer's accepted state |
+| Find an area by its meaning | **All areas** shows a grid of names and questions. A native picker jumps directly. | The grid wraps to the available width. Keep the current entry marked. | A full-width current choice wraps the whole name. Previous and Next step through the catalog. **All areas** opens a single column with every question. |
+| Explore the cube by feel | Pull a circular grip, click the side or use arrows. | Leave a clear grip zone around the cube and keep the hand clear of the label. | Move the grips below the face where a thumb can reach them. Preserve scrolling around the grips. |
+| Change a row or column | Name the dimension beside the edge. Expose its nearest alternatives on the arc and its full set in the selector. | Tap the rail to keep the choices open. A stationary control selects each alternative. | Use a wrapping sheet of labeled choices with the current one marked. Reserve swiping for the rail itself. |
+| Compare a small set of alternatives | Keep both role readings visible, or use labeled radio buttons. | Use a short row of choices and a shared preview. | Stack the options when names wrap. A segment that fits can stay in place. |
+| Browse examples | Show adjacent scenario cards or a preset reel with a shared preview. | Use a manually stepped strip and a visible index. | Let an adjacent edge suggest another example. Keep Previous, Next and a direct list available. |
+| Edit cost or choose an appearance | Typed input and stepper for a rate. A compact native select fits familiar settings. | Large touch targets and an anchored drawer. | Use a numeric keyboard and a full-width field. Open a taller sheet when editing would cover the amount. |
+| Find a known term in a much larger catalog | Search aliases and full questions with a visible result list. | Let search results reuse the same grid. | Keep the search field and current result visible above the keyboard. Offer Clear and a route back to browsing. |
 
-Store orientation as a finite local state when a true quarter-turn is rendered. Use discrete signed-axis permutations for settled cubie positions and interpolate render transforms between them. Keep visual moves separate from catalog identity. Derive the preview from the pending command and rebase or cancel a gesture on a newer edit, lost capture, resize or a change of view. The animation can finish or settle immediately without issuing another command. On ordinary editing, commit one accepted command and give its renderer a generation. During a preset preview, animate the draft and wait for Apply to change the scenario.
+A carousel suits a sequence of examples where each one makes sense alone. Offer manual stepping and preserve focus on the control. A complete directory belongs alongside it because people may miss later items. A baseline and a proposal belong together. Putting one on each slide asks people to remember the values they need to compare. Keep a jump menu for familiar choices that fit. If reading a name requires opening the menu, promote it to a wrapping control.
 
-Adapt the Plate precedent's camera-to-screen projection, cancellable camera, and floating labels rendered on a sibling overlay plane. The spatial carrier keeps `preserve-3d`. Fade or dissolve on leaf faces, a sibling effect plane or a disposable transition mesh. Group opacity, filters, clipping, isolation, and paint containment can flatten a 3D subtree. Keep overlay buttons readable and stationary during a gesture. Give every selected, proposed, and held state a label or outline in addition to paint.
+In the study the compact card follows catalog order, while the round grips follow cube geometry. Label the former **Previous decision area** and **Next decision area**. Label the latter by destination. Selecting a directory entry brings that area forward. Previewing it, focusing it or canceling the list preserves work. A breakpoint change preserves the chosen ID, draft, open tool and a meaningful focus destination. At 320 CSS pixels the full **Software delivery and change control** choice must remain readable.
 
-Use one pointer gesture vocabulary for mouse, pen and touch. A captured horizontal drag on a visible slice handle previews its legal next action. A drag on a separate stage handle or background orbits the camera. A tap or click selects or applies a named action. Reserve browser vertical scrolling outside the interactive gesture region and provide tap buttons for the same outcome. Keyboard controls reach topic, face commands, four outcomes, return, view switch, presets, and Guide. Escape cancels a draft gesture or restores the available parent according to focus. Announce the settled state, keep focus on stable DOM controls, and provide immediate equivalents under reduced motion.
+The [Studio reel](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/visual-fidelity-contracts/studio-rack/zoetrope-preset-selection.md) keeps targets fixed while the rotor moves. [GOV.UK on selects](https://design-system.service.gov.uk/components/select/) describes discovery difficulties. [WAI’s carousel tutorial](https://www.w3.org/WAI/tutorials/carousels/) and [keyboard pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) cover user control, discovery and focus. [USWDS combo box guidance](https://designsystem.digital.gov/components/combo-box/) records assistive technology concerns. Add a custom combobox only when finding a known term becomes a demonstrated problem. Size the control for the available space, with [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and [pointer target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) checked in context.
 
-## Delivery choices
+## Presentation mode
 
-1. Build equal square DOM tiles with a flat fallback, an SVG or CSS isometric projection, and one nested drill-in. Keep text and controls in the DOM. Use short fold and settle transitions where they communicate a change.
-2. Implement the 2×2×2 carrier with CSS 3D and Motion springs. Compare true quarter-turn geometry with a shorter authored morph. Either carrier must settle onto the same topic, pair, outcome and path.
-3. Adopt lazy Three.js only if CSS 3D misses a named visual or interaction criterion that the measured alternative meets. Use an orthographic camera, progressive enhancement and the same DOM controls; recover to isometric after context loss or an unsupported device. A dissolve or particle effect gets a bounded lifetime and device budget.
+**Present** expands the live cube into the available window. Hide the surrounding interface at rest. A bottom-edge grip, pointer movement near the lower edge, a tap on the stage or keyboard focus reveals **Controls**. A keyboard user can reach it immediately. Keep controls visible while focused or editing. A labeled exit works in the drawer. Escape closes the active layer first, then exits presentation and restores focus to **Present**. Browser fullscreen is optional.
 
-Keep the cube present on desktop, tablet, and phone where it remains readable. A narrow layout uses a compact square overview with one selected decision detail and a persistent view switch. Compare keyboard, touch, WebKit, forced colors and reduced motion. A minimally usable decision, summary and return path stay available during a renderer failure.
+The drawer includes the area picker, axes, examples, role, lens, cost, rule, summary, Guide, appearance and exit. Open to the last tool. Fit the cube above the drawer or use a compact summary while editing on a short screen. Show a draft amount on the chosen face with a **Preview** label. Apply updates the live cube once. Cancel restores the previous reading. Closing the drawer preserves unfinished inputs for the next opening. The presenter can keep the drawer closed while explaining the updated estimate. Everything visible in the shared tab is visible to the audience.
 
-Treat gesture recognition, layout, exact geometry, motion, and comprehension as different observations. Verify accepted state and focus before measuring settled paint, frame time and transfer cost. Compare repeated manual turns, branch inspection, interruption, direct links and the same task across all three views. The [visual direction spike](research/visual-direction.md) names the receiving comparison.
+For a call, start with **Review together**, change 20 reviews per paid hour to 16 and ask where the extra 125 hours might come from. Close the drawer. The same tile now shows about $62,500 per month. **Create briefing** freezes the accepted revision for a report. Further live edits leave that report intact.
+
+## Rules and return
+
+A selected cell represents the conjunction of its two endpoint predicates. The rule builder can reconstruct that pair when the expression identifies a unique authored mapping. Preserve nested AND/OR, negation, additional predicates and unknown inputs in an editable rule when the mapping is ambiguous or richer than a face. Offer **View rule** with an explanation. Switching to a visual preview keeps the rule intact. A terminal outcome opens the architecture and [decision brief](decision-brief.md).
+
+See [renderer choices](research/architecture.md) and [visual direction](research/visual-direction.md) for the source comparisons and the conditions that would change the design.

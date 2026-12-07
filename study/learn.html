@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading the cube · Fractal 2×2</title>
+  <style>
+    body { margin:0 auto; padding:1rem; max-width:62ch; background:#fffaf2; color:#17345f; font:1.1rem/1.5 system-ui }
+    h1, h2 { line-height:1.15; margin-top:1.5em }
+    a { color:#153dbc; text-underline-offset:.18em }
+    a:focus-visible { outline:3px solid currentColor; outline-offset:3px }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; overflow-wrap:anywhere }
+    th, td, caption { border-bottom:1px solid #62708a; text-align:left; padding:.5rem .25rem; vertical-align:top }
+    caption, dt { font-weight:650; margin-top:1rem }
+    dd { margin:0 }
+    footer { margin-block:2rem; border-top:1px solid #62708a; padding-top:1rem }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="./">Fractal 2×2</a>
+    <h1>Who checks the work?</h1>
+    <p>First ask how fully a rule determines the answer. Then ask how much work it takes to check. A draft can allow several good answers and still be easy to verify.</p>
+    <table id="matrix">
+      <caption>AI use cases</caption>
+      <thead><tr><th scope="col">Verification effort</th><th scope="col">High determinism</th><th scope="col">Low determinism</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">High</th><td>Audit the rule</td><td>Human lead</td></tr>
+        <tr><th scope="row">Low</th><td>Use rules</td><td>Review together</td></tr>
+      </tbody>
+    </table>
+    <h2>What would a slower review cost?</h2>
+    <p>In this example, a person checks an AI draft before sharing it. At 20 reviews per paid hour, 10,000 reviews take about 500 hours a month. At 16, they take 625 hours. Who could cover the extra 125 hours?</p>
+    <p>At $100 per paid hour, the monthly estimates are $50,000 and $62,500. Calculate the full workload before rounding the displayed price of an individual review.</p>
+    <h2>Terms and implementation</h2>
+    <dl>
+      <dt>Axis and endpoint</dt><dd>A question and one of its possible answers. Reversing the order moves each option with its answers.</dd>
+      <dt>Throughput</dt><dd>Completed work per unit of time. This example uses a paid hour, including time spent on other duties.</dd>
+      <dt>Projection</dt><dd>The cube and table place the same options under the same conditions. The browser uses CSS transforms to show depth and native buttons to select an option.</dd>
+      <dt>Decision catalog</dt><dd>The study stores the choices and wording in <code>copy.mjs</code>. The <code>project</code> function in <code>matrix.mjs</code> matches endpoint IDs to choices. The <code>estimate</code> function calculates review hours and cost.</dd>
+    </dl>
+    <p>Explore the <a href="https://kindlight.systems/research-atlas-observatory/visualization-fidelity-atlas-data-shape-cognitive-move-visual-form">Visualization Fidelity Atlas</a> and <a href="https://kindlight.systems/practitioner-probes">practitioner examples</a>.</p>
+  </main>
+  <footer>Created by Vikrant Varun Kudesia · Driftframe Studios. Developed with Codex.</footer>
+</body>
+</html>

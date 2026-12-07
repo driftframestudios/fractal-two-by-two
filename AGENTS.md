@@ -1,15 +1,20 @@
-# Working in Fractal Two-by-Two
+# Working on Fractal 2×2
 
-Read [the product contract](docs/decision-engine.md), then confirm the current branch, issue, nearest source owner, and relevant milestone. GitHub Issues own active work and acceptance. The backlog holds proposed work until a GitHub Issue receives it. Accepted source, fixtures, and tests own implemented behavior. Follow the [maintainer runbook](docs/maintainer-runbook.md) from the changed owner to the appropriate proof and source precedent.
+Build a portfolio experience that helps people decide where AI fits, what needs human review and what a change might cost. A visitor should be able to turn the cube on a shared screen, explain a choice and recover their place. Start with the [visitor journey](docs/decision-engine.md) and the issue that owns the change. The [implementation sequence](docs/backlog.md) links the active GitHub issues. Source and working examples describe current behavior.
 
-## Write for the receiving collaborator
+## Protect the decision
 
-Lead with the visitor or maintainer outcome and name the actor, action, and consequence. Keep a consequential scope, privacy, or compatibility boundary beside the action that respects it. Preserve exact identifiers, governed language, and executable semantics. Describe what an observation establishes and give open claims an accountable receiver.
+- Treat costs, hours, percentages and comparisons as rounded estimates. Choose whole units that preserve meaning, including a larger batch for small rates. Compute totals from the inputs, then round each displayed result. Compare useful magnitudes, direction and units in tests. Leave cent-level accounting and penny assertions out of this project. Keep technical boundaries such as expiry, permissions and contrast thresholds exact.
+- Keep the test suite small. Every unit test exercises a public behavior, a plausible fault and an independently known result a visitor or operator depends on. Simple counts of nodes, files, events, tests and text lengths are out of scope. Extend an existing case when it already reaches the fault. Reserve browser work for a journey that depends on actual layout or interaction. See the [runbook](docs/maintainer-runbook.md#check-and-hand-back).
+- Keep each [decision axis](docs/decision-axes.md) and its endpoints visible. Preserve the outcome by identity across reordering, transposition, wording and theme changes. Use persistent native labels, explicit units and correctable field errors. See the [interaction review](docs/research/interaction-review.md).
+- Keep the selected outcome, visiting path and unsaved edits intact across camera, appearance and layout changes. Make recovery lead back to the work.
 
-Issues stand on repository-owned contracts and examples. Use local document paths, stable contract and fixture IDs, and GitHub issue references. Source custodians retain background provenance in the appropriate access-controlled record. Give each issue its own outcome, acceptance evidence, and receiving issue when a dependency changes the next decision.
+## Write for the person using the result
 
-## Deliver one reviewable change
+Use everyday adult-to-adult language. Name the action, the consequence and any assumption that could change the decision. Explain technical terms accurately where they matter. Keep a necessary qualification beside its claim and let it do its job once. Apply the same judgment to copy, comments, error messages, descriptions, issues and reviews. A code comment explains why a decision matters. A label helps someone choose. Read each in its actual setting.
 
-Keep a pull request bounded to one reviewable outcome. A small change can use an outcome sentence and one check. A state, behavior, or release change earns its focused evidence, affected surfaces, and any recovery the reviewer needs. Keep proofs in their source-owned commands or fixtures and link the smallest useful result. A test should distinguish a plausible fault from the intended outcome with an independent expected value.
+Edit [shared copy](study/copy.mjs) and [spacing and colors](study/design.mjs) at their source. Keep identifiers stable as wording changes. Show the shared creation credit once in the Guide and once on the learning page. Keep issue bodies self-contained with repository examples, contract paths and related issues. Background material stays with its original owner.
 
-Record a reused module's exact source revision, applicable license and notices, and receiving behavior before promoting it into this repository. Keep accepted decisions and runtime contracts next to their owning source as the implementation takes shape.
+## Submit one reviewable outcome
+
+A small PR can say what changed and how it was checked. Add affected states, tradeoffs and recovery when a reviewer needs them. Keep platform status in GitHub. Before importing upstream code, check the exact revision, license, notices and the behavior that carries over. The [maintainer runbook](docs/maintainer-runbook.md) points to reusable skills, source and proof.

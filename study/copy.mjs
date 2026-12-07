@@ -1,0 +1,215 @@
+// Stable area keys keep a saved decision independent of its wording.
+export const credit = 'Created by Vikrant Varun Kudesia · Driftframe Studios. Developed with Codex.'
+
+const axis = (id, label, first, last) => ({id, label, endpoints:[first, last]})
+const high = ['high', 'High'], low = ['low', 'Low']
+const volume = axis('volume', 'Daily request volume', low, high)
+const impact = axis('impact', 'Error blast radius', high, low)
+const determinism = axis('determinism', 'Determinism', high, low)
+const verification = axis('verification', 'Verification effort', high, low)
+
+export const areas = {
+  use: {
+    label:'AI use cases', short:'Use cases', prompt:'Who checks the work?',
+    x:determinism, y:verification,
+    cells:{high:{high:'audit', low:'lead'}, low:{high:'rules', low:'review'}},
+    choices:{
+      rules:['Use rules', 'The steps are predictable and the result is easy to check. Apply the rule and send exceptions to a person.'],
+      review:['Review together', 'The answer can vary, but a person can check it quickly. Let AI draft it and have the reviewer confirm the details.', 'model'],
+      audit:['Audit the rule', 'The steps are predictable. Keep evidence of each step so a reviewer can investigate a result that is hard to check.'],
+      lead:['Human lead', 'Answers vary and checking them takes judgment. A person leads the decision. AI can organize the background material.']
+    }
+  },
+  model: {
+    label:'Model strategy and cost', short:'Models', prompt:'How quickly does an answer need to arrive?',
+    x:volume, y:axis('latency','Latency sensitivity',['now','Live'],['later','Batch']),
+    cells:{now:{low:'call',high:'reserve'}, later:{low:'batch',high:'group'}},
+    choices:{
+      batch:['Run a batch', 'Put occasional work in the next scheduled run.'],
+      call:['Pay per call', 'Use an on-demand service for occasional requests that need a prompt answer.', 'data'],
+      group:['Group batches', 'Group recurring work by deadline. Check the release plan when the routing changes.', 'delivery'],
+      reserve:['Reserve capacity', 'Compare steady demand with the cost of dedicated capacity before committing.', 'scale']
+    }
+  },
+  scale: {
+    label:'Performance and scale', short:'Scale', prompt:'What happens when demand spikes?',
+    x:axis('fanout','Calls per task',['few','Few'],['many','Many']),
+    y:axis('overlap','Query overlap',['same','Repeated'],['unique','Distinct']),
+    cells:{same:{few:'share',many:'coalesce'}, unique:{few:'budget',many:'protect'}},
+    choices:{
+      budget:['Set a budget', 'Limit the work each distinct request can start.'],
+      share:['Share results', 'Reuse a stored answer within its access scope and freshness window.'],
+      coalesce:['Join live calls', 'Let matching requests in the same access scope wait for one operation already in progress.'],
+      protect:['Protect capacity', 'Set per-group limits so a surge in parallel work leaves capacity for other groups.', 'access']
+    }
+  },
+  data: {
+    label:'Data and context', short:'Context', prompt:'How current must the answer be?',
+    x:axis('freshness','Source state',['static','Stable'],['live','Live']),
+    y:axis('synthesis','Synthesis depth',['many','Multiple'],['one','Single']),
+    cells:{many:{static:'brief',live:'combine'}, one:{static:'snapshot',live:'lookup'}},
+    choices:{
+      snapshot:['Use a snapshot', 'Use a dated source when its contents change slowly.'],
+      brief:['Prepare a brief', 'Summarize the approved material and keep its sources attached.'],
+      lookup:['Look up sources', 'Find a record the reader can access and show when it was last updated.', 'retrieval'],
+      combine:['Combine records', 'Bring the latest evidence together and flag any conflicting dates.']
+    }
+  },
+  eval: {
+    label:'Evaluation and monitoring', short:'Evaluation', prompt:'How will the team catch a problem?',
+    x:axis('tolerance','Error tolerance',['some','Some'],['strict','Strict']),
+    y:axis('feedback','Feedback window',['gate','At release'],['later','Offline']),
+    cells:{gate:{some:'replay',strict:'stage'}, later:{some:'sample',strict:'trace'}},
+    choices:{
+      sample:['Sample answers', 'Review representative examples against the intended task.'],
+      replay:['Replay examples', 'Run known cases before release to see which answers changed.'],
+      trace:['Trace outcomes', 'Investigate failures in depth and assign an owner to follow the effect of each decision.'],
+      stage:['Stage a release', 'Require the critical checks to pass, then start with a limited rollout and a reason to pause.', 'delivery']
+    }
+  },
+  access: {
+    label:'Access and approvals', short:'Access', prompt:'Who can approve the action?',
+    x:axis('operation','Action authority',['read','Read'],['write','Change']),
+    y:axis('recovery','Recovery effort',['hard','High'],['easy','Low']),
+    cells:{hard:{read:'limit',write:'approve'}, easy:{read:'record',write:'preview'}},
+    choices:{
+      record:['Read a record', 'Check access and return the requested public or low-sensitivity record.'],
+      limit:['Limit data access', 'Disclosure could have lasting consequences. Enforce access and return only what the task requires.', 'governance'],
+      preview:['Preview an edit', 'Show the proposed change, verify permission and provide a way to undo it.'],
+      approve:['Ask for approval', 'An authorized reviewer checks the specific change before it takes effect.']
+    }
+  },
+  retrieval: {
+    parent:'data', label:'Retrieval and grounding', short:'Retrieval', prompt:'What supports this answer?',
+    x:axis('filter','Metadata scope',['filtered','Filtered'],['broad','Broad']),
+    y:axis('objective','Retrieval priority',['precision','Precision'],['recall','Recall']),
+    cells:{precision:{filtered:'cite',broad:'rank'}, recall:{filtered:'filter',broad:'find'}},
+    choices:{
+      find:['Find sources', 'Search widely within the permitted collection and keep likely matches for review.'],
+      cite:['Check citations', 'Within the chosen sources, confirm that the cited passage supports the answer.'],
+      filter:['Filter first', 'Search eligible records in the requested category and include close matches.'],
+      rank:['Rank and verify', 'Rank eligible passages, then verify the strongest matches against the claim.']
+    }
+  },
+  governance: {
+    parent:'access', label:'Data governance and isolation', short:'Governance', prompt:'Which records belong in this task?',
+    x:axis('isolation','Access scope',['shared','Shared'],['record','Per record']),
+    y:axis('trust','Source trust',['unknown','Unverified'],['known','Reviewed']),
+    cells:{unknown:{shared:'inspect',record:'isolate'}, known:{shared:'policy',record:'scope'}},
+    choices:{
+      policy:['Share a policy', 'Provide the same approved guidance to the teams allowed to see it.'],
+      inspect:['Inspect input', 'Review submitted material as data before sharing the result.'],
+      scope:['Scope the query', 'Enforce access to each record at the data source.'],
+      isolate:['Isolate the work', 'Keep processing, caches and outputs inside the authorized boundary. Treat incoming content as data.']
+    }
+  },
+  delivery: {
+    parent:'eval', label:'Software delivery and change control', short:'Delivery', prompt:'Can the team review and reverse this change?',
+    x:axis('coupling','Change coupling',['single','Separate'],['linked','Linked']),
+    y:axis('reviewOrder','First review',['human','Person'],['checks','Checks']),
+    cells:{human:{single:'split',linked:'plan'}, checks:{single:'reviewChange',linked:'join'}},
+    choices:{
+      split:['Split the work', 'Isolate a change a person can review, ship and roll back independently.'],
+      reviewChange:['Review the result', 'Read the automated evidence, then check the changed behavior.'],
+      join:['Test the join', 'Exercise the boundary between services and review the results together.'],
+      plan:['Plan a rollout', 'Map dependencies with the owners and agree on a signal for reversal.']
+    }
+  }
+}
+
+// A comparison owns its recommendations. Changing the words on an old grid would misstate the decision.
+export const comparisons = {
+  task:areas.use,
+  workload:{
+    ...areas.use, prompt:'How much review can the team sustain?', x:volume,
+    cells:{high:{low:'specialist',high:'route'}, low:{low:'spot',high:'automate'}},
+    choices:{
+      specialist:['Expert review', 'Set aside expert time for each infrequent decision that takes effort to verify.'],
+      route:['Route exceptions', 'Separate cases a rule can check and staff the harder queue before increasing volume.'],
+      spot:['Check each draft', 'Review occasional drafts as they arrive. Track how much time each takes.'],
+      automate:['Check at scale', 'Automate repeatable checks, then sample the results for missed errors.']
+    }
+  },
+  risk:{
+    ...areas.use, prompt:'What happens if the answer is wrong?', y:impact,
+    cells:{high:{high:'trace',low:'decide'}, low:{high:'rule',low:'suggest'}},
+    choices:{
+      trace:['Trace each step', 'Keep the rule and its inputs available for an independent check before release.'],
+      decide:['Human decision', 'Let a person weigh the consequences and authorize the final action.'],
+      rule:['Run the rule', 'Use a repeatable procedure and let someone correct a local error.'],
+      suggest:['Offer a draft', 'Let a person edit a suggestion before sharing it.']
+    }
+  },
+  exposure:{
+    ...areas.use, prompt:'Where would an error spread?', x:volume, y:impact,
+    cells:{high:{low:'signoff',high:'gate'}, low:{low:'trial',high:'sampleBatch'}},
+    choices:{
+      signoff:['Review each case', 'Ask the owner to sign off on occasional high-impact actions.'],
+      gate:['Limit rollout', 'Start with a small group and pause when a serious error appears.'],
+      trial:['Try a draft', 'Start with a small, easily corrected task.'],
+      sampleBatch:['Watch a sample', 'Sample routine results and give the team a practical way to correct a batch.']
+    }
+  }
+}
+
+export const words = {
+  transpose: 'Swap axes', breakdown:'Read the matrix', compareBy:'Compare by',
+  compareLabels:{task:'Determinism and verification effort', workload:'Daily request volume and verification effort', risk:'Determinism and error blast radius', exposure:'Daily request volume and error blast radius'},
+  previewChoice:'Choose a square to compare conditions.', row:'Rows', column:'Columns',
+  colOrder:'Left to right', rowOrder:'Top to bottom', matrix:'Decision matrix', swap:'Reverse order',
+  announceAxis:(name, first, last) => name + ' from ' + first + ' to ' + last,
+  axisHelp:'Press a labeled edge to reverse its order. Swap axes exchanges the rows and columns. Compare by gives the first face a different question.',
+  all: 'All areas', previous: 'Previous decision area', next: 'Next decision area',
+  compare: 'Review time', same: 'Review hours stay the same.',
+  moreTime: (hours, direction) => hours + (direction > 0 ? ' more' : ' fewer') + (hours === '1' ? ' paid hour' : ' paid hours') + ' a month',
+  jump: 'Jump to an area', source: 'Kindlight practitioner examples',
+  product: 'Fractal 2×2', area: 'Decision area', select: 'Selected', look: 'Inspecting',
+  turn: ['Show the face on the left', 'Show the face on the right', 'Show the top face', 'Show the bottom face'],
+  guide: 'Guide', present: 'Present', exit: 'Exit presentation', controls: 'Controls',
+  close: 'Close', undo: 'Undo',
+  rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
+  modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
+  guideTitle: 'Explore a decision',
+  guideBody: 'Choose a square to see what that option involves. Drag a round grip or use its arrow to bring another question forward.',
+  guideTask: 'In the example, 10,000 reviews take 500 paid hours at 20 per hour. At 16 per hour, who could cover the extra 125 hours?',
+  learn: 'Learning & developer docs', about: 'How the study works',
+  glossary: 'A decision area is a question on the cube. A constraint narrows the choices. Throughput is the work completed in a given time.',
+  method: 'The study uses CSS 3D transforms and native buttons. The review estimate divides monthly reviews by reviews per paid hour, then multiplies those hours by the hourly cost.',
+  work: 'Human work', sample: 'Monthly review estimate', apply: 'Apply', cancel: 'Cancel',
+  rate: 'Cost per paid hour ($)', pace: 'Reviews per paid hour', monthly: 'Reviews per month',
+  preview: 'Preview', needPace: 'Enter at least one review per paid hour as a whole number.',
+  needAmount: 'Enter zero or a positive whole number.', small: 'Under $1', smallTime: 'Under 1 hour',
+  square: 'Square view', cube: 'Cube view', use: 'Choose this option',
+  docsLink: 'Explore practitioner examples',
+  trySlower: 'Try 16 per hour', backGuide: 'Back to Guide',
+  areaChanged: label => 'Now showing ' + label + '.',
+  open: label => 'Explore ' + label, home: label => 'Back to ' + label,
+  perMonth: sum => sum + ' / month', perReview: sum => sum + ' per review',
+  reading: (hours, amount) => hours + ' · ' + amount + ' per month',
+  time: n => n + (n === '1' ? ' hour' : ' hours'),
+  status: (outcome, message) => outcome + '. ' + message
+}
+
+const whole = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0})
+const cost = value => value > 0 && value < 1 ? words.small : '$' + whole.format(value)
+
+/** @param {{rate: number, pace: number, monthly: number}} values */
+export function estimate({rate, pace, monthly}) {
+  if (!Number.isSafeInteger(monthly) || monthly < 0 || !Number.isSafeInteger(rate) || rate < 0) return {invalid:words.needAmount}
+  if (!Number.isSafeInteger(pace) || pace < 1) return {invalid:words.needPace}
+  const hours = monthly / pace
+  const total = cost(rate * hours)
+  const perTask = rate / pace
+  const time = hours > 0 && hours < 1 ? words.smallTime : words.time(whole.format(hours))
+  const unit = perTask > 0 && perTask < 1
+    ? cost(perTask * 1000) + ' per 1,000 reviews'
+    : words.perReview(cost(perTask))
+  return {time, total, unit, reading: words.reading(time, total)}
+}
+
+export function timeChange(base, proposed) {
+  const delta = proposed.monthly / proposed.pace - base.monthly / base.pace
+  const hours = Math.round(Math.abs(delta))
+  if (!hours) return Math.abs(delta) > 0 ? 'Review time changes by under an hour a month.' : words.same
+  return words.moreTime(whole.format(hours), delta)
+}
