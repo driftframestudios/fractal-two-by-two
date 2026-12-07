@@ -26,7 +26,7 @@ export function PreviewCube({s}) {
       {cubelets.map(({x,y,z})=><Cubelet key={x+'-'+y+'-'+z} x={x} y={y} z={z} selected={face.cells[(1-z)*2+x]?.selected}/>)}
     </svg><figcaption><small>Cube preview · {p.stale?'earlier revision':'not yet applied'}</small><strong>{face.title}</strong>
       <span>{face.conditions||'Select a cube cell to include its conditions.'}</span>
-      <span>{face.target?'Proposed cube choice.':'The cube choice stays in place.'} {number(p.rack.pace)} reviews per paid hour · {paidHours(p.receipt.human.totalHours)} a month.</span>
+      <span>{face.target?'Proposed cube choice.':'The cube choice stays in place.'} {number(p.rack.pace)} replies checked per paid hour · {paidHours(p.receipt.human.totalHours)} a month.</span>
     </figcaption>
   </figure>
 }

@@ -12,7 +12,7 @@ test('A productive sample accounts for paid time once, and cache hits leave the 
   const {work}=normalizeEditing(w,i), productive=operatingReceipt(work,i)
   assert.equal(work.pace,16)
   assert.doesNotThrow(()=>validatePair(work,i))
-  assert.throws(()=>validatePair({...work,monthly:8000},i),/Monthly reviews/)
+  assert.throws(()=>validatePair({...work,monthly:8000},i),/Replies checked per month/)
   assert.throws(()=>validatePair({...work,pace:20},i),/paid-hour pace/)
   assert.deepEqual([productive.human.hours,money(productive.human.costPerReview),money(productive.human.cost)],[625,'$6','$62,500'])
   assert.equal(changeReading(base.human.hours,productive.human.hours),'125 more paid hours a month')

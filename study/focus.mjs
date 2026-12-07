@@ -11,7 +11,17 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     button.focus({preventScroll:true})
     if (!root.classList.contains('following')) button.scrollIntoView({block:'nearest',inline:'nearest'})
   }
-  const focusBack = () => focusHere(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]'))
+  function frameChoice() {
+    if (showing() || root.classList.contains('following')) return
+    const nav = root.querySelector('.navigator')
+    const top = nav.offsetWidth && window.innerHeight > window.innerWidth ? nav : scene
+    const cutOff = nav.offsetWidth && top===scene && find('.zoom-box').getBoundingClientRect().bottom>window.innerHeight
+    if (cutOff || top.getBoundingClientRect().top < 0) top.scrollIntoView({block:'start'})
+  }
+  function focusBack() {
+    focusHere(showing() ? root.querySelector('[data-do=up-level]') : find('[data-return]'))
+    frameChoice()
+  }
   let layer = 0, pinned, area, selected, view, entries
   let level = null, held = false, readingId, rotations = {}, saved, colors, motionSequence = []
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -69,7 +79,6 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
       </div>
     </div>
     <div class="inspection">
-      <nav class="parked" aria-label="${labels.related}"></nav>
       <div class="space">
         <div class="zoom-box">
           <div class="point-grid" role="group" aria-label="${labels.pointHelp}"></div>
@@ -77,9 +86,10 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
         <div class="conditions"></div>
         ${sliceControls()}
       </div>
+      <nav class="parked" aria-label="${labels.related}"></nav>
       <svg class="leader" aria-hidden="true"><path fill="none"/><circle r="3"/></svg>
       <section class="point-card">
-        <div class="pin-state"><small></small><button type="button" data-hold></button></div>
+        <div class="pin-state"><small></small><button type="button" data-resume-preview hidden>${labels.resume}</button></div>
         <h3></h3><p></p>
         <div class="implementation"></div>
         <div class="point-cost"></div>
@@ -139,10 +149,8 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     find('.conditions').textContent = conditions()
     const mode = stated(id)
     const caption = level ? labels.facets[id] : (mode ? activity : term)
-    card.querySelector('small').textContent = (held ? labels.pinned : labels.preview) + ' · ' + caption
-    const hold = find('[data-hold]')
-    hold.textContent = held ? labels.unpin : labels.pin
-    hold.setAttribute('aria-pressed',String(held))
+    card.querySelector('small').textContent = (held ? labels.selected : labels.preview) + ' · ' + caption
+    find('[data-resume-preview]').hidden = !held
     card.querySelector('h3').textContent = textFor(id)
     card.querySelector('p').textContent = context
     find('.implementation').textContent = labels.useTool + ' · ' + tool.name
@@ -222,7 +230,11 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     find('.focus-name small').textContent = level ? heading : area.label
     find('.parent-question').textContent = level ? labels.panelHelp : area.prompt
     find('.focus-name h2').textContent = level ? examplesFor(area,selected).find(r=>r[2]===level)[0] : heading
-    find('[data-return]').textContent = '← ' + (level ? words.home(heading) : labels.back)
+    const backLabel = level ? words.home(heading) : labels.back
+    const backButton = find('[data-return]')
+    backButton.textContent = '← ' + backLabel
+    if (!level) backButton.innerHTML = '← <span class="full-back">' + backLabel + '</span><span class="short-back">' + words.return + '</span>'
+    backButton.setAttribute('aria-label',backLabel)
     find('[data-root]').hidden = !level
     find('.parked').setAttribute('aria-label',related)
     find('.parked').innerHTML = '<small>' + related + '</small>' + peers.map(c =>
@@ -254,7 +266,6 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     drawPoints()
     reveal(origin,prior)
     focusBack()
-    if(!root.classList.contains('following') && scene.getBoundingClientRect().top<0) scene.scrollIntoView({block:'start'})
     root.querySelector('[role=status]').textContent=area.choices[id][0] + '. ' + conditions()
   }
   function dive(id,source) {
@@ -297,6 +308,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     drawPoints()
     reveal(origin,null,true)
     focusHere(pointById(pinned))
+    frameChoice()
     root.querySelector('[role=status]').textContent=area.choices[selected][0] + '. ' + textFor(pinned)
   }
   function select(id,lock=true) {
@@ -311,7 +323,10 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     if (!btn) return
     if (btn.hasAttribute('data-return')) back()
     else if (btn.hasAttribute('data-root')) onBack()
-    else if (btn.hasAttribute('data-hold')) select(readingId,!held)
+    else if (btn.hasAttribute('data-resume-preview')) {
+      select(level ? 'implementation' : entries[0][2],false)
+      focusHere(pointById(pinned))
+    }
     else if (btn.hasAttribute('data-dive')) dive(readingId,pointById(readingId))
     else if (btn.hasAttribute('data-inside')) onOpen.enter()
     else if (btn.dataset.sibling) {

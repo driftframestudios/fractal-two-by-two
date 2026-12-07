@@ -64,13 +64,19 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     const current=viewAddress(here,currentView(),here.hash)
     if(current.search===url.search)return
     note()
-    try {win.history[replace?'replaceState':'pushState'](win.history.state,'',url.href)}catch {note('The address could not be updated. Copy view link to share this reading.')}
+    try {win.history[replace?'replaceState':'pushState'](win.history.state,'',url.href)}catch {note('The browser kept the previous address. Open Rules and sharing to save your decision.')}
     apply(route,opener)
   }
   function restore(){
     const here=location(), {route,notice}=readView(here)
-    if(notice) {const clean=viewAddress(here,route,here.hash);try{win.history.replaceState(win.history.state,'',clean.href)}catch {/* The workspace can still show a recovery choice. */}}
-    note(notice);apply(route,undefined,true)
+    // People share the browser address directly. Keep only recognized view settings on entry.
+    const clean=viewAddress(here,route,here.hash)
+    note(notice)
+    if(clean.href!==here.href){
+      try{win.history.replaceState(win.history.state,'',clean.href)}
+      catch {note('The browser kept the original address. Use Rules and sharing to send the decision.')}
+    }
+    apply(route,undefined,true)
   }
   onViewRequest(navigate)
   restore()
@@ -124,10 +130,9 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     if(applying || !(event.target instanceof Element))return
     const el=event.target, native=el.closest<HTMLElement>('[data-do],[data-guide],[data-pick],.guide-seek input')??undefined
     const action=native?.dataset.do, current=currentView(), beforeGuide=current.view==='guide'
-    if(event.type==='click' && el.closest('[data-copy-view]'))return
     const escape=event.type==='keydown' && (event as KeyboardEvent).key==='Escape'
     const projection=action==='flat'||(event.type==='change' && native?.dataset.pick==='projection')
-    const choice=Boolean(el.closest('[data-square],[data-point],[data-hold],[data-dive],[data-inside],[data-sibling],[data-layer],[data-return],[data-root]')) ||
+    const choice=Boolean(el.closest('[data-square],[data-point],[data-resume-preview],[data-dive],[data-inside],[data-sibling],[data-layer],[data-return],[data-root]')) ||
       ['select','open-selected','up-level','toggle-layer'].includes(action??'') || (event.type==='keydown' && current.view==='choice')
     const guide=action==='guide'||action==='close-guide-loading'||native?.hasAttribute('data-guide')||el.matches('.guide-seek input')||beforeGuide
     if (!escape&&!projection&&!guide&&!choice&&current.view!=='choice'&&action!=='present'&&action!=='exit')return
@@ -177,27 +182,4 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
       if(r.view==='rules' && el.open!==(r.pane===pane))requestView({...r,pane:el.open?pane:undefined})
     }).observe(el,{attributes:true,attributeFilter:['open']})
   }
-  function addCopy(parent:Element|null){
-    if(!parent || parent.querySelector(':scope > [data-copy-view]'))return
-    const b=doc.createElement('button');b.type='button';b.dataset.copyView='';b.textContent='Copy view link';parent.append(b)
-  }
-  addCopy(root.querySelector('.lab-tools'));addCopy(root.querySelector('.showcase-strip'));addCopy(root.querySelector('.close-top .return-tools'))
-  const guide=root.querySelector('.guide-shell')!
-  const addGuideCopy=()=>{addCopy(guide.querySelector('.invitation .guide-actions'));addCopy(guide.querySelector('.guide-player .guide-actions'))}
-  new MutationObserver(addGuideCopy).observe(guide,{childList:true,subtree:true})
-  doc.addEventListener('click',async e=>{
-    const button=e.target instanceof Element?e.target.closest<HTMLElement>('[data-copy-view]'):null;if(!button)return
-    const include=session.editor.querySelector<HTMLInputElement>('[data-assumptions]')!.checked
-    const hash=session.store.shareHash(include)
-    let message=button.parentElement?.querySelector<HTMLElement>(':scope > .view-copy-result')
-    if(!message){message=doc.createElement('span');message.className='view-copy-result';message.setAttribute('role','status');button.after(message)}
-    if(!hash.ok){message.textContent=hash.error.message+' '+hash.error.next;return}
-    const r=currentView(), liveQuestion=r.view==='guide' ? guideQuestions.find(q=>q===scene.visibleView().guide) : undefined
-    const url=viewAddress(location(),liveQuestion?{...r,question:liveQuestion}:r,hash.value)
-    try {await win.navigator.clipboard.writeText(url.href);message.textContent='View link copied.'}
-    catch {
-      const label=doc.createElement('label'),field=doc.createElement('input');label.textContent='Copy this view link ';field.readOnly=true;field.value=url.href
-      label.append(field);message.replaceChildren(label);field.focus();field.select()
-    }
-  })
 }

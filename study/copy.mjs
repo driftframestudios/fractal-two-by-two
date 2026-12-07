@@ -162,7 +162,7 @@ export const words = {
   announceAxis:(name, first, last) => name + ' from ' + first + ' to ' + last,
   axisHelp:'Press a labeled edge to reverse its order. Swap axes exchanges the rows and columns. Compare by gives the first face a different question.',
   all: 'All areas', previous: 'Previous decision area', next: 'Next decision area',
-  compare: 'Review time', same: 'Review hours stay the same.',
+  compare: 'Time checking replies', same: 'Hours checking replies stay the same.',
   sameCost: 'Monthly cost is about the same.',
   costPending: time => time + ' per month. Enter the hourly cost to estimate the monthly cost.',
   costChange: (amount, direction) => amount + (direction > 0 ? ' more' : ' less') + ' a month',
@@ -181,23 +181,23 @@ export const words = {
   close: 'Close', undo: 'Undo',
   rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
   modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
-  guideBody: 'Choose a square to open its activity cube. Drag a row or column to turn its pieces. Select an activity to pin its explanation. Choose See implementation and checks to open the final panel. Each tile changes the reading in place. Back returns to your activity. In Showcase, swipe to turn the cube or use Controls.',
+  guideBody: 'Choose a square to open its activity cube. Drag a row or column to turn its pieces. Choose an activity to keep its explanation in view. Select a different tile to change the reading. Choose See implementation and checks to open the final panel. Each tile changes the reading in place. Back returns to your activity. In Showcase, swipe to turn the cube or use Controls.',
   learn: 'Learning & developer docs',
-  work: 'Human work', sample: 'Monthly review estimate', apply: 'Apply', cancel: 'Cancel',
-  rack:'Review controls', previousControl:'Previous control', nextControl:'Next control',
+  work: 'Human work', sample: 'Checking AI replies', apply: 'Apply', cancel: 'Cancel',
+  rack:'Time and cost to check AI replies', previousControl:'Previous control', nextControl:'Next control',
   rateStep:n => '$' + n + ' steps', paceStep:n => n === 1 ? '1 at a time' : 'Steps of ' + n,
   hourlyRate:n => '$' + n.toLocaleString('en-US') + ' per paid hour',
-  hourlyPace:n => n.toLocaleString('en-US') + (n === 1 ? ' review' : ' reviews') + ' per paid hour',
-  monthlyReviews:n => n.toLocaleString('en-US') + (n === 1 ? ' review' : ' reviews') + ' per month',
+  hourlyPace:n => n.toLocaleString('en-US') + (n === 1 ? ' reply checked' : ' replies checked') + ' per paid hour',
+  monthlyReviews:n => n.toLocaleString('en-US') + (n === 1 ? ' reply checked' : ' replies checked') + ' per month',
   fader:'Adjust monthly volume',
-  rate: 'Cost per paid hour ($)', pace: 'Reviews per paid hour', monthly: 'Reviews per month',
-  preview: 'Preview', needPace: 'Enter a review pace above zero.',
+  rate: 'Cost per paid hour ($)', pace: 'Replies checked per paid hour', monthly: 'Replies checked per month',
+  preview: 'Preview', needPace: 'Enter how many replies a person can check in a paid hour. Use a number above zero.',
   needAmount: 'Enter zero or a positive amount.', small: 'Under $1', smallTime: 'Under 1 hour',
   square: 'Square view', cube: 'Cube view', use: 'Choose this option',
   trySlower: 'Try 16 per hour',
   areaChanged: label => 'Now showing ' + label + '.',
   open: label => 'Explore ' + label, home: label => 'Back to ' + label,
-  perMonth: sum => sum + ' / month', perReview: sum => sum + ' per review',
+  perMonth: sum => sum + ' / month', perReview: sum => sum + ' per reply checked',
   reading: (hours, amount) => hours + ' · ' + amount + ' per month',
   time: n => n + (n === '1' ? ' hour' : ' hours'),
   status: (outcome, message) => outcome + '. ' + message
@@ -216,7 +216,7 @@ export function estimate({rate, pace, monthly}) {
   const total = cost(rate * hours)
   const perTask = rate / pace
   const unit = perTask > 0 && perTask < 1
-    ? cost(perTask * 1000) + ' per 1,000 reviews'
+    ? cost(perTask * 1000) + ' per 1,000 replies checked'
     : words.perReview(cost(perTask))
   return {time, total, unit, reading: words.reading(time, total)}
 }
@@ -224,12 +224,12 @@ export function estimate({rate, pace, monthly}) {
 export function timeChange(base, proposed) {
   const delta = proposed.monthly / proposed.pace - base.monthly / base.pace
   const hours = Math.round(Math.abs(delta))
-  if (!hours) return Math.abs(delta) > 0 ? 'Review time changes by under an hour a month.' : words.same
+  if (!hours) return Math.abs(delta) > 0 ? 'Time checking replies changes by under an hour a month.' : words.same
   return words.moreTime(whole.format(hours), delta)
 }
 
 export function reviewChange(base, proposed) {
-  if (estimate(base).invalid || estimate(proposed).invalid) return 'Complete the review assumptions to compare the change.'
+  if (estimate(base).invalid || estimate(proposed).invalid) return 'Complete the reply checking assumptions to compare the change.'
   const monthlyCost = work => work.rate * (work.monthly / work.pace)
   const delta = monthlyCost(proposed) - monthlyCost(base)
   const amount = Math.round(Math.abs(delta))

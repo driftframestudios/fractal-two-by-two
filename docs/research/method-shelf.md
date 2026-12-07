@@ -4,7 +4,7 @@ Open **Compare methods** on a selected square. Start with the work the team want
 
 ## Try it with a review queue
 
-**Review together** leaves a team with 10,000 reviews a month. A lead asks, “Which cases should we look at first?” Start with the oldest case approaching its deadline. A reviewer can explain the order and see which exceptions the rule misses.
+In **Review together**, a team checks 10,000 AI replies each month. A lead asks, “Which cases should we look at first?” Start with the oldest case approaching its deadline. A reviewer can explain the order and see which exceptions the rule misses.
 
 If prior cases include reliable outcomes, compare that rule with a model that estimates the likelihood of missing a deadline. Ask which cases would move forward, which would wait longer and how often urgent work would be missed at the same review capacity. Evaluate on a later period using only information available at queue entry. The service lead can decide whether to try the new order.
 

@@ -23,5 +23,5 @@ export default function InvestmentPanel() {
     })
     return ()=>{stopRoute();stopStore();if(store.getSnapshot().panel)store.close()}
   },[store])
-  return <InvestmentWorkbench store={store} showViewLink/>
+  return <InvestmentWorkbench store={store}/>
 }

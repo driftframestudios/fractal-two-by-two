@@ -37,9 +37,9 @@ Select a square to zoom in. [Named blocks](research/inside-a-quadrant.md) unpack
 | --- | --- | --- |
 | Drag a round grip, press a turn arrow or tap the exposed side | The whole cube follows the hand, with a little resistance near the next stop | A legal face comes forward. The visitor is browsing. Their scenario and cost stay put. |
 | Pull a row sideways or a column vertically in Workspace | A dashed outline shows the pair under the pointer. A solid outline means releasing will complete the turn. | The pair reveals an activity, technical term or tool. Escape cancels the turn and preserves the choice. |
-| Choose **See implementation and checks** | A shallow panel with staggered seams opens from the activity. | Selecting a tile changes the explanation here. Back restores the pinned activity and its label turns. |
+| Choose **See implementation and checks** | A shallow panel with staggered seams opens from the activity. | Selecting a tile changes the explanation here. Back restores the selected activity and its label turns. |
 | Choose **Separate** | Each piece moves away from the center along its own diagonal. | The visible interior walls and the spaces between pieces show which parts will turn together. **Reassemble** closes the gaps. |
-| Pull a row or column rail in the proposed selector | A translucent arc shows the current dimension and neighboring compatible alternatives. The target stays still as the strip moves. | Releasing over a named alternative loads that pair’s authored outcomes. The native select offers the same choices. |
+| Open **Row dimension** or **Column dimension** | The named options appear under the control. | Choosing a dimension loads the corresponding comparison. Escape closes the options and restores focus. |
 | Choose **Swap rows** or **Swap columns** | The two strips exchange positions. In a flat view they fold and reopen. | Each outcome moves with its endpoint IDs. The selected outcome remains selected. |
 | Choose **Swap axes** | The off-diagonal squares trade places. The dimensions exchange edges. | The selected pair still describes the same choice. |
 | Hover, focus or tap a tile | A fine line connects the visible tile to its explanation. A tap opens its named examples. | Its question, recommendation, consequence and next action remain available. Opening a child requires a separate action. |
@@ -54,9 +54,9 @@ Use a single active pointer, with capture on the chosen grip. Decide the gesture
 
 Start at 18° yaw and 12° pitch, with zero roll, then move closer to straight on for narrow screens. Fit projected corners into the free space. Use square geometry before projection. A flat layout shows equal squares, while an isometric preview shows rhombi. Keep the full label on the front face and shorten side labels to the area name where readable. Rear faces stay out of hit testing and keyboard order. When even the short label would clip, show the same choice in the square view or a full-width list.
 
-Desktop has room for an anchored explanation beside the cube. On tablet, place the detail below the active face when space gets tight. On a phone, use a compact turn rail and a bottom sheet. An on-screen keyboard, device rotation or zoom can move the sheet and refit the scene while preserving the active field and draft. Preserve a scrollable route to all controls in short landscape windows.
+Desktop has room for an anchored explanation beside the cube. On tablet, place the detail below the active face when space gets tight. On a phone, keep **All areas** above the cube, then place **Turn a slice** and **Other choices** ahead of the reading. See the [mobile navigation checks](research/mobile-navigation.md). Use a bottom drawer for **Human work**. An on-screen keyboard, device rotation or zoom can move the sheet and refit the scene while preserving the active field and draft. Preserve a scrollable route to all controls in short landscape windows.
 
-The hover panel also opens on focus and tap. Keep it open as the pointer crosses the gap. Let Escape dismiss it until the visitor re-enters. Pin the chosen reading independently of hover. Draw the line on a separate SVG plane from the same projected anchor. Hide the line when its tile turns out of view. Keep the pinned choice named. Reduced motion gives the final pose, focus and result immediately.
+A mouse or keyboard can preview another tile. Selecting a tile checks it and keeps the reading steady while the pointer moves. Choose another tile to change the reading. **Resume previews** restores pointer exploration. Draw the connecting line on a separate SVG plane from the projected anchor. Hide the line when its tile turns out of view. Reduced motion gives the final pose, focus and result immediately.
 
 ## Choosing an interaction
 
@@ -66,7 +66,7 @@ Choose the control by the question the visitor is trying to answer. Keep the fre
 | --- | --- | --- | --- |
 | Find an area by its meaning | **All areas** stays beside the cube as the visitor chooses successive questions. A native picker jumps directly. | Put the open list below the cube when it needs more room. Keep the current entry marked. | Each card wraps the name and question. Swipe through the strip or use Previous and Next. Close or Escape returns to the opener. |
 | Explore the cube by feel | Pull a circular grip, click the side or use arrows. | Leave a clear grip zone around the cube and keep the hand clear of the label. | Move the grips below the face where a thumb can reach them. Preserve scrolling around the grips. |
-| Change a row or column | Name the dimension beside the edge. Expose its nearest alternatives on the arc and its full set in the selector. | Tap the rail to keep the choices open. A stationary control selects each alternative. | Use a wrapping sheet of labeled choices with the current one marked. Reserve swiping for the rail itself. |
+| Change a row or column | Name the dimension beside the edge. List its compatible alternatives below the trigger. | Tap the rail to keep the choices open. A stationary control selects each alternative. | Use a wrapping sheet of labeled choices with the current one marked. Reserve swiping for the rail itself. |
 | Compare a small set of alternatives | Keep both role readings visible, or use labeled radio buttons. | Use a short row of choices and a shared preview. | Stack the options when names wrap. A segment that fits can stay in place. |
 | Browse examples | Show adjacent scenario cards or a preset reel with a shared preview. | Use a manually stepped strip and a visible index. | Let an adjacent edge suggest another example. Keep Previous, Next and a direct list available. |
 | Edit cost or choose an appearance | Typed input and stepper for a rate. A compact native select fits familiar settings. | Large touch targets and an anchored drawer. | Use a numeric keyboard and a full-width field. Open a taller sheet when editing would cover the amount. |
@@ -82,7 +82,7 @@ The [Studio reel](https://github.com/driftframestudios/human-ai-systems-exemplar
 
 **Showcase** keeps the current 3D or flat view, including a nested choice. The image stands alone at the top. A swipe turns the whole cube. Hover leaves the screen clear. A deliberate selection opens a reading below the picture. **Controls** provides turn buttons, adjustments and an optional caption for **Save image**. **Workspace** returns to the working view. The [research and snapshot contract](research/showcase.md) explains the placement, alternatives, keyboard behavior and phone checks.
 
-For a call, start with **Review together**, open **Human work** and change 20 reviews per paid hour to 16. Ask where the extra 125 hours might come from. Choose **Apply**. The same tile now shows about $62,500 per month. Closing the controls retains an unfinished edit. Cancel restores the previous accepted values. A future briefing will freeze the accepted revision for a report.
+For a call, start with **Review together**, open **Human work** and change 20 replies checked per paid hour to 16. Ask where the extra 125 hours might come from. Choose **Apply**. The same tile now shows about $62,500 per month. Closing the controls retains an unfinished edit. Cancel restores the previous accepted values. A future briefing will freeze the accepted revision for a report.
 
 ## Rules and return
 

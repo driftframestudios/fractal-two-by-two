@@ -34,14 +34,14 @@ Place **Human work** inside the cost drawer. Ask for loaded hourly cost and eith
 
 ### What a change in pace costs
 
-With 100,000 incoming requests a month and a 10% review sample, the team reviews 10,000 items. The loaded rate is $100 per paid hour.
+With 100,000 incoming requests a month and a 10% review sample, a person checks 10,000 AI-drafted replies before sending them, including replies served from cache. The loaded rate is $100 per paid hour.
 
-| Work pace | Effective reviews per paid hour | About this much per review | Paid hours each month | Monthly review cost |
+| Work pace | Replies checked per paid hour | About this much per reply checked | Paid hours each month | Monthly reply checking cost |
 | --- | ---: | ---: | ---: | ---: |
-| 20 reviews per paid hour | 20 | $5 | 500 | $50,000 |
+| 20 replies checked per paid hour | 20 | $5 | 500 | $50,000 |
 | 20 per productive hour, with 80% of paid time spent reviewing | 16 | $6 | 625 | $62,500 |
 
-Divide the hourly rate by the effective review pace for a unit estimate. For the monthly amount, divide review demand by effective pace and multiply the resulting hours by the rate. The team needs about 125 more hours in the second case. The first case allocates about $500 per 1,000 incoming requests. The difference between a reviewed task and an incoming request matters when only some requests need review.
+Divide the hourly rate by the effective reply checking pace for a unit estimate. For the monthly amount, divide the number of replies checked by effective pace and multiply the resulting hours by the rate. The team needs about 125 more hours in the second case. The first case allocates about $500 per 1,000 incoming requests. The difference between a reviewed task and an incoming request matters when only some requests need review.
 
 ### Rounding and open inputs
 

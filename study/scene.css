@@ -194,6 +194,10 @@
   #decision-stage button { padding-inline:var(--s12); font-size:.9rem }
   #decision-stage .mast { padding:var(--s8) 0 }
   #decision-stage h2 { font-size:1.35rem; margin-top:var(--s4) }
+}
+/* A short landscape phone also needs the axis labels under the cube. */
+@container (max-width:560px) or ((width <= 905px) and (width >= 150svh)) {
+  #decision-stage .rails strong::after { content:none }
   #decision-stage .world { gap:var(--s8); padding-top:var(--s12) }
   #decision-stage .map, #decision-stage.flat .map {
     --depth:1.18; width:100%; height:auto; margin:0; gap:var(--s24);
@@ -212,6 +216,8 @@
   #decision-stage .rails [data-do] span { font-size:.8rem }
   #decision-stage .rails .direction { display:block; grid-row:1; grid-column:1 / -1; font-size:.8rem; color:var(--muted); font-style:normal }
   #decision-stage .map::before { display:none }
+}
+@container (max-width:560px) {
   #decision-stage .tile strong { font-size:clamp(1rem,4cqi,1.15rem) }
   #decision-stage .tile .amount { font-size:.8rem; line-height:1.12 }
   #decision-stage .tile:has(.amount:not(:empty)) .art { display:none }
@@ -258,10 +264,12 @@
 }
 #decision-stage .area-list span { display:block; font-size:.93rem; font-weight:400; line-height:1.22; color:var(--muted); margin-top:var(--s4) }
 #decision-stage .directory-head button { min-width:var(--hit); padding-inline:var(--s12) }
-#decision-stage.browsing:not(.presenting) :is(.thread,.slice-tools) { display:none }
+#decision-stage.browsing:not(.presenting) .thread { display:none }
+#decision-stage.presenting .directory, #decision-stage.tour-layout .directory { order:1 }
 @container (min-width:906px) {
+  #decision-stage.browsing:not(.presenting) .slice-tools { display:none }
   #decision-stage.browsing:not(.presenting) .scene-book { display:grid;grid-template-columns:minmax(0,1fr) min(30cqi,360px);align-items:start }
-  #decision-stage.browsing:not(.presenting) .directory { border-inline-start:1px solid var(--line); padding-top:0 }
+  #decision-stage.browsing:not(.presenting) .directory { order:1; border-inline-start:1px solid var(--line); padding-top:0 }
   #decision-stage.browsing:not(.presenting) .field {
     --size:min(29cqi,338px); grid-template-columns:29% minmax(0,1fr);
     grid-template-areas:"title picture" "note note"; padding-inline:var(--s16); align-items:start
@@ -275,28 +283,51 @@
   #decision-stage.browsing:not(.presenting) .parked { grid-column:1/-1;order:3;display:flex;align-items:center;flex-wrap:wrap;padding:var(--s12) }
 }
 @container (max-width:905px) {
-  #decision-stage.browsing:not(.presenting):not(.in-focus) .field { grid-template-areas:"topic" "title" "picture" }
   #decision-stage.browsing:not(.presenting) .field aside:not(:has(.next button)) { display:none }
-  #decision-stage.browsing:not(.presenting) .field aside { grid-area:auto }
   #decision-stage.browsing .directory-step { display:flex;gap:var(--s4) }
   #decision-stage .directory { padding:var(--s8) var(--s12) }
   #decision-stage .area-list { display:flex;gap:var(--s8);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--s4) }
   #decision-stage .area-list button { flex:0 0 min(74cqi,17rem);scroll-snap-align:center;border-color:var(--line) }
   #decision-stage.browsing:not(.presenting) .grips { display:none }
   #decision-stage.browsing:not(.presenting) .world { padding:var(--s8) 0 }
-  #decision-stage.browsing .bar .navigator { display:none }
+  #decision-stage.browsing:not(.presenting,.tour-layout) .scene-book { display:flex; flex-direction:column }
+  #decision-stage.browsing:not(.presenting,.tour-layout) .directory { width:min(100%,38rem); align-self:center }
+  #decision-stage.browsing:not(.presenting,.tour-layout) .directory-step { display:none }
+  #decision-stage:not(.tour-layout) .mast .topic { display:none }
+}
+@container (560px < width <= 905px) and (width >= 150svh) {
+  #decision-stage:not(.presenting,.tour-layout)[data-projection=cube] :is(.field,.space:not(:has(.method-panel))) {
+    --size:clamp(238px,60svh,300px);
+  }
+  #decision-stage:not(.presenting,.tour-layout)[data-projection=cube] .map { --depth:1.29 }
+  #decision-stage:not(.presenting,.tour-layout) .solid:not(.method-panel) .sticker { --face-pad:var(--s8) }
+  #decision-stage:not(.presenting,.tour-layout) .solid:not(.method-panel) .sticker:not(.wide-word) strong { font-size:clamp(.96rem,calc(var(--size)*.064),1.2rem) }
+}
+@container (700px <= width <= 905px) and (width >= 150svh) {
+  #decision-stage.browsing:not(.presenting,.tour-layout,.in-focus) {
+    .scene-book { display:grid; grid-template-columns:minmax(0,36%) minmax(0,1fr); align-items:start }
+    .world { width:100% }
+    .mast h2 { font-size:1.3rem; padding-bottom:var(--s4) }
+    .directory { align-self:start }
+    .area-list button { flex-basis:92% }
+  }
 }
 @container (min-width:906px) {
   #decision-stage.presenting .area-list { grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
 #decision-stage .navigator button { min-width:var(--hit); padding-inline:var(--s8) }
-#decision-stage .read-card span { color:var(--link); margin-top:var(--s4); display:block }
+#decision-stage .read-card { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:var(--s8); text-align:start }
+#decision-stage .read-card span { color:var(--link); white-space:nowrap }
+#decision-stage .navigator [data-do=prev], #decision-stage .navigator [data-do=next] { font-size:1.3rem }
 #decision-stage .result strong { display:block; font:660 1.35rem/1.25 var(--display); padding-bottom:var(--s8) }
 #decision-stage .result { font-size:1rem }
 #decision-stage .drawer a { color:var(--link); text-underline-offset:.18em }
 #decision-stage .drawer-head h3 { font:650 1.35rem/1.2 var(--display) }
-@container (max-width: 980px) {
-  #decision-stage .navigator { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:var(--gap); width:100% }
+@container (max-width: 905px) {
+  #decision-stage:not(.presenting,.tour-layout) .navigator {
+    display:grid; grid-template-columns:var(--hit) minmax(0,1fr) var(--hit); gap:var(--gap);
+    width:min(100%,36rem); margin-inline:auto; padding:0 var(--s12) var(--s8);
+  }
   #decision-stage .area-slot, #decision-stage .presentation-tools .picker:has([data-pick=area]) { display:none }
   #decision-stage .present-areas { display:block; width:100%; font-size:1rem }
   #decision-stage .bar { justify-content:center }
@@ -304,12 +335,19 @@
 @container (max-width: 560px) {
   #decision-stage .read-card strong { font-size:1rem }
 }
+@container (max-width:365px) {
+  #decision-stage header { padding-inline:var(--s8); gap:var(--s4) }
+  #decision-stage header .brand { font-size:1rem; gap:var(--s8) }
+  #decision-stage header .brand b { width:var(--s24); height:var(--s24) }
+  #decision-stage header .tools { gap:var(--s4) }
+  #decision-stage header button { padding-inline:var(--s8) }
+  #decision-stage .read-card { gap:var(--s4) }
+}
 
 #decision-stage :is(.area-slot,.bar,.bar .tools,.presentation-tools) { align-items:end }
 #decision-stage .field-label, #decision-stage .inputs label {
   font:550 .95rem/1.3 var(--display); color:var(--muted); display:block; margin-block-end:var(--s4);
 }
-#decision-stage .navigator .field-label { grid-column:1/-1; margin:0 }
 #decision-stage .error:not(:empty) { display:block; margin-top:var(--s8); font-size:.95rem }
 #decision-stage [aria-invalid=true] { border:2px solid var(--link) }
 #decision-stage .arrange {
@@ -341,7 +379,9 @@
   #decision-stage .orbit { display:none }
   #decision-stage .tile[aria-pressed=true]::after { position:static; order:-1; margin-bottom:var(--s8) }
   #decision-stage .tile::before { content:attr(aria-description); font-size:.85rem; line-height:1.4; margin-bottom:var(--s8) }
-  #decision-stage .rails, #decision-stage .navigator { grid-template-columns:minmax(0,1fr) }
+  #decision-stage .rails { grid-template-columns:minmax(0,1fr) }
+  #decision-stage .read-card { grid-template-columns:minmax(0,1fr) auto }
+  #decision-stage .read-card span { grid-column:1 }
   #decision-stage .grips { flex-wrap:wrap }
   #decision-stage .mode-slot, #decision-stage .picker { width:100% }
   #decision-stage .mode-slot .picker select { padding-inline-start:8px; padding-inline-end:44px }

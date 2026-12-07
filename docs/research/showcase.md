@@ -17,7 +17,7 @@ Showcase works in a tab or an embedded view and keeps the browser’s own zoom a
 
 ## What the hand does
 
-- **Workspace** lets a visitor turn one slice. A named axis reverses the order of its endpoints. Exploring a choice opens a solid cube of related activities. Selecting a block pins its reading until another selection or **Unpin reading**.
+- **Workspace** lets a visitor turn one slice. A named axis reverses the order of its endpoints. Exploring a choice opens a solid cube of related activities. Selecting a block holds its reading until the visitor picks another one. **Resume previews** restores mouse previews.
 - **Showcase** assigns a swipe across the front to the whole cube. Horizontal and vertical turns bring adjacent decision areas forward. Inside an example, a swipe switches between activity and technology labels. In the flat view, use the labeled controls below. A tap or Enter shows the chosen reading. The pointer can cross every other block without opening or replacing a card.
 - **Controls** exposes turns or a label switch, the decision picker, named axes and endpoint order, appearance, cube or square, human work, the Guide and an optional caption. Buttons provide the same destinations as the gestures. Moving outside the cube leaves the page available to scroll. Escape dismisses the active control or reading before leaving Showcase. Workspace restores the current selection, edits and view.
 

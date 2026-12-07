@@ -51,5 +51,5 @@ export function compareMethods(o) {
       ['Draft',missing?'Please send the posting date so we can check the fee.':late?'The applicable fee was $12. This request came after the duplicate-waiver window.':'The applicable fee was $12 [schedule v3]. We found the duplicate [posting v7] and requested a credit review [waiver v2].'],
       ['Do not send',missing?'A promised amount has no dated source.':'“Your refund has been sent” requires a separate approval and a saved receipt.']]:
       [['Policy',missing?'Undetermined':'Fee schedule v3 at posting'],['Waiver gate',missing?'Request source':late?'Outside 14 days':'Duplicate verified · inside 14 days'],['Credit authority','Billing supervisor · $12 · A-17 · current version']]}],
-    trace:[],next:draft?'Collect corrections and preview the paid review pace before accepting a staffing change.':'Check the rule boundary against independently expected results and ask the policy owner about exceptions.',amount}
+    trace:[],next:draft?'Collect corrections and preview the paid reply checking pace before accepting a staffing change.':'Check the rule boundary against independently expected results and ask the policy owner about exceptions.',amount}
 }

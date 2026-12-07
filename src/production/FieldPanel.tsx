@@ -13,6 +13,6 @@ export default function FieldPanel() {
     const item=labCases.find(c=>c===id)
     if(item&&currentView().view==='lab')requestView({...currentView(),case:item})
   }} areaId={d.area} pairId={d.comparison} outcomeId={d.outcomeId} activityId={route.method} audience={scenario.role}
-    onPreviewReview={pace=>moneyTools().edit('work.pace',pace,{label:'Preview review staffing'})}
+    onPreviewReview={pace=>moneyTools().edit('work.pace',pace,{label:'Preview reply checking staffing'})}
     onEvidence={fieldEvidence=>moneyTools().setContext({fieldEvidence})}/>
 }

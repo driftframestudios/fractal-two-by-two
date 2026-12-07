@@ -65,7 +65,22 @@ root.innerHTML = `
   <section class="guide-shell" hidden></section>
   <section class="example-proposal" hidden aria-label="Guide example"><h2>Use this example?</h2><p></p>
     ${action('apply-example','Apply example','primary')}${action('keep-example','Keep my setup')}${action('undo-example','Undo example')}</section>
+  <nav class="navigator" aria-label="${w.area}">
+    <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
+    <button type="button" class="read-card" data-do="areas" aria-expanded="false"><strong></strong><span>${w.all}</span></button>
+    <button type="button" data-do="next" aria-label="${w.next}">→</button>
+  </nav>
   <div class="scene-book">
+  <nav class="directory" id="area-directory" aria-label="${w.all}" hidden>
+    <div class="directory-head"><strong>${w.all}</strong>
+      <div class="directory-step">
+        <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
+        <button type="button" data-do="next" aria-label="${w.next}">→</button>
+      </div>
+      ${action('close-areas',w.close)}
+    </div>
+    <div class="area-list"></div>
+  </nav>
   <div class="field">
     <div class="mast">
       <div class="topic"></div><h2 id="decision-question"></h2>
@@ -85,25 +100,9 @@ root.innerHTML = `
     <aside><small></small><h3></h3><div class="conditions"></div><p></p><div class="next"></div><div class="audience-reading"></div></aside>
   </div>
   <section class="closeup" hidden></section>
-  <nav class="directory" id="area-directory" aria-label="${w.all}" hidden>
-    <div class="directory-head"><strong>${w.all}</strong>
-      <div class="directory-step">
-        <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
-        <button type="button" data-do="next" aria-label="${w.next}">→</button>
-      </div>
-      ${action('close-areas',w.close)}
-    </div>
-    <div class="area-list"></div>
-  </nav>
   </div>
   <div class="bar">
     <div class="area-slot"></div>
-    <nav class="navigator" aria-label="${w.area}">
-      <span class="field-label">${w.area}</span>
-      <button type="button" data-do="prev" aria-label="${w.previous}">←</button>
-      <button type="button" class="read-card" data-do="areas" aria-expanded="false"><strong></strong><span>${w.all}</span></button>
-      <button type="button" data-do="next" aria-label="${w.next}">→</button>
-    </nav>
     <div class="tools">${action('work', w.work)}${action('flat', w.square)}<div class="mode-slot"></div></div>
   </div>
   <div class="arrange">
@@ -132,6 +131,7 @@ root.innerHTML = `
           inputmode="decimal" required name="${key}" aria-describedby="error-${key}">
         <span class="error" id="error-${key}"></span></div>`).join('')}</div>
       <div class="result" aria-live="polite"></div>
+      <p>In this example, a person checks a sample of AI replies before customers see them.</p>
       <div class="tools">${action('preset', w.trySlower)}${action('undo', w.undo)}${action('cancel', w.cancel)}
         <button type="submit" class="primary">${w.apply}</button></div>
       <details class="rack-notes"><summary>${shelfWords.costBasis}</summary>${methodText('labor')}</details>
@@ -214,10 +214,13 @@ function showAreas(open, focus=true) {
   if (focus) {
     const target = open ? areaList.querySelector('[aria-current=true]') :
       all('[data-do=areas]').find(button=>button.offsetWidth)
-    target?.focus()
-    if (open) {
-      const book = get('.scene-book')
-      if (book.getBoundingClientRect().top < 0) book.scrollIntoView({block:'start'})
+    const nav = get('.navigator')
+    const nearby = nav.getClientRects().length > 0
+    target?.focus({preventScroll:nearby})
+    if (open || nearby) {
+      const top = nearby ? nav : get('.scene-book')
+      const besideCube = nearby && open && getComputedStyle(get('.scene-book')).display === 'grid'
+      if (besideCube || top.getBoundingClientRect().top < 0) top.scrollIntoView({block:'start'})
     }
   }
   requestAnimationFrame(thread)
@@ -311,7 +314,8 @@ function draw(move) {
   root.classList.toggle('presenting', presenting)
   root.classList.toggle('open', Boolean(panel))
   get('.topic').textContent = current().label
-  get('.read-card strong').textContent = current().label
+  get('.read-card strong').textContent = current().short
+  get('.read-card').setAttribute('aria-description',current().label)
   get('.present-areas').textContent = current().label + ' · ' + w.all
   for (const button of all('[data-destination]')) button.setAttribute('aria-current', String(button.dataset.destination === state.area))
   revealArea()
@@ -434,7 +438,7 @@ function updateEstimate() {
   const preview = !result.invalid && panel === 'work' && fieldKeys.some(k => draft[k] !== state.work[k])
   const {unit, total, reading} = preview ? result : estimate(state.work)
   const combined=walkthrough?.sample()?undefined:allReviews
-  const leading = (preview ? w.preview + ' · ' : '')+(combined?'First review · ':'')
+  const leading = (preview ? w.preview + ' · ' : '')+(combined?'First check · ':'')
   const line = get('.result')
   if (result.invalid) {
     line.textContent = result.time ? w.costPending(result.time) :
@@ -455,9 +459,9 @@ function updateEstimate() {
   get('[data-do=undo]').hidden = !prior
   const review = get('.active [data-square=review] .amount')
   if (review) {
-    const price = combined && !preview ? combined.amount : total===undefined ? 'Review estimate open' : leading + w.perMonth(total)
+    const price = combined && !preview ? combined.amount : total===undefined ? 'Estimate open' : leading + w.perMonth(total)
     review.textContent = labelTurns[keyOf()]?.review ? '' : price
-    detailView.setCost(price)
+    detailView.setCost(w.sample + ' · ' + price)
   }
 }
 
@@ -540,7 +544,7 @@ function proposeExample(sample) {
   const draftWork=sample.panel==='work' ? sample.draft : sample.state.work
   const face=sample.state.area==='use'?comparisons[sample.state.comparison]:areas[sample.state.area]
   exampleDraft={area:sample.state.area,pair:sample.state.comparison,outcome:sample.state.selections[sample.state.area==='use'?sample.state.comparison:sample.state.area],
-    role:sample.state.role,work:{...draftWork},snapshot:{
+    turns:sample.turns,role:sample.state.role,work:{...draftWork},snapshot:{
       area:sample.state.area,comparison:sample.state.comparison,selections:sample.state.selections,layouts:sample.state.layouts,
       paths:sample.paths,role:sample.state.role,work:{...draftWork}}}
   exampleRevision=scenarioStamp()
@@ -548,7 +552,7 @@ function proposeExample(sample) {
   box.hidden=false
   get('[data-do=keep-example]').textContent='Keep my setup'
   box.querySelector('h2').textContent='Use this example?'
-  box.querySelector('p').textContent=face.label+' · '+(face.choices[exampleDraft.outcome]?.[0] || face.prompt)+' · '+(estimate(draftWork).reading || 'Review assumptions open')+'. Your current setup stays active until you apply the example.'
+  box.querySelector('p').textContent=face.label+' · '+(face.choices[exampleDraft.outcome]?.[0] || face.prompt)+' · '+(estimate(draftWork).reading || 'Reply checking assumptions open')+'. Your current setup stays active until you apply the example.'
   for(const b of box.querySelectorAll('button')) b.hidden=b.dataset.do==='undo-example'
   box.querySelector('button').focus()
 }
@@ -559,7 +563,7 @@ function useExample() {
     box.querySelector('p').textContent='Your decision changed. Open the Guide again to compare this example with the new setup.'
     get('[data-do=apply-example]').hidden=true;return
   }
-  if (estimate(p.work).invalid) {box.querySelector('p').textContent='Open Human work in the example and enter a valid review pace and rate.';return}
+  if (estimate(p.work).invalid) {box.querySelector('p').textContent='Open Human work in the example and enter a valid reply checking pace and rate.';return}
   exampleUndo=keepSetup()
   const result={snapshot:p.snapshot,handled:false,ok:false,message:''}
   root.dispatchEvent(new CustomEvent('decision-adopt',{detail:result}))
@@ -567,6 +571,8 @@ function useExample() {
   if (!result.handled) {
     decisionScene.restore(p.snapshot)
   }
+  // Show the labels from the example on this face. Undo restores the visitor’s previous turns.
+  labelTurns[keyOf()]=p.turns[keyOf()] || {}
   detailView.close();draft={...p.work};draw()
   if (panel==='work') show('work',true)
   exampleDraft=undefined;exampleRevision=scenarioStamp()

@@ -21,7 +21,7 @@ export const activities = {
     ['Check a reply','Cited draft','draft','AI drafts a support reply. A person checks the cited details before sending it.'],
     ['Find sources','Search index','retrieval','Find the approved article that supports the proposed reply.'],
     ['Grade a reply','LLM judge','judge','Flag replies that may lack support for a person to inspect.'],
-    ['Plan reviews','Review queue','labor','Estimate the paid hours needed to check the expected reply volume.']
+    ['Estimate hours','Review queue','labor','Estimate the paid hours people need to check AI replies.']
   ],
   batch: [
     ['Run overnight','Batch queue','models','Process requests overnight when the results can wait until morning.'],

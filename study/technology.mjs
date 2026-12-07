@@ -170,7 +170,7 @@ export const technology = {
   labor: {
     name: 'Label Studio',
     fit: 'Use the lead_time field on completed annotations to compare how long different kinds of review take.',
-    alt: 'Use completed reviews per paid hour for staffing estimates that include meetings and breaks.',
+    alt: 'Use replies checked per paid hour for staffing estimates that include meetings and breaks.',
     check: 'Trace a case sent back for correction and verify that the estimate includes the work of both reviewers.',
     source: 'Label Studio · Annotation fields',
     url: 'https://api.labelstud.io/api-reference/api-reference/annotations/get'

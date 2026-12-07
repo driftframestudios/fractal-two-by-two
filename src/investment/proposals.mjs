@@ -1,14 +1,14 @@
 import {initialInvestment,initialWork,normalizeEditing} from './contract.mjs'
 
 export const presets={
-  'review-pace/v1':{label:'Try 16 reviews per paid hour',kind:'Proposal',summary:'Keep the incoming review sample and reprice the time needed to complete it.',
+  'review-pace/v1':{label:'Try 16 replies checked per paid hour',kind:'Proposal',summary:'Keep the sample of replies checked and reprice the time needed to complete it.',
     operations:[['work.pace',16],['human.basis','paid'],['human.unit','perHour'],['human.entry',null]]},
   'lower-model/v1':{label:'Try a lower-cost model',kind:'Proposal',summary:'Compare illustrative input and output prices at the same volume. Quality and latency still need a trial.',
     operations:[['operating.inputPrice',1],['operating.outputPrice',4]]},
   'stage-pilot/v1':{label:'Compare staged patching',kind:'Proposal',summary:'Choose a staged pilot and reserve one supported recovery rehearsal. Exposure stays open without incident evidence.',
     operations:[['risk.choice','pilot'],['change.accepted',true],['change.hours',8],['change.rate',100],['change.funding','additional']]},
   'review-queue/v1':{label:'Review queue',kind:'Full example',summary:'100,000 incoming requests and a 10% monthly review sample. Restore the complete opening example.'},
-  'staged-patching/v1':{label:'Staged patching',kind:'Full example',summary:'Open the production coverage example with 16 effective reviews per paid hour and an unfunded pilot.'}
+  'staged-patching/v1':{label:'Staged patching',kind:'Full example',summary:'Open the production coverage example with 16 replies checked per paid hour and an unfunded pilot.'}
 }
 export function cubeEffect(id) {
   if(id==='review-queue/v1')return {area:'use',outcome:'review',label:'AI use cases · Review together',
@@ -51,7 +51,7 @@ export function candidate(base,id,operations) {
 }
 export function materialErrors(work,i) {
   const errors={}
-  if(i.human.unit==='minutes' && i.human.entry===0)errors['human.entry']='Enter a positive time per review, or leave it open.'
+  if(i.human.unit==='minutes' && i.human.entry===0)errors['human.entry']='Enter a positive time per reply checked, or leave it open.'
   if(i.human.standing==='sample' && !i.human.source.trim())errors['human.source']='Name the source and window for this sample.'
   if(i.risk.coverageStanding==='observed' && !i.risk.source.trim())errors['risk.source']='Name the source for the supplied observation.'
   if(i.risk.incidentBasis==='records' && !i.risk.incidentSource.trim())errors['risk.incidentSource']='Name the evidence that supports avoided days.'

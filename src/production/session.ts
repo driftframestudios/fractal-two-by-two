@@ -19,8 +19,8 @@ export function session():Session {
       const s=store.getSnapshot(),i=decodeInvestment(s.investment ?? initialInvestment())
       if (i.human.secondShare===0) {decisionScene.setReviewTotals();return}
       const h=humanWork(s.work,i)
-      decisionScene.setReviewTotals({reading:'All review work · '+paidHours(h.totalHours)+' · '+money(h.totalCost)+' per month',
-        amount:h.totalCost===null?'Review estimate open':money(h.totalCost)+' / month'})
+      decisionScene.setReviewTotals({reading:'Checking AI replies · all passes · '+paidHours(h.totalHours)+' · '+money(h.totalCost)+' per month',
+        amount:h.totalCost===null?'Reply checking estimate open':money(h.totalCost)+' / month'})
     }
     reviewTotals()
     store.subscribe(reviewTotals)

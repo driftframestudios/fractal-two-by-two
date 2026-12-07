@@ -54,8 +54,8 @@ export function Report({s,store}) {
     {!saved && <><Table caption="Scenario summary · accepted" headers={['Setting','Current value','Baseline or evidence']} rows={rowTable(summaryRows(report))}/>{report.fieldEvidence && <Group title="Selected finding and trace"><FieldReading report={report}/></Group>}<Group title="Read the accepted matrix"><Matrix report={report}/></Group></>}
     <div className="iw-report-title"><small>{saved?'Frozen handoff':'Handoff preview'} · Accepted revision {report.revision}</small><h4>{report.title}</h4><p>{report.headline}</p></div>
     <Table caption={report.comparison.basis} headers={['Monthly comparison','Baseline','Accepted']} numeric={[1,2]} rows={[
-      ['Review time',paidHours(report.comparison.baseline.hours),paidHours(report.comparison.accepted.hours)],
-      ['Review labor',money(report.comparison.baseline.cost),money(report.comparison.accepted.cost)]]}/>
+      ['Time checking replies',paidHours(report.comparison.baseline.hours),paidHours(report.comparison.accepted.hours)],
+      ['Reply checking labor',money(report.comparison.baseline.cost),money(report.comparison.accepted.cost)]]}/>
     <Segment label="Reading format" value={format} options={Object.entries(formats)} onChange={setFormat}/>
     <div className="iw-field"><label htmlFor="iw-report-section">Reading section</label><select id="iw-report-section" value={section} onChange={e=>setSection(e.target.value)}>
       {Object.entries(sectionNames).map(([id,l])=><option value={id} key={id}>{l}</option>)}</select></div>

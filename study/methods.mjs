@@ -112,17 +112,17 @@ export const methods = {
     'Compare correct completions, corrections, review hours and missed cases side by side. Identify the group whose work changed and the result that would reverse the decision.',
     'Google · Rules of ML','https://developers.google.com/machine-learning/guides/rules-of-ml'),
   labor:method('Human review',
-    'Divide monthly reviews by completed reviews per paid hour. Multiply the resulting hours by the loaded hourly cost. Throughput measured across all paid hours already includes time spent on other duties.',
+    'In the reply example, divide the number of AI-drafted replies a person checks each month by the number checked per paid hour. Multiply the resulting hours by the loaded hourly cost. Throughput measured across all paid hours already includes time spent on other duties.',
     'If the source measures productive time, convert it once using the productive share of paid time. Budget additional escalation and rework separately.',
     'Compare the required hours with funded capacity. Ask the review lead who can cover the difference and which work would move.',
-    'Worked review estimate','learn.html#matrix')
+    'Worked reply checking estimate','learn.html#matrix')
 }
 
 export const shelfWords = {
   search:'Find a method or concept', empty:'Try a task, a tool or a different term.',
-  pin:'Pin reading', unpin:'Unpin reading', openExample:'See implementation and checks', seeAll:'Main cube',
+  resume:'Resume previews', openExample:'See implementation and checks', seeAll:'Main cube',
   relatedActivities:'Other activities', panelHelp:'Choose a tile to change the explanation.',
-  pinned:'Pinned', preview:'Preview', contextual:'In this example', useTool:'Implementation example',
+  preview:'Preview', contextual:'In this example', useTool:'Implementation example',
   facets:{case:'Task',implementation:'Implementation',alternative:'Alternative',check:'Verification'},
   heading:'Compare methods', other:'Other approaches', proof:'What to check', why:'When it fits',
   activities:'Activities', technologies:'Technologies', pointLayer:'Show on the cube',

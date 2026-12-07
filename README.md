@@ -6,6 +6,7 @@
 
 On [AI use cases](https://driftframestudios.com/), choose **Review together**, then **Find sources**. Select **See implementation and checks**. The shallow panel is the last level. Compare a search index with an exact lookup, then use **Back** to return to the activity. **All areas** opens other questions. **Read the matrix** presents the choices as a table.
 
+- On a phone, use the arrows beside **All areas** to browse. Swipe a 3D piece to turn a row or column, or tap a control under **Turn a slice**. Swipe beside the cube to scroll.
 - Open **Guide** to explore a question step by step or watch a walkthrough. **Return to my setup** restores your earlier choice and unfinished edits.
 - Use **Rules and sharing** to read the decision for a business or engineering audience, inspect its rule, and copy a decision link or save a scenario file. Include assumptions only when they are suitable to share.
 - Open **Cost and funding** to compare an operating estimate, funded capacity and proposed assumptions. A preview shows the accepted and proposed values before you apply it. Undo restores the previous edit.
@@ -52,7 +53,7 @@ The [maintainer runbook](docs/maintainer-runbook.md#check-the-build) explains th
 
 - [How the Guide works](docs/research/guide.md) · [Showcase and snapshots](docs/research/showcase.md) · [Opening a block and returning](docs/research/zoom-and-return.md)
 - [Technical field guide](docs/technical-field-guide.md) · [Method comparisons](docs/research/method-shelf.md) · [Evidence and benchmarks](docs/research/evaluation-evidence.md)
-- [Decision axes and alternatives](docs/decision-axes.md) · [Interaction and accessibility review](docs/research/interaction-review.md)
+- [Decision axes and alternatives](docs/decision-axes.md) · [Interaction and accessibility review](docs/research/interaction-review.md) · [Phone controls](docs/research/mobile-navigation.md)
 - [How the cube turns and opens](docs/cube-experience.md) · [How to read an estimate](docs/decision-brief.md)
 - [Learning and glossary](docs/learning-and-glossary.md) · [Renderer and code choices](docs/research/architecture.md)
 - [Type and writing](docs/research/typography.md) · [Color and controls](docs/research/visual-direction.md)

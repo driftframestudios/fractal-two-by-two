@@ -64,4 +64,4 @@ for (const [file, page] of Object.entries(site.pages)) {
 }
 await writeFile(new URL('../study/llms.txt',import.meta.url),
   '# ' + site.title + ' for AI decisions\n\n> ' + site.description + '\n\n- [Explore a decision](' + site.origin +
-  ')\n- [Matrix, review estimate and glossary](' + asset(site.pages['learn.html'].path) + ')\n')
+  ')\n- [Matrix, reply checking estimate and glossary](' + asset(site.pages['learn.html'].path) + ')\n')

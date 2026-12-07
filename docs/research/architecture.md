@@ -22,7 +22,7 @@ The [study renderer](../../study/solid.mjs) puts the camera transform, shared pi
 
 Each piece has signed coordinates in a frame where positive directions point right, down and toward the visitor. A positive turn about Y maps (x, y, z) to (z, y, −x). A selected row shares one y coordinate. Rotate that subset and leave the other row in place. A whole turn uses every piece. The integer result supplies the settled geometry. [Web Animations](https://www.w3.org/TR/web-animations-1/) interpolates from the prior angle with a small overshoot. Reduced motion applies the same destination immediately. Memory and turn work stay bounded by the visible pieces. The example tree expands one choice at a time.
 
-The [pointer policy](https://www.w3.org/TR/pointerevents3/#the-touch-action-css-property) is local to the control. Workspace preserves vertical scrolling over a square on touchscreens and offers explicit column buttons. Showcase captures single-finger turns on the cube, preserves pinch zoom and leaves the surrounding page available to scroll. Snapshot rendering reads the settled geometry only when requested. See [Showcase](showcase.md).
+The [mobile gesture policy](mobile-navigation.md) assigns one-finger swipes to a row or column on solid Workspace cubes and to the whole cube in Showcase. The margins, flat grid and shallow panel preserve vertical scrolling. Both modes support pinch zoom. Snapshot rendering reads the settled geometry only when requested. See [Showcase](showcase.md).
 
 ## Renderer choices
 

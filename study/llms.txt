@@ -3,4 +3,4 @@
 > Turn the cube to explore where AI fits, who checks the work and what a change could cost.
 
 - [Explore a decision](https://driftframestudios.com/)
-- [Matrix, review estimate and glossary](https://driftframestudios.com/learn.html)
+- [Matrix, reply checking estimate and glossary](https://driftframestudios.com/learn.html)

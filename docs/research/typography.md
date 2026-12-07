@@ -23,7 +23,7 @@ Apply Robert Bringhurst’s ideas about proportion, leading and measure to what 
 | Question | Bricolage 600, 24–32 px, line height 1.2 | Who checks the work? |
 | Choice | Bricolage 720 at 90% width, 16–24 px, line height 1.12 | Review together |
 | Estimate | Bricolage 600, lining tabular figures, unit beside or below | $62,500 per month |
-| Control | Bricolage 500 at normal width, 16 px, line height 1.45 | Reviews per paid hour |
+| Control | Bricolage 500 at normal width, 16 px, line height 1.45 | Replies checked per paid hour |
 | Short area or unit | Bricolage 500, 14 px, line height 1.4 | AI use cases |
 | Reading | Newsreader 400, 18 px, line height 1.5 | A person checks the details that could change the decision. |
 
@@ -41,9 +41,9 @@ In a local Chrome specimen using the study’s choice labels, the 16 px Bricolag
 
 Stephen Few’s guidance on [tables and graphs](https://mail.perceptualedge.com/images/Effective_Chart_Design.pdf) and [color](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf) supports a quiet table for looking up amounts, with stronger emphasis where a comparison needs it. Cole Nussbaumer Knaflic shows how [proximity shapes comparison](https://www.storytellingwithdata.com/blog/2017/12/14/how-we-position-and-what-we-compare) and [contrast directs attention](https://www.storytellingwithdata.com/blog/2016/8/24/do-you-see-it). Apply those ideas to a live edit.
 
-At 10,000 reviews a month and $100 per paid hour, the proposed pace requires **125 more paid hours a month**. That sentence is the point of the comparison. Present it when the inputs support it. If a rate is missing, keep the hours and name the field that would complete the estimate.
+At 10,000 AI replies checked a month and $100 per paid hour, the proposed pace requires **125 more paid hours a month**. That sentence is the point of the comparison. Present it when the inputs support it. If a rate is missing, keep the hours and name the field that would complete the estimate.
 
-| Workload | Reviews per paid hour | Paid hours per month | Monthly review cost |
+| Workload | Replies checked per paid hour | Paid hours per month | Monthly cost to check replies |
 | --- | ---: | ---: | ---: |
 | Current | 20 | 500 | $50,000 |
 | Preview | 16 | 625 | $62,500 |

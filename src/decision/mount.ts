@@ -37,10 +37,10 @@ const staticUI = `
   <p data-reading></p>
   <details data-architecture hidden><summary>Read the architecture</summary><div></div></details>
   <details data-share><summary>Share or reopen a decision</summary>
-    <p>Share the selected square, its conditions and the route back to the earlier decision.</p>
+    <p>Share this view from the browser address bar. Copy a decision link to open the selected square on the cube.</p>
     <ol data-trail aria-label="Decision route"></ol>
     <label><input type="checkbox" data-assumptions> Include accepted work and investment assumptions</label>
-    <p>Unfinished edits, camera and appearance stay here. Only include assumptions you can share.</p>
+    <p>This setting applies to both links. Unfinished edits stay in this tab.</p>
     <div class="decision-actions"><button type="button" data-copy>Copy decision link</button><button type="button" data-save>Save scenario file</button></div>
     <label data-link-label hidden>Decision link <input type="text" readonly data-link></label>
     <label>Open a decision link <input type="text" inputmode="url" data-open-link></label>
@@ -60,7 +60,14 @@ export function mountDecisionTools(container: HTMLElement, scene: DecisionScene,
   const get=<T extends HTMLElement=HTMLElement>(q:string)=>host.querySelector<T>(q)!
   const store=createDecisionStore(options), browser=bindHistory(store,win), detach=bindDecisionScene(scene,store)
   const role=get<HTMLSelectElement>('[data-role]'), share=get<HTMLInputElement>('[data-assumptions]'), file=get<HTMLInputElement>('[data-file]')
+  const link=get<HTMLInputElement>('[data-link]'), shareStatus=get('[data-share-status]')
+  function clearLink() {
+    link.value=''
+    get('[data-link-label]').hidden=true
+    shareStatus.textContent=''
+  }
   function render(state:Scenario) {
+    clearLink()
     const frame=frameAt(state),pair=catalog.pairs.get(frame.pair)!, choice=cellFor(pair,frame.outcome)
     role.value=state.role;share.checked=browser.sharesAssumptions()
     const condition=choice && [choice.x,choice.y].map(e=>{
@@ -95,28 +102,33 @@ export function mountDecisionTools(container: HTMLElement, scene: DecisionScene,
   }
   const changes=store.subscribe(s=>render(s)), notices=store.subscribeProblems(showProblem)
   role.addEventListener('change',()=>store.dispatch({type:'role',role:role.value==='engineering'?'engineering':'business'}))
-  browser.onShareChoice(value=>{share.checked=value})
+  browser.onShareChoice(value=>{share.checked=value;clearLink()})
   share.addEventListener('change',()=>browser.setShareAssumptions(share.checked))
   get('[data-copy]').addEventListener('click',async()=>{
     const r=store.shareHash(share.checked)
     if (!r.ok) {store.report(r.error); return}
     const address=new URL(win.location.pathname,win.location.origin); address.hash=r.value
-    const link=get<HTMLInputElement>('[data-link]');link.value=address.href;get('[data-link-label]').hidden=false
-    try {await win.navigator.clipboard.writeText(link.value);get('[data-share-status]').textContent='Decision link copied.'}
-    catch {link.focus();link.select();get('[data-share-status]').textContent='The link is selected. Copy it to share this decision.'}
+    link.value=address.href;get('[data-link-label]').hidden=false
+    try {
+      await win.navigator.clipboard.writeText(address.href)
+      if (link.value===address.href) shareStatus.textContent='Decision link copied.'
+    } catch {
+      if (link.value!==address.href) return
+      link.focus();link.select();shareStatus.textContent='The link is selected. Copy it to share this decision.'
+    }
   })
   get('[data-save]').addEventListener('click',()=>downloadText(store.exportScenario({includeAssumptions:share.checked}),'adjustable-decision.json',doc))
   get('[data-open]').addEventListener('click',()=>{
     const text=get<HTMLInputElement>('[data-open-link]').value
     const view=new CustomEvent('open-decision-view',{bubbles:true,cancelable:true,detail:{text}})
     if(!host.dispatchEvent(view))return
-    if(store.openScenario(text).ok)get('[data-share-status]').textContent='Decision opened.'
+    if(store.openScenario(text).ok)shareStatus.textContent='Decision opened.'
   })
   file.addEventListener('change',async()=>{
     const chosen=file.files?.[0];file.value=''
     if (!chosen) return
     if (chosen.size>MAX_FILE) {store.report({code:'limit',area:store.getSnapshot().area,field:'file',message:'This file is too large to open.',next:'Use a smaller scenario export.'});return}
-    try {if (store.openScenario(await chosen.text()).ok) get('[data-share-status]').textContent='Scenario file opened.'}
+    try {if (store.openScenario(await chosen.text()).ok) shareStatus.textContent='Scenario file opened.'}
     catch {store.report({code:'format',area:store.getSnapshot().area,field:'file',message:'The scenario file could not be read.',next:'Select the file again.'})}
   })
   get('[data-keep]').addEventListener('click',()=>browser.keep())

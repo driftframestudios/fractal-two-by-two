@@ -2,7 +2,7 @@
 
 ## First visitor journey
 
-Start with a question a team can use on a call. **If AI drafts the answer, who checks it?** On the floating cube, select **Review together**. The explanation pairs an engineering choice with the work it creates. Open **Human work**, change the pace from 20 to 16 reviews per paid hour and watch the monthly estimate move from about $50,000 to $62,500. The team can now ask whether the extra 125 hours are available. The [worked example](decision-brief.md#human-work-calculator) shows the inputs.
+Start with a question a team can use on a call. **If AI drafts the answer, who checks it?** On the floating cube, select **Review together**. The explanation pairs an engineering choice with the work it creates. Open **Human work**, change the pace from 20 to 16 replies checked per paid hour and watch the monthly estimate move from about $50,000 to $62,500. The team can now ask whether the extra 125 hours are available. The [worked example](decision-brief.md#human-work-calculator) shows the inputs.
 
 A visitor can follow that choice into model strategy, inspect an architecture and return to the originating square. Business leadership and AI engineering can read the same case together. The [cube map](cube-experience.md) shows how the areas connect. [View links](view-links.md) let a colleague open the same reading on another screen.
 
@@ -37,7 +37,7 @@ The small reading on the cube answers “What changes if we do this?” The draw
 | Model calls | 100,000 requests with 20% served from cache | 80,000 calls |
 | Inference | 2,500 tokens per call at $2 per million tokens | $400 |
 | Infrastructure | $100 fixed plus $1 per 1,000 incoming requests for retrieval | $200 |
-| Human review | 10% of incoming requests at 20 reviews per paid hour and $100 per hour | 500 hours · $50,000 |
+| Checking AI-drafted replies | 10% of incoming requests at 20 replies checked per paid hour and $100 per hour | 500 hours · $50,000 |
 | Monthly operating cost | Inference, infrastructure and review | $50,600 |
 
 Compute from the stated assumptions, then round for display. Keep unknown prices visible beside the affected subtotal. The [decision brief](decision-brief.md) covers funded work, incremental spending and the effect of a pilot. Keep the operating estimate separate from the timing of any financing payments.
