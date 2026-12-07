@@ -59,7 +59,7 @@ export function InvestmentWorkbench({store,showLauncher=true}) {
   },[isOpen])
   useEffect(()=>{if(content.current)content.current.scrollTop=0},[s.panel])
   return <div className="iw-shell" data-investment-workbench="">
-    {showLauncher && <section className="iw-launch" aria-label="Investment and handoff"><div><span className="iw-eyebrow">Investment &amp; handoff</span>
+    {showLauncher && <section className="iw-launch" aria-label="Investment and handoff"><div><span className="iw-eyebrow">Investment and handoff</span>
       <p>{money(s.receipt.known)}{s.receipt.complete?'':' known'} a month <span>·</span> {paidHours(s.receipt.human.totalHours)}</p></div>
       <nav aria-label="Investment readings"><button type="button" onClick={e=>store.open('receipt',e.currentTarget)}>Operating receipt</button>
         <button type="button" onClick={e=>store.open('brief',e.currentTarget)}>Decision brief</button>

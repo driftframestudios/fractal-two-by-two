@@ -2,16 +2,27 @@
 
 **Where would AI help, and who would check its work?** Turn the cube to explore a decision, open a choice and see how a change affects the people doing the work.
 
+## Try a decision
+
+Start with a square on **AI use cases**. Turn the cube or open **All areas** to compare other questions. Choose a square to read the decision, then open a nested example and use Back to return. **Read the matrix** presents the same choices as a table.
+
+- Open **Guide** to explore a question step by step or watch a walkthrough. **Return to my setup** restores your earlier choice and unfinished edits.
+- Use **Rules and sharing** to read the decision for a business or engineering audience, inspect its rule, and copy a decision link or save a scenario file. Include assumptions only when they are suitable to share.
+- Open **Cost and funding** to compare an operating estimate, funded capacity and proposed assumptions. A preview shows the accepted and proposed values before you apply it. Undo restores the previous edit.
+- Open **Technical lab** to explore a worked case and its evidence. **Showcase** enlarges the cube or matrix for a shared screen and can save an image.
+
+The examples use rounded estimates. Change the assumptions to see what would affect your team.
+
 ## Run the site
 
-Use Node 22.23.5 and its bundled npm 10.9.9. With nvm, run `nvm install` from the repository root.
+Use Node 22.23.5 and npm 10.9.9. With nvm, run `nvm install` from the repository root.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-The development site opens at [the web root](http://localhost:5173/) and serves the [learning page](http://localhost:5173/learn.html) directly. Use the same root mount for production.
+Open [the site](http://localhost:5173/) or its [learning page](http://localhost:5173/learn.html). The production build serves these at `/` and `/learn.html`. The standalone study is also available at `/study/` when served from the repository.
 
 ```sh
 npm run typecheck
@@ -20,24 +31,20 @@ npm run build
 npm run preview
 ```
 
-Open [the built preview](http://localhost:4173/). With Chrome installed, run `npm run test:browser` in another terminal. Set `CHROME_PATH` to select a Chrome executable.
+Open [the built preview](http://localhost:4173/). With Chrome installed, run `npm run test:browser` in another terminal. Set `CHROME_PATH` to choose an executable. The [maintainer runbook](docs/maintainer-runbook.md#check-the-build) explains the checks and review artifact.
 
-For the standalone study, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the cube](http://127.0.0.1:8000/study/) or [the learning page](http://127.0.0.1:8000/study/learn.html). The prototype runs locally with the examples included here.
+## Architecture and deployment
 
-## Try a decision
+The opening page and cube live in `study/index.html` and `study/scene.mjs`. The TypeScript entry in `src/production` mounts the scene and loads the decision, investment and field tools when requested. `src/decision` owns scenario state, rules and interchange. `src/investment` owns estimates and proposals. `src/field` supplies the technical lab. The learning page remains readable without scripts.
 
-Open **Guide** to compare decision areas, check a software change or see how review time affects cost. Choose a question to step through it or **Watch walkthrough** to play the sequence. Take over at any point. **Return to my setup** brings back your choice and any unfinished edits.
+The Node receiver serves the built site and an optional browser-scoped workspace backed by MySQL. A workspace lasts 24 hours from creation. Anyone using that browser profile can open it during that period. Public pages remain available when the database is unavailable. See the [hosted sandbox guide](docs/hosted-sandbox.md#run-the-production-receiver) for environment variables, database privileges, setup, cleanup and recovery.
 
-- **Workspace** opens on **Who checks the work?** Select **Review together**, then **Find sources**. Open **Technical details** to see how Elasticsearch combines rankings. Choose **Open cube** to compare that search with a direct lookup and see how to check the result. Back restores your choice.
-- **Turn a slice** by dragging across a square or choosing a row or column. The labels change from decisions to activities, technical terms and example tools. **Separate** reveals the solid pieces. To move a decision with its conditions, select a named axis or **Swap axes**. **Read the matrix** shows the same choices as a table.
-- **Human work** starts with 10,000 reviews a month at $100 per paid hour. Change the pace from 20 to 16. That adds about 125 paid hours and $12,500 a month. Apply the change or restore the previous estimate with Undo.
-- **Showcase** enlarges the current cube or flat square. Swipe to turn the cube. Select a block to show its reading. **Controls** puts adjustments below the picture. **Save image** creates a PNG, with an optional question and axes.
+For GoDaddy Node Hosting, a human operator uploads the separate setup and ordinary source ZIPs built from the accepted revision, configures the receiving environment, and performs the installation and publication checks described in the [hosting guide](docs/hosted-sandbox.md#install-verify-and-recover). The receiving host's Node and MySQL configuration, deployment and rollback remain to be verified there. Physical-device and hosted checks remain open until observed in their receiving environments.
 
-Open **All areas** and pick several questions. The list stays open while the cube turns. On a phone, swipe through the cards or use the arrows. Try **Software delivery and change control → Review the result → Review results**. The reading stays pinned as you pass over **Replay a case**. Choose that block to examine an evaluation harness.
 
 ## Continue the work
 
-The [product plan](docs/decision-engine.md) covers the full catalog, rule builder, briefing and hosted sandbox. Start with the [decision catalog](https://github.com/driftframestudios/fractal-two-by-two/issues/2). To attach a React tool to the running scene, use [the production integration](docs/maintainer-runbook.md#attach-a-production-tool).
+The [product plan](docs/decision-engine.md) explains the decision journey and its supporting work. To attach a React tool to the running scene, use [the production integration](docs/maintainer-runbook.md#attach-a-production-tool).
 
 The [maintainer runbook](docs/maintainer-runbook.md#check-the-build) explains the Chrome check and how to get a checked preview from GitHub Actions.
 

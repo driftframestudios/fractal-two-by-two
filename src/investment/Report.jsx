@@ -62,7 +62,7 @@ export function Report({s,store}) {
     <Table caption={formats[format]+' · '+sectionNames[section]} headers={['Setting','Current value',format==='evidence'?'Evidence and standing':'Baseline or evidence']} rows={rowTable(sectionRows(report,format,section),format==='evidence')}/>
     {section==='evidence' && report.fieldEvidence && <FieldReading report={report} rows={false}/>}
     {format==='report' && section==='decision' && <Matrix report={report}/>}
-    {section==='evidence' && report.sources.map(src=><p key={src.url} className="iw-note"><a href={src.url} target="_blank" rel="noreferrer">{src.label} ↗</a> · {src.note}</p>)}
+    {section==='evidence' && report.sources.map(src=><p key={src.url} className="iw-note"><a href={src.url} target="_blank" rel="noreferrer">{src.label}</a> · {src.note}</p>)}
     <Group title="Handoff files and print" open>
       <p>{saved?'These files carry the frozen revision.':'These files capture the current accepted revision.'} JSON keeps editable assumptions alongside their rounded readings. The standalone HTML works offline.</p>
       <div className="iw-actions"><button type="button" onClick={()=>exportFile('json')}>Download JSON</button><button type="button" onClick={()=>exportFile('html')}>Download {formats[format]} HTML</button><button type="button" onClick={()=>printReport(report,format)}>Print {formats[format]}</button></div>

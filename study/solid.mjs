@@ -224,8 +224,15 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     if (key) [...rig.querySelectorAll('button')].find(b=>b.dataset.square===key || b.dataset.point===key)?.focus({preventScroll:true})
   }
   function burst(origin,reverse=false) {
-    if (withoutMotion() || flat()) return
+    if (withoutMotion()) return
     cancel()
+    if (flat()) {
+      play(pieces.filter(active).map(({el,pos:[x,y]})=>el.animate([
+        {transform:'perspective(800px) rotate'+(x===y?'X':'Y')+'('+((reverse?-1:1)*x*64)+'deg) scale(.9)'},
+        {transform:'none'}
+      ],{duration:310,easing:'cubic-bezier(.2,.7,.25,1)'})))
+      return
+    }
     const box = rig.getBoundingClientRect()
     const shiftX = origin?.width ? origin.x + origin.width/2 - box.x - box.width/2 : 0
     const shiftY = origin?.width ? origin.y + origin.height/2 - box.y - box.height/2 : 0

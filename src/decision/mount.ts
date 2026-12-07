@@ -34,7 +34,7 @@ const staticUI = `
   <p data-accepted aria-live="polite"></p>
   <label>Reading for <select data-role><option value="business">Business</option><option value="engineering">Engineering</option></select></label>
   <p data-reading></p>
-  <details data-architecture hidden><summary>Read the terminal architecture</summary><div></div></details>
+  <details data-architecture hidden><summary>Read the architecture</summary><div></div></details>
   <details data-share><summary>Share or reopen a decision</summary>
     <p>Share the selected square, its conditions and the route back to the earlier decision.</p>
     <ol data-trail aria-label="Decision route"></ol>

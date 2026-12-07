@@ -67,7 +67,7 @@ export function Brief({s,store}) {
     <Group title="Failure rate and review workload"><p>One set of test records can inform two decisions.</p>
       <Segment label="Test record reading" value={reading} onChange={setReading} options={[['rate','Failure rate'],['volume','Review workload']]}/>
       <p>{readings[reading][1]}</p><Table caption="SECOM test records · 2008" headers={['Observation window',reading==='rate'?'Share failed':'Failed tests','Failed / tested']} numeric={[1,2]} rows={periods.map(row=>[row.name,reading==='rate'?number(100*row.failed/row.tested)+'%':number(row.failed),number(row.failed)+' / '+number(row.tested)])}/>
-      <p className="iw-note">July covers part of the month. <a href={methods.workload.url} target="_blank" rel="noreferrer">{methods.workload.reference} ↗</a></p>
+      <p className="iw-note">July covers part of the month. <a href={methods.workload.url} target="_blank" rel="noreferrer">{methods.workload.reference}</a></p>
     </Group>
     <button type="button" className="iw-inline" onClick={()=>store.open('proposals')}>Prepare change work for this decision →</button>
   </>

@@ -84,7 +84,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
         <div class="implementation"></div>
         <div class="point-cost"></div>
         <div class="point-path">
-          <button type="button" data-dive class="primary">${labels.openCube} ↗</button>
+          <button type="button" data-dive class="primary">${labels.openCube}</button>
           <button type="button" data-inside></button>
         </div>
         <details><summary>${labels.detail}</summary><div></div></details>

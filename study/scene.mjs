@@ -169,7 +169,8 @@ get('.point-card').append(extraReading)
 function chooseRole(role) { state.role=role;accept({type:'role',role});refreshReadings() }
 const audienceViews=all('.audience-reading').map(host=>mountAudience(host,chooseRole))
 function refreshReadings() {
-  for (const update of audienceViews) update({area:state.area,face:current(),id:inspecting ?? selection(),role:state.role,work:state.work})
+  const example=walkthrough?.sample() && panel==='work'
+  for (const update of audienceViews) update({area:state.area,face:current(),id:inspecting ?? selection(),role:state.role,work:example ? draft:state.work})
 }
 pairs.querySelector('div').innerHTML = Object.entries(w.compareLabels).map(([id, label]) =>
   '<button type="button" data-pair="' + id + '">' + label + '</button>').join('')
@@ -434,6 +435,7 @@ function show(key,quiet=false) {
   for (const button of all('[data-do=work]')) button.setAttribute('aria-expanded',String(key === 'work'))
   if (key === 'work') fieldKeys.forEach(k => {get('[name=' + k + ']').value = Number.isFinite(draft[k]) ? draft[k] : ''})
   updateEstimate()
+  refreshReadings()
   if (quiet) return
   if (key) {
     get('[data-do=close]').focus({preventScroll:true})
@@ -524,6 +526,7 @@ function useExample() {
     if (p.outcome) state.selections[keyOf()]=p.outcome
   }
   detailView.close();draft={...p.work};draw()
+  if (panel==='work') show('work',true)
   exampleDraft=undefined;exampleRevision=scenarioStamp()
   box.querySelector('h2').textContent='Example applied'
   box.querySelector('p').textContent=current().prompt+' '+(estimate(state.work).reading || '')
@@ -707,9 +710,10 @@ root.addEventListener('keydown', e => {
     details.open = false
     details.querySelector('summary').focus()
   }
-  else if (drag) stopDrag()
+  else if (drag) {stopDrag(true);e.preventDefault()}
   else if (e.target.closest('.edge-station') && edgeChoices.escape()) e.preventDefault()
   else if (mainCube.abort() || detailView.abort()) e.preventDefault()
+  else if (panel==='work' && presenting) perform('work')
   else if (panel) show('')
   else if (presenting && root.classList.contains('show-reading')) perform('dismiss')
   else if (presenting) perform('exit')
@@ -720,6 +724,7 @@ get('form').addEventListener('input', e => {
   if (!fieldKeys.includes(e.target.name)) return
   draft[e.target.name] = e.target.valueAsNumber
   updateEstimate()
+  if (walkthrough?.sample()) refreshReadings()
 })
 get('form').addEventListener('submit', e => {
   e.preventDefault()
@@ -868,18 +873,26 @@ function openGuide() {
 }
 
 const grips = get('.grips')
-function stopDrag() {
+let canceledGrip
+function stopDrag(consumeClick=false) {
   const last = drag
+  if (last && consumeClick) canceledGrip=last.el
   drag = undefined
   root.classList.remove('dragging')
   if (last?.el.hasPointerCapture(last.id)) last.el.releasePointerCapture(last.id)
   mainCube.preview('y',0,0)
 }
 grips.addEventListener('pointerdown', e => {
+  canceledGrip=undefined
   if (drag || !e.isPrimary || e.button !== 0 || !e.target.matches('.grip')) return stopDrag()
   drag = {el:e.target, id:e.pointerId, x:e.clientX, y:e.clientY, delta:0}
   e.target.setPointerCapture(e.pointerId)
 })
+grips.addEventListener('click',e=>{
+  if (e.detail && canceledGrip===e.target.closest('.grip')) {
+    e.preventDefault();e.stopPropagation();canceledGrip=undefined
+  }
+},true)
 grips.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return
   const horizontal = ['left','right'].includes(drag.el.dataset.do)
@@ -901,9 +914,9 @@ grips.addEventListener('pointerup', e => {
   setTimeout(() => el.removeEventListener('click', suppress), 0)
   if (Math.abs(delta) > 32) turn(['left','right'].includes(el.dataset.do) ? (delta < 0 ? 'right' : 'left') : (delta < 0 ? 'down' : 'up'),angle)
 })
-for (const event of ['lostpointercapture','pointercancel']) grips.addEventListener(event, () => { if (drag) stopDrag() })
+for (const event of ['lostpointercapture','pointercancel']) grips.addEventListener(event, () => { if (drag) stopDrag(true) })
 showAreas(false,false)
-new ResizeObserver(() => { if (drag) stopDrag(); revealArea(); thread() }).observe(get('.field'))
+new ResizeObserver(() => { if (drag) stopDrag(true); revealArea(); thread() }).observe(get('.field'))
 let resizeFrame
 function keepFieldVisible() {
   cancelAnimationFrame(resizeFrame)
