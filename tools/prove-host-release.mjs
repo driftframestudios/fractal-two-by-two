@@ -192,7 +192,7 @@ async function dismissPendingLoad(page, scenario) {
   await page.unroute(endpoint)
 }
 
-async function keepNewerSaveRetry(page) {
+async function keepSaveRetry(page,{sameCommand}) {
   let first, second, finishFirst, interruptSecond
   const heldFirst = new Promise(resolve => {finishFirst = resolve})
   const heldSecond = new Promise(resolve => {interruptSecond = resolve})
@@ -210,19 +210,22 @@ async function keepNewerSaveRetry(page) {
       await heldFirst
       return route.fulfill(savedAt('saved',1))
     }
-    if (variables.expectedRevision === 0) {
+    if (!sameCommand && variables.expectedRevision === 0) {
       assert.deepEqual(variables,first)
       return route.fulfill(savedAt('replayed',1))
     }
     if (!second) {
       second = variables
-      assert.equal(second.expectedRevision,1)
-      assert.notEqual(second.commandId,first.commandId)
+      if (sameCommand) assert.deepEqual(second,first)
+      else {
+        assert.equal(second.expectedRevision,1)
+        assert.notEqual(second.commandId,first.commandId)
+      }
       await heldSecond
       return route.abort()
     }
-    assert.deepEqual(variables,second,'Retry preserves the second command and its scenario')
-    return route.fulfill(savedAt('saved',2))
+    assert.deepEqual(variables,second,'Retry preserves the interrupted command and its scenario')
+    return route.fulfill(sameCommand ? savedAt('replayed',1) : savedAt('saved',2))
   })
 
   await openStorage(page)
@@ -233,10 +236,13 @@ async function keepNewerSaveRetry(page) {
   const firstRequest = await original
   await closeStorage(page)
   await openStorage(page)
+  const revision = sameCommand ? 0 : 1
+  const next = page.waitForRequest(request => operations(request)?.variables?.expectedRevision === revision)
   await retry.click()
-  await page.getByRole('status').filter({hasText:'The earlier save succeeded.'}).waitFor()
-  const next = page.waitForRequest(request => operations(request)?.variables?.expectedRevision === 1)
-  await save.click()
+  if (!sameCommand) {
+    await page.getByRole('status').filter({hasText:'The earlier save succeeded.'}).waitFor()
+    await save.click()
+  }
   await next
   const received = page.waitForResponse(response => response.request() === firstRequest)
   finishFirst()
@@ -244,7 +250,9 @@ async function keepNewerSaveRetry(page) {
   interruptSecond()
   await page.getByRole('alert').filter({hasText:'The save result is uncertain.'}).waitFor()
   await retry.click()
-  await page.getByRole('status').filter({hasText:'Your decision was saved.'}).waitFor()
+  const confirmed = sameCommand ? 'The earlier save succeeded.' : 'Your decision was saved.'
+  await page.getByRole('status').filter({hasText:confirmed}).waitFor()
+  await closeStorage(page)
   await page.unroute(endpoint)
 }
 
@@ -292,7 +300,8 @@ try {
     await newcomer.getByRole('button',{name:'Back to Models'}).click()
     assert.equal(await newcomer.locator('.rig [data-square=group][aria-pressed=true]').getAttribute('data-square'),'group')
     await dismissPendingLoad(newcomer,decision.scenario)
-    await keepNewerSaveRetry(newcomer)
+    await keepSaveRetry(newcomer,{sameCommand:true})
+    await keepSaveRetry(newcomer,{sameCommand:false})
     await checkStaticEntry(browser,url)
   } finally {await browser.close()}
 

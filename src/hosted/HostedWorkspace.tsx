@@ -74,17 +74,17 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
     let current = true
     const pending = pendingSaves.get(store)
     void workspace('Status').then(result => {
-      if (!current) return
+      if (!current || mountedStore.current !== store) return
       if (pendingSaves.get(store) === pending && ['expired','none'].includes(result.kind)) pendingSaves.delete(store)
       setKnown(result)
       setNotice(messages[result.kind] ?? messages.unavailable)
       setProblem(result.kind === 'unavailable')
     }, () => {
-      if (!current) return
+      if (!current || mountedStore.current !== store) return
       setNotice(messages.unavailable)
       setProblem(true)
     }).finally(() => {
-      if (!current) return
+      if (!current || mountedStore.current !== store) return
       active.current = false
       setBusy(false)
     })
@@ -101,10 +101,10 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
     const pending = pendingSaves.get(store)
     try {
       const result = await workspace(operation,save)
-      // A late receipt can resolve its own command while a newer save still needs its retry.
+      // A dismissed panel cannot settle the retry owned by a later panel.
+      if (mountedStore.current !== store) return
       const current = pendingSaves.get(store)
       if (save && current?.commandId === save.commandId && result.kind !== 'unavailable') pendingSaves.delete(store)
-      if (mountedStore.current !== store) return
       if (!save && current === pending && ['expired','reset','none'].includes(result.kind)) pendingSaves.delete(store)
       if (result.kind !== 'unavailable' && result.kind !== 'invalid') setKnown(result)
       if (['stale','conflict'].includes(result.kind)) setNeedsLoad(true)
