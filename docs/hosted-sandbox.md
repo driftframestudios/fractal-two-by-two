@@ -1,6 +1,6 @@
 # GoDaddy visitor sandbox
 
-The hosted release gives each visitor an optional, browser-scoped scenario workspace for 24 hours from creation. The catalog and learning pages remain bundled and readable. The visitor can save an accepted scenario, reload it, compare against a baseline, and reset the workspace. The server can support the same API on any compatible Node/MySQL host. GoDaddy Airo Node.js hosting is the first receiving environment.
+Serve the public release at the root of `https://driftframestudio.com/`. Keep the [site identity and learning routes](research/site-identity.md) available independently of the database. The hosted release gives each visitor an optional, browser-scoped scenario workspace for 24 hours from creation. The catalog and learning pages remain bundled and readable. The visitor can save an accepted scenario, reload it, compare against a baseline, and reset the workspace. The server can support the same API on any compatible Node/MySQL host. GoDaddy Airo Node.js hosting is the first receiving environment.
 
 ## Ownership and protocol
 

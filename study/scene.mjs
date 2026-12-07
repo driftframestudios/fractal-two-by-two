@@ -1,3 +1,6 @@
+import {mountFocus} from './focus.mjs'
+import {methodText, shelfWords} from './methods.mjs'
+import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, credit, estimate, timeChange, words as w} from './copy.mjs'
 import {applyDesign} from './design.mjs'
@@ -53,6 +56,7 @@ root.innerHTML = `
     <svg class="thread" aria-hidden="true"><path/><circle r="3"/></svg>
     <aside><small></small><h3></h3><div class="conditions"></div><p></p><div class="next"></div></aside>
   </div>
+  <section class="closeup" hidden></section>
   <div class="bar">
     <div class="area-slot"></div>
     <nav class="navigator" aria-label="${w.area}">
@@ -66,13 +70,20 @@ root.innerHTML = `
   <div class="arrange">
     ${action('transpose', w.transpose)}
     <details class="pair-choices"><summary>${w.compareBy}</summary><div></div></details>
+    <details class="method-shelf"><summary>${shelfWords.heading}<span class="method-current"></span></summary>
+      <div class="method-layout">
+        <div class="method-index"><label>${shelfWords.search}<input type="search" class="method-filter"></label>
+          <div class="method-bank"></div><p class="empty-methods" hidden>${shelfWords.empty}</p></div>
+        <section class="method-reading"></section>
+      </div>
+    </details>
     <details class="comparison"><summary>${w.breakdown}</summary><div></div></details>
   </div>
   <nav class="directory" aria-label="${w.all}" hidden></nav>
   <button type="button" data-do="drawer" class="handle" aria-label="${w.controls}"><span></span></button>
   <section class="drawer" hidden>
     <div class="drawer-head"><h3></h3>${action('close', w.close)}</div>
-    <div class="presentation-tools"></div>
+    <div class="presentation-tools"></div><div class="presentation-route"></div>
     <form>
       <div class="inputs">${fieldKeys.map(key => `<div><label for="review-${key}">${w[key]}</label>
         <input id="review-${key}" type="number" min="${key === 'pace' ? 1 : 0}" step="1"
@@ -81,11 +92,23 @@ root.innerHTML = `
       <div class="result" aria-live="polite"></div>
       <div class="tools">${action('preset', w.trySlower)}${action('undo', w.undo)}${action('cancel', w.cancel)}
         <button type="submit" class="primary">${w.apply}</button></div>
+      <details class="rack-notes"><summary>${shelfWords.costBasis}</summary>${methodText('labor')}</details>
     </form>
     <article></article>
   </section>
   <div class="visually" role="status"></div>`
 
+const rack = mountRack(get('form'), w)
+const route = []
+const previousArea = () => route.at(-1)?.area || current().parent
+const detailView = mountFocus(root, w, choose, {
+  enter:() => perform('child'),
+  label:key => areas[key].label
+}, () => {
+  detailView.close()
+  draw()
+  activeTile().focus()
+})
 const pairs = get('.pair-choices')
 pairs.querySelector('div').innerHTML = Object.entries(w.compareLabels).map(([id, label]) =>
   '<button type="button" data-pair="' + id + '">' + label + '</button>').join('')
@@ -193,6 +216,7 @@ function draw() {
     }
   })
   turnPose()
+  detailView.update(view)
   updateEstimate()
   inspect()
 }
@@ -201,7 +225,7 @@ function inspect(id) {
   inspecting = id
   const [title, description, next] = choice() || [current().label, w.previewChoice]
   get('aside .conditions').textContent = selectedInfo()?.conditions || ''
-  const parent = current().parent
+  const parent = previousArea()
   get('aside small').textContent = choice() ? (id === undefined || id === selection() ? w.select : w.look) : w.area
   get('aside h3').textContent = title
   get('aside p').textContent = description
@@ -209,11 +233,13 @@ function inspect(id) {
     (parent ? action('parent',w.home(areas[parent].short)) : '') +
     (id !== undefined && id !== selection() ? action('select', w.use) : '')
   if (get('.next').innerHTML !== actions) get('.next').innerHTML = actions
+  const routeControls = get('.presentation-route')
+  if (routeControls.innerHTML !== actions) routeControls.innerHTML = actions
   requestAnimationFrame(thread)
 }
 
 function thread() {
-  if (presenting || get('.field').clientWidth < 760 || root.classList.contains('turning')) return
+  if (detailView.active() || presenting || get('.field').clientWidth < 760 || root.classList.contains('turning')) return
   const tile = get('.active [data-square="' + (inspecting ?? selection()) + '"]')
   get('.thread').toggleAttribute('hidden', !tile)
   if (!tile) return
@@ -226,7 +252,9 @@ function thread() {
 }
 
 let entrySide = 0
-function browse(key, side = 0) {
+function browse(key, side = 0, followingEdge = false) {
+  if (!followingEdge) route.length = 0
+  detailView.close()
   entrySide = side
   const home = areas[key].parent || key
   const target = homes.indexOf(home)
@@ -253,6 +281,7 @@ function turn(key) {
 }
 
 function updateEstimate() {
+  rack.refresh()
   const result = estimate(draft)
   for (const name of fieldKeys) {
     const input = get('[name=' + name + ']')
@@ -276,10 +305,12 @@ function updateEstimate() {
   const review = get('.active [data-square=review] .amount')
   if (review) {
     review.textContent = leading + w.perMonth(total)
+    detailView.setCost(review.textContent)
   }
 }
 
 function show(key) {
+  rack.endGesture()
   panel = key
   const guide = key === 'guide'
   get('.drawer').hidden = !key
@@ -325,7 +356,7 @@ function perform(key) {
   }
   if (key === 'areas') showAreas(directory.hidden)
   if (['left','right','up','down'].includes(key)) turn(key)
-  if (key === 'flat') { state.flat = !state.flat; draw() }
+  if (key === 'flat') { detailView.close(); state.flat = !state.flat; draw() }
   if (['rows','cols','transpose'].includes(key)) {
     const from = matrix()
     state.layouts[keyOf()] = rearrange(state.layouts[keyOf()], key)
@@ -348,14 +379,19 @@ function perform(key) {
   }
   if (key === 'select' && inspecting !== undefined) {
     choose(inspecting)
-    focusChoice()
   }
   if (key === 'child' || key === 'parent') {
-    const destination = key === 'parent' ? current().parent : choice()[2]
+    const destination = key === 'parent' ? previousArea() : choice()?.[2]
     if (destination) {
-      if (key === 'child') state.selections[keyOf()] = inspecting ?? selection()
+      let side = 0
+      if (key === 'child') {
+        state.selections[keyOf()] = inspecting ?? selection()
+        route.push({area:state.area, side:entrySide})
+      } else {
+        side = route.pop()?.side ?? 0
+      }
       const nested = current().parent || areas[destination].parent
-      browse(destination)
+      browse(destination,side,true)
       if (nested && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const motions = matrix().cells.map(c => {
           const tile = get('.active [data-square="' + c.id + '"]')
@@ -369,6 +405,7 @@ function perform(key) {
   }
   if (key === 'present' || key === 'exit') {
     if (!directory.hidden) showAreas(false)
+    detailView.close()
     presenting = key === 'present'
     if (presenting) { returnView = state.flat; state.flat = false }
     else state.flat = returnView
@@ -385,10 +422,16 @@ function perform(key) {
   if (key === 'undo' && prior) { state.work = prior; prior = undefined; draft = {...state.work}; show('work') }
 }
 
-function choose(id) {
+function choose(id, source) {
+  // Read the old geometry before hiding it. The new face and its parked peers own all interaction.
+  const pieces = Object.fromEntries(all('.active .tile').map(t => [t.dataset.square,t.getBoundingClientRect()]))
+  const start = source?.getBoundingClientRect() ?? pieces[id]
+  const colors = Object.fromEntries(Object.keys(current().choices).map((key,i) => [key,swatches[i]]))
+  const parked = detailView.active() ? null : pieces
+  detailView.close()
   state.selections[keyOf()] = id
   draw()
-  get('[role=status]').textContent = w.status(choice()[0],selectedInfo().conditions)
+  detailView.open(current(),matrix(),id,colors,start,parked)
 }
 
 root.addEventListener('click', e => {
@@ -398,6 +441,7 @@ root.addEventListener('click', e => {
     if (!root.classList.contains('turning') && !drag) browse(side.dataset.side)
   }
   else if (button?.dataset.pair) {
+    detailView.close()
     state.comparison = button.dataset.pair
     pairs.open = false
     draw()
@@ -441,10 +485,12 @@ root.addEventListener('keydown', e => {
   }
   else if (drag) stopDrag()
   else if (panel) show('')
+  else if (detailView.active()) detailView.escape()
   else if (presenting) perform('exit')
   else inspect()
 })
 get('form').addEventListener('input', e => {
+  if (!fieldKeys.includes(e.target.name)) return
   draft[e.target.name] = e.target.valueAsNumber
   updateEstimate()
 })

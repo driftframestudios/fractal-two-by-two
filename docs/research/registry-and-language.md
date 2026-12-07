@@ -22,13 +22,15 @@ Use sentence case in controls. **Business leadership** and **AI engineering** na
 
 | Candidate | What a first-time visitor is likely to recognize |
 | --- | --- |
+| **Adjustable 2×2** | A visitor can change the comparison. The page title supplies the AI context. |
+| **Flexible 2×2** | Familiar wording, with less indication of the action a visitor can take |
 | **Fractal 2×2** · *An AI decision workbench* | The repository identity and nested mechanism, with a descriptor for immediate orientation |
 | **AI Decision Cube** | The domain and the main interaction in a single phrase |
 | **AI Decision Workbench** | Comparison and planning, especially for an enterprise audience |
 | **Decision Layers** · *Explore AI architecture, risk and cost* | Progressive depth across cube, rule, and table views |
 | **From Risk to Cost** · *An AI decision workbench* | The business and engineering bridge, with a narrower first impression |
 
-Use **Fractal 2×2** with *An AI decision workbench* as the working display name. Test it alongside **AI Decision Cube** in an unprompted five-second read and a task-comprehension check. The name discussion leaves the repository coordinate available as a stable machine reference. Revisit the alternatives when the interactive slice can show its main job.
+Use **Adjustable 2×2** on the stage and **Adjustable 2×2 for AI decisions | Driftframe Studios** in the browser. The [site identity](site-identity.md) covers sharing and alternatives. The repository retains its existing name.
 
 ## Registry review and receiving routes
 

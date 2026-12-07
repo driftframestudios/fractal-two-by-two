@@ -1,0 +1,51 @@
+// Run from the repository root after changing the site record. Crawlers receive complete HTML.
+import {readFile, writeFile} from 'node:fs/promises'
+import {methods, methodText} from '../study/methods.mjs'
+import {site} from '../study/identity.mjs'
+
+const asset = name => new URL(name,site.origin).href
+const attr = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+for (const [file, page] of Object.entries(site.pages)) {
+  const url = asset(page.path)
+  const og = {
+    type:'website',site_name:site.studio,title:page.title,description:page.description,
+    url,image:asset(site.image),'image:type':'image/png','image:width':'1200',
+    'image:height':'630','image:alt':site.imageAlt
+  }
+  const twitter = {card:'summary_large_image',title:page.title,description:page.description,
+    image:og.image,'image:alt':og['image:alt']}
+  const head = [
+    '<!-- Site identity -->',
+    '<title>' + attr(page.title) + '</title>',
+    '<meta name="description" content="' + attr(page.description) + '">',
+    '<meta name="application-name" content="' + attr(site.title) + '">',
+    '<meta name="color-scheme" content="light dark">',
+    '<meta name="theme-color" content="#0a1120">',
+    '<link rel="canonical" href="' + attr(url) + '">',
+    '<link rel="describedby" href="llms.txt" type="text/plain">',
+    '<link rel="icon" href="icon-48.png" type="image/png" sizes="48x48">',
+    '<link rel="icon" href="icon.svg" type="image/svg+xml" sizes="any">',
+    '<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">',
+    ...Object.entries(og).map(([key,value]) => '<meta property="og:' + key + '" content="' + attr(value) + '">'),
+    ...Object.entries(twitter).map(([key,value]) => '<meta name="twitter:' + key + '" content="' + attr(value) + '">'),
+    '<!-- End site identity -->'
+  ].join('\n  ')
+  const target = new URL('../study/' + file,import.meta.url)
+  const html = await readFile(target,'utf8')
+  const section = /<!-- Site identity -->[\s\S]*?<!-- End site identity -->/
+  if (!section.test(html)) throw new Error('Restore the site identity markers in ' + file)
+  let output = html.replace(section,()=>head)
+  if (file === 'learn.html') {
+    const readings = /<!-- Method readings -->[\s\S]*?<!-- End method readings -->/
+    if (!readings.test(output)) throw new Error('Restore the method reading markers in ' + file)
+    const content = Object.keys(methods).map(id => {
+      const text = methodText(id,false).replace(/<h3>.*?<\/h3>/,'').replaceAll('h4>','h3>')
+      return '<details id="method-' + id + '"><summary>' + methods[id].name + '</summary>' + text + '</details>'
+    })
+    output = output.replace(readings,()=>['<!-- Method readings -->',...content,'<!-- End method readings -->'].join('\n    '))
+  }
+  await writeFile(target,output)
+}
+await writeFile(new URL('../study/llms.txt',import.meta.url),
+  '# ' + site.title + ' for AI decisions\n\n> ' + site.description + '\n\n- [Explore a decision](' + site.origin +
+  ')\n- [Matrix, review estimate and glossary](' + asset(site.pages['learn.html'].path) + ')\n')

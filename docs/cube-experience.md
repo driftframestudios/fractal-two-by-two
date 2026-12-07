@@ -25,6 +25,12 @@ We considered a second rotating bank of faces and a cube per audience. A rotatin
 
 Keep the [axis names and endpoint pairs](decision-axes.md) attached to the front decision. The axis text sits on a screen-aligned plane beside the projected edge. Use the settled corners to center the columns and rows. On a phone, give each dimension a wrapping button with the order and direction visible. Opening **Read the matrix** shows the same choice under native row and column headings. Follow the [interaction review](research/interaction-review.md) for text enlargement, labels and recovery.
 
+### Inside the selected square
+
+Leave a gap between the cube and each axis. On a wide display the study adds space outside the projected edge, using a 44-pixel outward center offset on the left and 20 pixels below the map. On compact displays the two controls start a separate row with a 24-pixel gap. The outline recedes at rest. Text, direction, focus and high-contrast boundaries stay visible.
+
+Select a square to zoom in. [Named blocks](research/inside-a-quadrant.md) unpack the work. Related parent choices separate to the side. See [zoom, expansion and return](research/zoom-and-return.md) for alternate transitions, physical pieces and measured points. **Back to cube** closes inspection. **Explore** enters a new decision where Back retraces the actual path. The [studio rack](research/studio-rack.md) adjusts the same review workload from either view.
+
 ## What moves
 
 | Action | Feedback during movement | What settles |
@@ -33,7 +39,7 @@ Keep the [axis names and endpoint pairs](decision-axes.md) attached to the front
 | Pull a row or column rail | A translucent arc shows the current dimension and neighboring compatible alternatives. The target stays still as the strip moves. | Releasing over a named alternative loads that pair’s authored outcomes. The native select offers the same choices. |
 | Choose **Swap rows** or **Swap columns** | The two strips exchange positions. In a flat view they fold and reopen. | Each outcome moves with its endpoint IDs. The selected outcome remains selected. |
 | Choose **Swap axes** | The off-diagonal squares trade places. The dimensions exchange edges. | The selected pair still describes the same choice. |
-| Hover, focus or tap a tile | A fine line connects the visible tile to its explanation. A tap selects it. | Its question, recommendation, consequence and next action remain available. Opening a child requires a separate action. |
+| Hover, focus or tap a tile | A fine line connects the visible tile to its explanation. A tap opens its named examples. | Its question, recommendation, consequence and next action remain available. Opening a child requires a separate action. |
 | Open a child | The chosen cubie lifts clear. Its small preview expands into a new 2×2×2. The surrounding pieces separate and dissolve. | The child’s own question and choices replace the parent. Returning reverses the path. |
 | Try a preset | A short sequence of turns assembles a preview. A before-and-after reading names the change. | Apply accepts the proposal. Undo restores the prior scenario. Cancel leaves the original in place. |
 
@@ -75,7 +81,7 @@ The [Studio reel](https://github.com/driftframestudios/human-ai-systems-exemplar
 
 The drawer includes the area picker, axes, examples, role, lens, cost, rule, summary, Guide, appearance and exit. Open to the last tool. Fit the cube above the drawer or use a compact summary while editing on a short screen. Show a draft amount on the chosen face with a **Preview** label. Apply updates the live cube once. Cancel restores the previous reading. Closing the drawer preserves unfinished inputs for the next opening. The presenter can keep the drawer closed while explaining the updated estimate. Everything visible in the shared tab is visible to the audience.
 
-For a call, start with **Review together**, change 20 reviews per paid hour to 16 and ask where the extra 125 hours might come from. Close the drawer. The same tile now shows about $62,500 per month. **Create briefing** freezes the accepted revision for a report. Further live edits leave that report intact.
+For a call, start with **Review together**, change 20 reviews per paid hour to 16 and ask where the extra 125 hours might come from. Choose **Apply**. The same tile now shows about $62,500 per month. **Create briefing** freezes the accepted revision for a report. Further live edits leave that report intact.
 
 ## Rules and return
 

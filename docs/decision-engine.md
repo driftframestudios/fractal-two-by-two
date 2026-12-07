@@ -6,6 +6,10 @@ Start with a question a team can use on a call. **If AI drafts the answer, who c
 
 The first implementation follows that choice into model strategy, offers a terminal architecture and returns to the point of departure. Business leadership and AI engineering can read the same case together. The [cube map](cube-experience.md) gives every decision area a home and a direct selector. The [interaction study](../study/index.html) explores turning, inspecting, estimating and presenting. The sections below describe the product to build.
 
+## One decision, several levels of detail
+
+A named block inside a quadrant answers “What would we actually do?” A second label names the technology behind that work. Keep the business consequence, engineering mechanism, simpler alternative, evidence and person responsible together. The [technical field guide](technical-field-guide.md) sets the depth for each surface, with [source and access examples](research/technical-coverage.md) and [a worked handoff](research/shared-decisions.md).
+
 ## Matrix and interaction
 
 A constraint has an ID, ordered endpoints and labels for each audience. Each supported pair maps every endpoint intersection to an authored outcome. Each outcome explains a recommendation, an alternative and the conditions that would change the choice. A preview shows the next decision or the responsibilities of a terminal architecture. A route to another area can bring a neighboring face forward. A child edge opens a nested decision.

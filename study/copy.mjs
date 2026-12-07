@@ -1,3 +1,4 @@
+import {site} from './identity.mjs'
 // Stable area keys keep a saved decision independent of its wording.
 export const credit = 'Created by Vikrant Varun Kudesia · Driftframe Studios. Developed with Codex.'
 
@@ -39,7 +40,7 @@ export const areas = {
     choices:{
       budget:['Set a budget', 'Limit the work each distinct request can start.'],
       share:['Share results', 'Reuse a stored answer within its access scope and freshness window.'],
-      coalesce:['Join live calls', 'Let matching requests in the same access scope wait for one operation already in progress.'],
+      coalesce:['Share live work', 'Let matching requests in the same access scope wait for one operation already in progress.'],
       protect:['Protect capacity', 'Set per-group limits so a surge in parallel work leaves capacity for other groups.', 'access']
     }
   },
@@ -163,19 +164,25 @@ export const words = {
   compare: 'Review time', same: 'Review hours stay the same.',
   moreTime: (hours, direction) => hours + (direction > 0 ? ' more' : ' fewer') + (hours === '1' ? ' paid hour' : ' paid hours') + ' a month',
   jump: 'Jump to an area', source: 'Kindlight practitioner examples',
-  product: 'Fractal 2×2', area: 'Decision area', select: 'Selected', look: 'Inspecting',
+  product: site.title, area: 'Decision area', select: 'Selected', look: 'Inspecting',
   turn: ['Show the face on the left', 'Show the face on the right', 'Show the top face', 'Show the bottom face'],
   guide: 'Guide', present: 'Present', exit: 'Exit presentation', controls: 'Controls',
   close: 'Close', undo: 'Undo',
   rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
   modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
   guideTitle: 'Explore a decision',
-  guideBody: 'Choose a square to see what that option involves. Drag a round grip or use its arrow to bring another question forward.',
+  guideBody: 'Choose a square to bring its examples forward. Select a named block to see the work involved. Switch to Technologies to see how it works. Back returns to the same square.',
   guideTask: 'In the example, 10,000 reviews take 500 paid hours at 20 per hour. At 16 per hour, who could cover the extra 125 hours?',
   learn: 'Learning & developer docs', about: 'How the study works',
   glossary: 'A decision area is a question on the cube. A constraint narrows the choices. Throughput is the work completed in a given time.',
   method: 'The study uses CSS 3D transforms and native buttons. The review estimate divides monthly reviews by reviews per paid hour, then multiplies those hours by the hourly cost.',
   work: 'Human work', sample: 'Monthly review estimate', apply: 'Apply', cancel: 'Cancel',
+  rack:'Review controls', previousControl:'Previous control', nextControl:'Next control',
+  rateStep:n => '$' + n + ' steps', paceStep:n => n === 1 ? '1 at a time' : 'Steps of ' + n,
+  hourlyRate:n => '$' + n.toLocaleString('en-US') + ' per paid hour',
+  hourlyPace:n => n.toLocaleString('en-US') + (n === 1 ? ' review' : ' reviews') + ' per paid hour',
+  monthlyReviews:n => n.toLocaleString('en-US') + (n === 1 ? ' review' : ' reviews') + ' per month',
+  fader:'Adjust monthly volume',
   rate: 'Cost per paid hour ($)', pace: 'Reviews per paid hour', monthly: 'Reviews per month',
   preview: 'Preview', needPace: 'Enter at least one review per paid hour as a whole number.',
   needAmount: 'Enter zero or a positive whole number.', small: 'Under $1', smallTime: 'Under 1 hour',

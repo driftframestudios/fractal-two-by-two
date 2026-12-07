@@ -1,4 +1,4 @@
-# Working on Fractal 2×2
+# Working on Adjustable 2×2
 
 Build a portfolio experience that helps people decide where AI fits, what needs human review and what a change might cost. A visitor should be able to turn the cube on a shared screen, explain a choice and recover their place. Start with the [visitor journey](docs/decision-engine.md) and the issue that owns the change. The [implementation sequence](docs/backlog.md) links the active GitHub issues. Source and working examples describe current behavior.
 
@@ -13,7 +13,9 @@ Build a portfolio experience that helps people decide where AI fits, what needs 
 
 Use everyday adult-to-adult language. Name the action, the consequence and any assumption that could change the decision. Explain technical terms accurately where they matter. Keep a necessary qualification beside its claim and let it do its job once. Apply the same judgment to copy, comments, error messages, descriptions, issues and reviews. A code comment explains why a decision matters. A label helps someone choose. Read each in its actual setting.
 
-Edit [shared copy](study/copy.mjs) and [spacing and colors](study/design.mjs) at their source. Keep identifiers stable as wording changes. Show the shared creation credit once in the Guide and once on the learning page. Keep issue bodies self-contained with repository examples, contract paths and related issues. Background material stays with its original owner.
+Edit [shared copy](study/copy.mjs), [technical readings](study/methods.mjs), [site identity](study/identity.mjs) and [spacing and colors](study/design.mjs) at their source. Keep identifiers stable as wording changes. Show the shared creation credit once in the Guide and once on the learning page. Keep issue bodies self-contained with repository examples, contract paths and related issues. Background material stays with its original owner.
+
+Run `node tools/prepare-identity.mjs` after changing shared readings or metadata. The [identity guide](docs/research/site-identity.md) covers icon and preview rendering. Keep examples tied to outcomes, preserve the incoming path and use a visible name on each detail block. Report which comparison or action a test protects. A tally of controls, strings or files gives weak evidence for those claims.
 
 ## Submit one reviewable outcome
 

@@ -1,0 +1,6 @@
+# Adjustable 2×2 for AI decisions
+
+> Turn the cube to explore where AI fits, who checks the work and what a change could cost.
+
+- [Explore a decision](https://driftframestudio.com/)
+- [Matrix, review estimate and glossary](https://driftframestudio.com/learn.html)

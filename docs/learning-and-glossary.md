@@ -1,5 +1,7 @@
 # Learning and developer documentation
 
+The [technical field guide](technical-field-guide.md) connects each control to the decision behind it. The [static learning page](../study/learn.html) includes the same method readings as the interactive inspector.
+
 The built site serves independent HTML at `/docs/`, with real child pages for its glossary, example decisions, model contracts, responsive controls, technology, hosting and verification. Both the interactive shell and the optional Guide link to **Learning & developer docs**. For the no-script page, a head `<noscript>` style hides the loader and app container. A body `<noscript>` renders one `main` with the product name, the question the visitor can explore, the example-data standing, and the same docs link. Ordinary module startup retains its own retry path. Verify JS-disabled app entry and a direct docs URL against the built app, including the receiving base path, titles, landmarks and link focus.
 
 ## Guide sequence
