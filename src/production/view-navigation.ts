@@ -14,7 +14,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
   const doc=root.ownerDocument,win=doc.defaultView!
   const location=()=>new URL(win.location.href)
   let applying=false, previousTool:string|null=null, toolOpener:HTMLElement|undefined
-  let demoOpener:HTMLElement|undefined, localDemoURL=''
+  let demoOpener:HTMLElement|undefined
   const announce=doc.createElement('p')
   announce.className='view-route-notice';announce.setAttribute('role','status');announce.hidden=true;root.after(announce)
   const note=(message?:string)=>{announce.textContent=message??'';announce.hidden=!message}
@@ -91,8 +91,11 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     if(current.search===url.search)return
     note()
     try {
-      win.history[replace?'replaceState':'pushState'](win.history.state,'',url.href)
-      if(route.demo && opener && !replace)localDemoURL=url.href
+      // An identical pasted link can be a new entry. Only our own push has a reading directly behind it.
+      const state={...win.history.state}
+      if (route.demo && opener && !replace) state.adjustableDemo=true
+      else delete state.adjustableDemo
+      win.history[replace?'replaceState':'pushState'](state,'',url.href)
     } catch {note('The browser kept the previous address. Open Rules and sharing to save your decision.')}
     apply(route,opener)
   }
@@ -174,7 +177,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
       if(now.demo) {
         if(v.guide===null) {
           // Back returns to the mounted reading. A fresh link can open the same reading here.
-          if(demoOpener?.isConnected && localDemoURL===win.location.href)win.history.back()
+          if(demoOpener?.isConnected && win.history.state?.adjustableDemo===true)win.history.back()
           else navigate({...now,demo:undefined},undefined,true)
         }
         return
