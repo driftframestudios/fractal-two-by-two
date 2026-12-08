@@ -9,7 +9,7 @@ export default function InvestmentPanel() {
     let restoring=false,last=store.getSnapshot().panel
     const receive=()=>{
       const route=currentView()
-      if(route.view!=='cost')return
+      if(route.view!=='cost' || route.demo)return
       const pane=costPanes.find(p=>p===route.pane)??null
       if(store.getSnapshot().panel===pane)return
       restoring=true
@@ -23,5 +23,11 @@ export default function InvestmentPanel() {
     })
     return ()=>{stopRoute();stopStore();if(store.getSnapshot().panel)store.close()}
   },[store])
-  return <InvestmentWorkbench store={store}/>
+  return <>
+    <InvestmentWorkbench store={store}/>
+    <div className="work-example">
+      <span>How does a slower review pace affect staffing? · Example with AI replies</span>
+      <button type="button" data-show-cube="" onClick={e=>requestView({...currentView(),pane:undefined,demo:'work'},e.currentTarget)}>Show on cube</button>
+    </div>
+  </>
 }

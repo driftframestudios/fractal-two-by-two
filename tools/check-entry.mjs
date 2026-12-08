@@ -81,7 +81,7 @@ export async function checkStaticEntry(browser, url) {
     const footer = scriptsOff.getByRole('contentinfo')
     const relatedSites = () => footer.getByRole('navigation',{name:'Related sites'})
       .locator('a[data-offsite]').evaluateAll(links => links.map(link => link.href))
-    const destinations = ['https://vik.guru/','https://kindlight.systems/','https://schemas.radiantnull.com/','https://github.com/']
+    const destinations = ['https://vik.guru/','https://kindlight.systems/','https://schemas.radiantnull.com/','https://github.com/driftframestudios']
     assert.deepEqual(await relatedSites(),destinations)
     const credit = await footer.locator('span').allTextContents()
     await footer.getByRole('link',{name:'Learning and developer notes'}).click()

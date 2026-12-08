@@ -83,4 +83,4 @@
 }
 .engineering-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--s12);margin-top:var(--s12)}
 .engineering-actions span {margin:0}
-#production-tools .field-guide .engineering-actions button {background:var(--ink);color:var(--stage);font-weight:650}
+#production-tools .field-guide .engineering-actions [data-show-cube] {background:var(--ink);color:var(--stage);font-weight:650}

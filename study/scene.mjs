@@ -1,6 +1,6 @@
 import {readingLine} from './reading-line.mjs'
 import {saveSnapshot} from './snapshot.mjs'
-import {mountSolid, sliceControls, turnReadings} from './solid.mjs'
+import {mountSolid, sliceControls, sliceTurn, turnReadings} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
 import {examplesFor,methodText, shelfWords, outcomeReading, activityKey} from './methods.mjs'
 import {guideTopic} from './field-location.mjs'
@@ -33,11 +33,11 @@ function accept(command) {
 }
 let draft = {...state.work}
 let allReviews
-let walkthrough, guideLoading, guideOpener, guideAttempt = 0, requestedQuestion = ''
+let walkthrough, guideLoading, guideOpener, guideAttempt = 0, requestedQuestion = '', requestedDemo, sampleUnit
 let workUnit, setupIdentity
 const localEdits = new Map()
 const unitKey = snapshot => snapshot.setup ? snapshot.setup.example+'/'+snapshot.setup.variant : 'workspace'
-const activeUnit = () => walkthrough?.sample() ? undefined : workUnit
+const activeUnit = () => walkthrough?.sample() ? sampleUnit : workUnit
 const workLabels = new Proxy(w,{get(target,key) {
   const unit=activeUnit()
   if (!unit) return target[key]
@@ -446,7 +446,8 @@ function browse(key, side = 0, followingEdge = false, motion) {
       : {axis:'y',sign:(target-from+4)%4===3 ? 1 : -1,half:Math.abs(target-from)===2}
   }
   if (!turn && !followingEdge && previous!==key) turn={axis:'y',sign:areas[key].parent ? -1 : 1}
-  draw(turn)
+  // Guide turns use the same face projection as a button turn on touch screens.
+  draw(turn && walkthrough?.sample() ? {...turn,byButton:true} : turn)
   if (!followingEdge) accept({type:'browse',area:key})
   get('[role=status]').textContent = w.areaChanged(current().label)
 }
@@ -728,7 +729,7 @@ function perform(key) {
     else if (walkthrough) walkthrough.close()
     else closeGuideLoading()
   }
-  if (key === 'retry-guide') openGuide()
+  if (key === 'retry-guide') openGuide(requestedQuestion,requestedDemo)
   if (key === 'close-guide-loading') closeGuideLoading()
   if (key === 'work') {
     lastTool = key
@@ -844,8 +845,9 @@ get('form').addEventListener('submit', e => {
   get('[role=status]').textContent = estimate(state.work,activeUnit()).reading
 })
 
-const demoAreas = {openAreas:'use',models:'model',data:'data',grounding:'retrieval'}
-const demoArea = step=>demoAreas[step.id] || (step.tour.id==='release' ? 'delivery':'use')
+const demoAreas = {openAreas:'use',models:'model',slice:'model',restoreSlice:'model',data:'data',grounding:'retrieval'}
+const demoArea = step=>step.area || demoAreas[step.id] || (step.tour.id==='release' ? 'delivery':'use')
+const demoChoice = {model:'reserve',data:'combine',retrieval:'cite',delivery:'reviewChange'}
 const usesRack = step=>step.tour.id==='work' && step.id!=='basis'
 function replaceTurns(turns) {
   for (const id of Object.keys(labelTurns)) delete labelTurns[id]
@@ -863,6 +865,7 @@ function keepSetup() {
 }
 
 function returnSetup(saved) {
+  sampleUnit=undefined
   restoring=true
   try {
   detailView.close()
@@ -899,6 +902,7 @@ function demonstrate(step) {
   const zoom=step.tour.id==='release' && step.id!=='delivery'
   const here=state.area===target && selection()==='reviewChange' && detailView.active()
   const priorArea=state.area
+  const turned=priorArea==='model' && Boolean(labelTurns.model?.call?.[0])
   const mode=state.mode
   presenting=false
   hideReading()
@@ -906,13 +910,31 @@ function demonstrate(step) {
   for(const pane of all('.arrange > details')) pane.open=false
   Object.assign(state,structuredClone(initial),{area:priorArea,mode,role:step.id==='estimate'?'business':'engineering'})
   paths={}
+  sampleUnit=step.unit
+  if (step.turn) {
+    state.work={...step.work}
+    if(target==='use')state.comparison=step.turn.pair
+    state.selections[step.turn.pair]=step.turn.outcome
+  } else if (demoChoice[target]) state.selections[target]=demoChoice[target]
   draft={...state.work}
   prior=undefined
   replaceTurns({})
   mainCube.explode(false,false)
   showAreas(step.tour.id==='areas',false)
   if (!zoom || !here || step.id==='review' || detailView.capture()?.split || detailView.capture()?.layer) {
-    browse(target)
+    if (step.id==='slice' || step.id==='restoreSlice') {
+      const reveal=step.id==='slice'
+      const move={...sliceTurn('top',reveal?1:-1),byButton:true}
+      const ids=project(areas.model).cells.map(c=>c.id)
+      const shifted=turnReadings(ids,{},sliceTurn('top'))
+      // A direct seek can enter on either side of the turn. Start from the matching face.
+      if(priorArea!=='model' || turned===reveal) {
+        if(!reveal)labelTurns.model=shifted
+        browse('model',0,true)
+      }
+      labelTurns.model=reveal?shifted:{}
+      browse('model',0,false,move)
+    } else browse(target)
     if(zoom) choose('reviewChange')
   } else state.selections.delivery='reviewChange'
   if (zoom) detailView.showExample(step.id)
@@ -927,6 +949,8 @@ function demonstrate(step) {
 
 function demoReady(step) {
   if (state.area!==demoArea(step)) return false
+  if (step.turn) return keyOf()===step.turn.pair && selection()===step.turn.outcome
+  if (step.id==='slice' || step.id==='restoreSlice') return selection()==='reserve' && Boolean(labelTurns.model?.reserve?.[0])===(step.id==='slice')
   if (step.tour.id==='areas') return !directory.hidden && get('.area-list [aria-current=true]')?.dataset.destination===state.area
   if (usesRack(step)) return panel==='work' && draft.pace===(step.id==='rack' ? 20 : 16)
   if (step.tour.id!=='release' || step.id==='delivery') return !detailView.active()
@@ -953,9 +977,15 @@ function closeGuideLoading() {
   return true
 }
 
-function openGuide(question = '') {
+function startGuide() {
+  if (requestedDemo) return walkthrough.openDemo(requestedDemo)
+  return requestedQuestion ? walkthrough.openQuestion(requestedQuestion) : walkthrough.open()
+}
+
+function openGuide(question = '',demo) {
   requestedQuestion=question
-  if (walkthrough) return question?walkthrough.openQuestion(question):walkthrough.open()
+  requestedDemo=demo
+  if (walkthrough) return startGuide()
   if (guideHost.hidden) guideOpener = guideButtons.find(button => button.getClientRects().length)
   showGuideLoading(true)
   if (guideLoading) return
@@ -971,7 +1001,7 @@ function openGuide(question = '') {
     const open = !guideHost.hidden
     showGuideLoading(false)
     walkthrough = mountGuide(root, {capture:keepSetup,restore:returnSetup,receive:demonstrate,matches:demoReady,propose:proposeExample})
-    if (open) requestedQuestion?walkthrough.openQuestion(requestedQuestion):walkthrough.open()
+    if (open) startGuide()
   }).catch(() => {
     guideHost.innerHTML = `<div class="invitation">
       <p role="alert">${w.guideUnavailable}</p>
@@ -1125,6 +1155,18 @@ export const decisionScene = {
     const outcome=selection()
     if(method && (!outcome || !examplesFor(current(),outcome)?.some(row=>row[2]===method)))return null
     return {topic:guideTopic(state.area,outcome,method),...(method?{method}:{})}
+  },
+  showDemo(request) {
+    if (request) {
+      openGuide('',request)
+      if(!walkthrough) {
+        get('.guide-shell [data-do=close-guide-loading]')?.focus({preventScroll:true})
+        root.scrollIntoView({block:'start'})
+      }
+    } else if (!guideHost.hidden) {
+      if (walkthrough) walkthrough.close()
+      else closeGuideLoading()
+    }
   },
   visibleView() {
     return {presenting,projection:state.projection,matrix:get('.comparison').open,choice:detailView.reading(),

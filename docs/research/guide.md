@@ -1,6 +1,6 @@
 # A Guide visitors can interrupt
 
-Someone sharing the cube on a call wants to answer a question, pause on the evidence and get back to an unfinished decision. Offer **Guide** beside the working cube. Opening it leaves the current decision in place. On a phone, choose **Watch walkthrough** or open **Questions** for a specific example. Movement starts when the visitor chooses to play. Keep the learning link beside the Guide questions. The Workspace and learning page footers carry the creation credit.
+Someone sharing the cube on a call wants to answer a question, pause on the evidence and get back to an unfinished decision. Offer **Guide** beside the working cube. Opening it leaves the current decision in place. On a phone, choose **Watch walkthrough** or open **Questions** for a specific example. Choose a question to move one step at a time or play the sequence. Keep the learning link beside the Guide questions. The Workspace and learning page footers carry the creation credit.
 
 ## Following the cube on a phone
 
@@ -41,13 +41,22 @@ The source evolved through a [compact playback strip](https://github.com/driftfr
 Begin with a custom pace and a selected child. Seek directly to the sample estimate, hide the tab, return and change the pace yourself. Wait past the old deadline. The edit should remain visible. Return to the original setup and confirm the earlier pace and route are still there. This targets the same failure as the [source Guide checks](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/tests/guided-exploration.test.mjs) for late callbacks and lost reading time, with an outcome someone on a call can recognize.
 
 
-## Other ways to guide a decision
+## Following a decision on the cube
+
+Choose **Try a row turn**. The [camera](../../study/guide-camera.mjs) moves closer and frames both squares on the top row. Select either square or **Turn**. The camera tips back as the pieces rotate. **Reserve capacity** becomes **Plan peak load**. **Turn back** reveals the original label with the same choice checked. In the release example the spotlight follows **Review the result** into **Inspect the run**. Keyboard activation and tapping perform the same action. A different choice hands control to the visitor.
+
+**Show on cube** in the Engineering guide or scenario preview builds a [path](../../study/guide-demo.mjs) from the selected policy. In Freight operations, both policies combine records and filter candidates. Updating dispatch sends exceptions to a person. Releasing payment requires a person to approve every match. Jump between the decisions with the small 2×2s. Their check marks identify the selected squares and the underline marks the current step. The example in Cost and funding uses a separate workload of AI replies.
+
+The spotlight sits inside the target so it follows the face during a turn and passes taps through to the control. The [reading clock](../../study/guide.mjs) waits for the scene’s [finite animations](https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations) and fonts. A new request retires the previous camera movement. **Pause** keeps the current cue. **Replay step** repeats the camera move. With [reduced motion](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html), the corners appear immediately and the visitor advances each step. A shared demonstration also waits for input. The [view link](../view-links.md) identifies the policy and starting page.
+
+## Options for a future iteration
 
 | Approach | When it would help | What to check |
 | --- | --- | --- |
-| Highlight a live control | Show which arrow moves the whole cube and which turns a slice. | Keep the label and tap target clear while the cue moves. |
-| Let a visitor perform each step | Ask someone to select **Inspect the run**, then explain what their choice revealed. | Accept equivalent keyboard and touch actions. Offer **Show me** and **Skip** when someone wants to watch. |
-| Pair a reading with a saved example | Put a **Show on cube** link beside a specific method or cost assumption. | Return to the person’s original reading and draft when they finish. |
+| Compare two policies | Keep the common steps still. Turn the one decision that changes, then show the difference in paid hours and three-month funding. | Apply the same workload to both policies. Let the visitor trace the difference back to the changed assumption. |
+| Ask who should act | Before revealing the payment policy, let a visitor choose who authorizes a match. | Explain what evidence that person needs and when a different answer would fit. |
+| Share a presentation chapter | Let someone open a discussion at a specific decision with its evidence visible. | Open paused at that step and keep private drafts local. |
+| Follow a technical method | Link a reading about retrieval to the exact search method and its check. | Compare the eligible records and the cutoff with the measure on screen. |
 | Offer spoken guidance | Let someone follow a turn while looking at the face labels. | Keep captions and manual progress available. Start audio only on request. |
 
 ## What the prototype demonstrated

@@ -1,0 +1,84 @@
+/* The same camera projects resting planes and turning pieces. A closer, more head-on view enlarges the words. */
+@property --guide-travel { syntax:"<number>"; initial-value:0; inherits:false }
+@media (prefers-reduced-motion:no-preference) {
+  #decision-stage .solid[data-guide-shot]:not(.steering) {
+    --push:.135; --pan-x:0%; --pan-y:0%;
+    --heading:calc(var(--yaw) * (1 - .54 * var(--guide-travel)));
+    --pitch:calc(var(--tilt) * (1 - .56 * var(--guide-travel)));
+    --camera:rotateX(var(--pitch)) rotateY(var(--heading)) scale3d(var(--scale),var(--scale),var(--scale));
+    translate:calc(var(--pan-x) * var(--guide-travel)) calc(var(--pan-y) * var(--guide-travel));
+    scale:calc(1 + var(--push) * var(--guide-travel));
+    &[data-guide-shot="0"], &[data-guide-shot="2"] { --pan-x:3.5% }
+    &[data-guide-shot="1"], &[data-guide-shot="3"] { --pan-x:-3.5% }
+    &[data-guide-shot="0"], &[data-guide-shot="1"], &[data-guide-shot=row] { --pan-y:2% }
+    &[data-guide-shot="2"], &[data-guide-shot="3"] { --pan-y:-2% }
+    &[data-guide-shot=area] { --push:.095 }
+    &[data-guide-shot=tip] {
+      --push:-.04;
+      --pitch:calc(var(--tilt) - 6deg * var(--guide-travel));
+    }
+    &.method-panel {
+      --push:.055; --pan-y:0%;
+      --depth-x:tan(var(--heading)); --depth-y:calc(-1 * tan(var(--pitch)) / cos(var(--heading)));
+    }
+  }
+  #decision-stage .guide-frame.arrive { animation:guide-frame-in 440ms cubic-bezier(.16,.76,.32,1.12) }
+  @keyframes guide-frame-in {
+    from { opacity:.2; scale:1.07 }
+    68% { opacity:1; scale:.985 }
+    to { scale:1 }
+  }
+}
+
+/* WebKit can paint the back of a solid over the incoming labels. On a whole turn, only the
+   outer planes facing the viewer contribute. A slice still exposes its real inner surfaces. */
+@supports (opacity:sign(cos(0deg))) {
+  #decision-stage .solid[data-guide-shot][data-button-turn]:not([data-guide-shot=tip]) {
+    .plane.inside { visibility:hidden }
+    &[data-button-turn=y] {
+      .cubie { --facing:calc(var(--turn-angle) + var(--heading)) }
+      .bottom { visibility:hidden }
+      .left  { opacity:sign(sin(var(--facing))) }
+      .right { opacity:sign(sin(-1 * var(--facing))) }
+    }
+    &[data-button-turn=x] {
+      .cubie { --facing:calc(var(--turn-angle) + atan2(sin(var(--pitch)),cos(var(--pitch)) * cos(var(--heading)))) }
+      .left { visibility:hidden }
+      .bottom { opacity:sign(sin(var(--facing))) }
+      .top { opacity:sign(sin(-1 * var(--facing))) }
+    }
+    .front { opacity:sign(cos(var(--facing))) }
+    .back { opacity:sign(-1 * cos(var(--facing))) }
+  }
+}
+
+/* Open corners show where to look. The existing check and focus ring keep their own meanings. */
+#decision-stage :is(.directory-step,.result,[data-do=preset])[data-guide-cue] { position:relative }
+#decision-stage [data-guide-cue] > .guide-frame {
+  position:absolute; inset:2px; z-index:2; pointer-events:none; user-select:none;
+  --stroke:clamp(3px,.36cqi,5px); --arm:clamp(14px,2cqi,26px);
+  --mark:var(--on-dark); --line-paint:linear-gradient(var(--mark) 0 0);
+  filter:drop-shadow(0 0 1px var(--on-light)) drop-shadow(0 1px 0 var(--on-light));
+}
+#decision-stage .guide-frame::before, #decision-stage .guide-frame::after {
+  content:""; position:absolute; inset-block:0; width:var(--arm);
+  background:
+    var(--line-paint) top left / 100% var(--stroke) no-repeat,
+    var(--line-paint) top left / var(--stroke) var(--arm) no-repeat,
+    var(--line-paint) bottom left / 100% var(--stroke) no-repeat,
+    var(--line-paint) bottom left / var(--stroke) var(--arm) no-repeat,
+    linear-gradient(var(--gold) 50%,var(--coral) 50%) center left / var(--stroke) 24% no-repeat;
+}
+#decision-stage .guide-frame::before { left:0 }
+#decision-stage .guide-frame::after { right:0; transform:rotate(180deg) }
+#decision-stage [data-guide-cue=left] > .guide-frame::after,
+#decision-stage [data-guide-cue=right] > .guide-frame::before { content:none }
+#decision-stage :is(.directory-step,.area-list button,[data-do=preset])[data-guide-cue] > .guide-frame { inset:-3px; --arm:13px }
+#decision-stage :is(.directory-step,.area-list button,.result,[data-do=preset])[data-guide-cue] > .guide-frame { --mark:var(--ink) }
+#decision-stage .directory-step[data-guide-cue] > .guide-frame { inset:-4px }
+#decision-stage .result[data-guide-cue] > .guide-frame { inset:var(--s4) calc(-1 * var(--s8)) }
+#decision-stage [data-guide-cue=pace] #review-pace { box-shadow:0 0 0 3px var(--on-dark),0 0 0 5px var(--on-light) }
+@media (forced-colors:active) {
+  #decision-stage [data-guide-cue] > .guide-frame { filter:none; outline:3px dashed Highlight; outline-offset:-2px }
+  #decision-stage [data-guide-cue=pace] #review-pace { outline:3px solid Highlight }
+}

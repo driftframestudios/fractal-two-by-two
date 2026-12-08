@@ -1,12 +1,22 @@
 import {guideWords as g, tours} from './guide-words.mjs'
 import {words} from './copy.mjs'
+import {mountCamera} from './guide-camera.mjs'
+import {demonstration} from './guide-demo.mjs'
 
-const scenes = tours.flatMap(tour=>tour.steps.map(step=>({...step,tour})))
-const firstScene = id => scenes.findIndex(step=>step.tour.id===id)
-const readingTime = step => step.id==='estimate' ? 11000 : 8500
+const chapters = tour=>tour.steps.map(step=>({...step,tour}))
+const walkthrough = tours.flatMap(chapters)
+const firstScene = id => walkthrough.findIndex(step=>step.tour.id===id)
+const readingTime = step => step.id==='estimate' ? 11000 : step.turn ? 9500 : 8500
 
 export function mountGuide(root, {capture, restore, receive, matches, propose}) {
   const host = root.querySelector('.guide-shell')
+  const camera=mountCamera(root)
+  let scenes=walkthrough, demo
+  const path=root.ownerDocument.createElement('nav')
+  path.className='guide-path'
+  path.setAttribute('aria-label',g.path)
+  path.hidden=true
+  root.querySelector('.scene-book').after(path)
   const find = selector => host.querySelector(selector)
   const control = (id,label,style='') => '<button type="button" data-guide="'+id+'" class="'+style+'">'+label+'</button>'
   const disclosure = (id,label,region) =>
@@ -27,6 +37,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
       <div id="guide-topics">
         <p>${g.introduction}</p>
         <nav aria-label="${g.questions}">${tours.map(t=>control(t.id,t.question)).join('')}</nav>
+        <div class="guide-practice">${control('practice',g.practice)}</div>
         <details><summary>${g.move}</summary><p>${words.guideBody}</p><p>${words.axisHelp}</p></details>
         <div class="guide-links"><a href="learn.html" target="_blank" rel="noopener">${words.learn}</a>
           <a href="https://kindlight.systems/practitioner-probes" target="_blank" rel="noopener noreferrer">${words.source}</a></div>
@@ -45,7 +56,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
         </div>
         <div class="reading-track" aria-hidden="true"><i></i></div>
         <div id="guide-options">
-          <div class="guide-extra">${control('take',g.continueHere)}${control('questions',g.select)}</div>
+          <div class="guide-extra">${control('take',g.continueHere)}${control('questions',g.select)}${control('replay',g.replayStep)}</div>
           <label class="guide-seek"><span>${g.playhead}</span><output></output>
             <input type="range" min="1" max="${scenes.length}" step="1" value="1" aria-label="${g.playhead}">
           </label>
@@ -77,13 +88,23 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   function render() {
     const step=currentStep()
     const progressLabel=g.progress(index+1,scenes.length)
+    scrub.max=String(scenes.length)
     scrub.value=String(index+1)
     scrub.setAttribute('aria-valuetext',progressLabel+' · '+step.title)
     find('output').textContent=progressLabel
     find('.guide-position').textContent=progressLabel
     command('rejoin').hidden=!detached
     command('back').disabled=index===0
-    command('next').textContent=index===scenes.length-1 ? g.done : g.forward
+    command('next').textContent=index===scenes.length-1 ? g.done : (!detached && step.action) || g.forward
+    command('next').toggleAttribute('data-turn-action',Boolean(!detached && step.action))
+    const returnLabel=demo ? g.actions[demo.source] : g.restore
+    command('return').textContent=returnLabel
+    command('exit').setAttribute('aria-label',demo ? returnLabel : g.exit)
+    command('questions').hidden=command('adopt').hidden=Boolean(demo)
+    command('replay').hidden=motion.matches || detached
+    host.toggleAttribute('data-scenario',Boolean(step.turn))
+    path.hidden=!active() || !step.turn || detached
+    for (const [i,button] of [...path.children].entries()) button.setAttribute('aria-current',i===index?'step':'false')
     command('start').textContent=motion.matches ? g.manual : g.start
     command('take').textContent=detached ? g.rejoin : g.continueHere
     command('own').textContent=origin ? g.restore : g.takeover
@@ -124,10 +145,12 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   function pause() {
     stopClock()
     playing=false
+    if (active() && !detached) camera.show(currentStep(),{animate:false})
     render()
   }
   function take(showWorkspace=false) {
     if (!active() || detached) return
+    camera.clear()
     detached=true
     free=showWorkspace
     serial++
@@ -141,6 +164,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     const priorFocus=doc.activeElement
     if (!seeking) expand('more',false)
     const own=++serial
+    camera.clear()
     stopClock()
     index=Math.max(0,Math.min(next,scenes.length-1))
     const step=currentStep()
@@ -156,6 +180,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     caption.querySelector('h2').textContent=step.title
     caption.querySelector('p').textContent=step.caption
     receive(step)
+    camera.show(step,{animate:!motion.matches && !seeking && !doc.hidden})
     const priorAvailable=priorFocus?.isConnected && priorFocus.offsetWidth && !priorFocus.disabled
     const landing=resumeButton.offsetWidth ? resumeButton : command('next')
     if (seeking) focus(scrub)
@@ -179,6 +204,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     expand('more',false)
     serial++
     pause()
+    camera.clear()
     player.hidden=true
     invitation.hidden=false
     host.hidden=false
@@ -187,7 +213,9 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     if(host.getBoundingClientRect().top<0) host.scrollIntoView({block:'start'})
   }
   function close() {
+    const fromReading=Boolean(demo)
     serial++
+    camera.clear()
     stopClock()
     playing=detached=ready=false
     host.hidden=true
@@ -198,6 +226,14 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
       restore(saved)
       root.querySelector('[role=status]').textContent=g.restored
     }
+    if(fromReading) {
+      path.replaceChildren()
+      demo=undefined
+      scenes=walkthrough
+      index=0
+      source=undefined
+      return
+    }
     const opener = source?.offsetWidth ? source : triggers.find(b=>b.offsetWidth)
     opener?.focus()
     opener?.scrollIntoView({block:'nearest'})
@@ -207,6 +243,8 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     if(!id)return
     if(firstScene(id)>=0) go(firstScene(id))
     else if(id==='start') go(0,{play:true})
+    else if(id==='practice') go(scenes.findIndex(s=>s.id==='models'))
+    else if(id==='replay') go(index)
     else if(id==='topics') expand(id,!expanded(id))
     else if(id==='more') {
       const opening=!expanded(id)
@@ -232,21 +270,57 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     else close()
   })
   scrub.addEventListener('input',()=>go(scrub.valueAsNumber-1,{seeking:true}))
+  path.addEventListener('click',e=>{
+    const button=e.target.closest('button')
+    if(button)go(Number(button.dataset.guideTurn))
+  })
   function intervene(e) {
-    if (host.hidden || host.contains(e.target) || e.target.closest('[data-do=guide]')) return
+    if (host.hidden || host.contains(e.target) || path.contains(e.target) || e.target.closest('[data-do=guide]')) return
     // A touch can become a page pan or a canceled turn. Wait for a choice, committed turn or edit.
     if (e.type==='click' && !e.target.closest('button,input,select,summary,a,[data-edge]')) return
-    if (active()) take()
+    if (active()) {
+      const step=currentStep()
+      if (!detached && e.type==='click' && step.target && e.target.closest(step.target)) {
+        // A guided tap performs the same step once. Other choices hand control to the visitor.
+        e.preventDefault()
+        e.stopPropagation()
+        go(index+1)
+        return
+      }
+      take()
+    }
     else if (!origin && e.type==='click') {host.hidden=true;render()}
     else if(origin && e.type==='click') {player.hidden=false;invitation.hidden=true;take(true)}
   }
   for(const type of ['decision-turn','input','change','click']) root.addEventListener(type,intervene,true)
-  doc.addEventListener('visibilitychange',()=>{if(doc.hidden && playing) pause()})
-  window.addEventListener('blur',()=>{if(playing) pause()})
+  doc.addEventListener('visibilitychange',()=>{if(doc.hidden && active()) pause()})
+  window.addEventListener('blur',()=>{if(active()) pause()})
   motion.addEventListener('change',()=>{if(!host.hidden)pause()})
   return {
     open, close, pause, sample:()=>Boolean(origin),
     question:()=>active()?currentStep().tour.id:'',
+    openDemo(request) {
+      demo=request
+      scenes=chapters(demonstration(request))
+      path.replaceChildren()
+      for (const [i,step] of scenes.entries()) {
+        if (!step.tiles) continue
+        const button=doc.createElement('button')
+        button.type='button'
+        button.dataset.guideTurn=String(i)
+        const map=doc.createElement('span')
+        map.setAttribute('aria-hidden','true')
+        for (const tile of step.tiles) {
+          const piece=doc.createElement('i')
+          piece.className=tile.tone
+          if (tile.selected)piece.textContent='✓'
+          map.append(piece)
+        }
+        button.append(map,step.title)
+        path.append(button)
+      }
+      return go(0,{play:request.play})
+    },
     openQuestion(id) {const first=firstScene(id);return first<0?open():go(first)},
     escape() {
       if (host.hidden) return false

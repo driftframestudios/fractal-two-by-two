@@ -18,3 +18,11 @@
   #decision-stage .accepted-setup [data-edit-setup] {grid-column:span 2}
 }
 body:has(#production-tools:not([hidden]) .setup-preview) #decision-stage {display:none}
+
+#production-tools .work-example {
+  display:flex; align-items:center; flex-wrap:wrap; gap:var(--s12);
+  margin-top:var(--s16); padding:var(--s16); background:var(--panel); color:var(--muted);
+}
+#production-tools .work-example span { flex:1 1 18rem }
+#production-tools :is(.work-example,.setup-preview) [data-show-cube] {background:var(--ink);color:var(--stage);font-weight:650}
+#production-tools [data-show-cube]::before { content:"▶" / ""; margin-inline-end:var(--s8);font-size:.85em }

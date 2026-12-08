@@ -9,7 +9,7 @@ export const site = {
   copyright:'© 2026 ' + studio,
   portfolio:[
     ['vik.guru','https://vik.guru/'],['kindlight.systems','https://kindlight.systems/'],
-    ['schemas.radiantnull.com','https://schemas.radiantnull.com/'],['GitHub','https://github.com/']
+    ['schemas.radiantnull.com','https://schemas.radiantnull.com/'],['GitHub','https://github.com/driftframestudios']
   ],
   question:'Where would AI help, and who would check its work?',
   origin:'https://driftframestudios.com/',

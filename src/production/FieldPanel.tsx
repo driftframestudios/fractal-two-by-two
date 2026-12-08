@@ -10,9 +10,11 @@ export default function FieldPanel() {
   const {context}=useSyncExternalStore(store.subscribe,store.getSnapshot)
   if(route.view!=='engineering'||!route.topic||!route.example)return null
   const {area,outcomeId}=decisionScene.describe()
+  const policy=context.setup?.example===route.example && context.setup?.variant===1?'alternative':'primary'
   return <FieldGuide topic={route.topic} example={route.example} method={route.method} area={area} outcome={outcomeId}
     local={decisionScene.caseActivity(route.method)}
-    preview={()=>requestView({...route,setup:context.setup?.example===route.example && context.setup?.variant===1?'alternative':'primary'})}
+    show={opener=>requestView({...route,demo:policy},opener)}
+    preview={()=>requestView({...route,setup:policy})}
     change={selection=>requestView({...route,...selection})}
     selected={context.engineeringPlan} select={engineeringPlan=>store.setContext({engineeringPlan})}/>
 }

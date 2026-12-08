@@ -7,7 +7,7 @@
 On [AI use cases](https://driftframestudios.com/), choose **Review together**, then **Find sources**. Select **See implementation and checks**. The shallow panel is the last level. Compare a search index with an exact lookup, then use **Back** to return to the activity. **All areas** opens other questions. **Read the matrix** presents the choices as a table.
 
 - On a phone, use the arrows beside **All areas** to browse. Swipe a 3D piece to turn a row or column, or tap a control under **Turn a slice**. Swipe beside the cube to scroll.
-- Open **Guide** to watch a walkthrough or [start with a question](https://driftframestudios.com/learn.html#guided-examples). On a phone, scroll while the Guide plays. Choosing a different area hands you control. **Rejoin** returns to the example. **More → Return to my setup** restores your earlier choice and unfinished edits.
+- Open **Guide** to [start with a question](https://driftframestudios.com/learn.html#guided-examples) or **Try a row turn**. On a phone, open **Questions** to find both. Tap either highlighted square, then **Turn back**. Scrolling keeps the Guide playing. If you explore on your own, **Rejoin** returns to the example.
 - Use **Rules and sharing** to read the decision for a business or engineering audience, inspect its rule, and copy a decision link or save a scenario file. Include assumptions only when they are suitable to share.
 - Open **Cost and funding** to compare an operating estimate, funded capacity and proposed assumptions. A preview shows the accepted and proposed values before you apply it. Undo restores the previous edit.
 - Open **Engineering guide** to see how a team could build and check a solution. Select **Recall at top N** and switch from insurance to freight to see how the measure changes. Add a plan to **Cost and funding → Scenario summary**.
@@ -19,7 +19,9 @@ The examples use rounded estimates. Change the assumptions to see what would aff
 
 ### Start with a scenario
 
-Open **Engineering guide**, choose **Freight operations**, then select **Preview on cube**. The preview follows three decisions for matching delivery receipts. Compare **Update dispatch** with **Release payment**. Releasing payment requires a person to check and authorize every match. Adjust the example workload, paid checking pace, hourly cost, funded hours and pilot costs to explore your circumstances. The example amounts are editable planning estimates.
+In **Engineering guide**, choose **Freight operations → Show on cube**. Follow the dispatcher's decisions about a delivery receipt or jump to one using the small 2×2s below the cube. **Done** returns to the reading.
+
+Choose **Preview setup and funding** to compare **Update dispatch** with **Release payment**. Releasing payment requires a person to check and authorize every match. Adjust the example workload, paid checking pace, hourly cost, funded hours and pilot costs to explore your circumstances. The example amounts are editable planning estimates.
 
 Choose **Use this setup** to accept its three cube choices and assumptions together. The working cube identifies the scenario and policy. **Change setup** lets you compare the current policy with another one. **Undo setup** restores the preceding decision, even after you inspect a turn. Apply or cancel an unfinished Human work or Cost and funding edit before using another setup. The nine examples cover institutional finance, insurance, freight, enterprise search, software delivery, manufacturing quality, customer service, procurement and infrastructure.
 
