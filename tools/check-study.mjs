@@ -170,7 +170,7 @@ try {
   let releaseGuide
   const heldGuide = new Promise(resolve => { releaseGuide = resolve })
   let guideRequested = false
-  await phone.route('**/assets/guide.js', async route => {
+  await phone.route('**/assets/guide-*.js', async route => {
     guideRequested = true
     await heldGuide
     await route.abort()

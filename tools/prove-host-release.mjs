@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {spawn, spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {once} from 'node:events'
-import {existsSync, mkdirSync, readFileSync} from 'node:fs'
+import {existsSync, mkdirSync, readdirSync, readFileSync} from 'node:fs'
 import {request} from 'node:http'
 import {join, resolve} from 'node:path'
 import {createInterface} from 'node:readline'
@@ -259,6 +259,15 @@ const forward = extract(latestDirectory,latest,'ordinary','extracted-latest')
 const previous = extract(priorDirectory,prior,'ordinary','extracted-previous')
 assert.equal(previous.artifact.schema,forward.artifact.schema,'Confirm schema compatibility for app rollback')
 for (const artifact of [setup,previous,forward]) build(artifact)
+
+// A returning browser can reuse any cached script or stylesheet, including the two lazy loaders.
+const oldAssets = join(previous.path,'dist','assets')
+const newAssets = join(forward.path,'dist','assets')
+for (const name of readdirSync(newAssets)) {
+  if (!/\.(js|css)$/.test(name) || !existsSync(join(oldAssets,name))) continue
+  assert.ok(readFileSync(join(oldAssets,name)).equals(readFileSync(join(newAssets,name))),
+    'A returning visitor could load an earlier version of /assets/'+name+'. Give the changed file a new URL.')
+}
 
 const decision = fixture()
 let running

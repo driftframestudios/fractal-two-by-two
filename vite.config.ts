@@ -6,7 +6,10 @@ import {defineConfig} from 'vite'
 const repo = fileURLToPath(new URL('.', import.meta.url))
 const study = resolve(repo, 'study')
 const publicFiles = ['adjustable-2x2-preview.png', 'llms.txt', 'robots.txt']
-const optionalEntries = new Set(['guide', 'tools'])
+const optionalEntries = {
+  guide: resolve(study, 'guide.mjs'),
+  tools: resolve(repo, 'src/production/tools.tsx')
+}
 
 export default defineConfig(({command}) => ({
   root: study,
@@ -14,6 +17,8 @@ export default defineConfig(({command}) => ({
   publicDir: false,
   appType: 'mpa',
   server: {fs: {allow: [repo]}},
+  // Discover the JSX runtime before the first lazy panel opens, so Vite keeps a single React instance.
+  optimizeDeps: {include: ['react', 'react-dom/client', 'react/jsx-dev-runtime']},
   build: {
     outDir: resolve(repo, 'dist'),
     manifest: 'bundle-manifest.json',
@@ -24,11 +29,7 @@ export default defineConfig(({command}) => ({
       input: {
         index: resolve(study, 'index.html'),
         learn: resolve(study, 'learn.html'),
-        guide: resolve(study, 'guide.mjs'),
-        tools: resolve(repo, 'src/production/tools.tsx')
-      },
-      output: {
-        entryFileNames: chunk => optionalEntries.has(chunk.name) ? 'assets/[name].js' : 'assets/[name]-[hash].js'
+        ...optionalEntries
       }
     }
   },
@@ -39,10 +40,7 @@ export default defineConfig(({command}) => ({
       handler(html, context) {
         if (context.filename !== resolve(study, 'index.html')) return html
         const boot = command === 'serve' ? '/@fs' + resolve(repo, 'src/production/main.tsx') : '../src/production/main.tsx'
-        const guide = command === 'serve' ? '/guide.mjs' : '/assets/guide.js'
-        const tools = command === 'serve' ? '/@fs' + resolve(repo, 'src/production/tools.tsx') : '/assets/tools.js'
         return html
-          .replace('<main id="decision-stage">', '<main id="decision-stage" data-guide-module="' + guide + '" data-tool-module="' + tools + '">')
           .replace('<link rel="modulepreload" href="scene.mjs">', '')
           .replace(/<script type="module">[\s\S]*?<\/script>/, '<script type="module" src="' + boot + '"></script>')
       }
@@ -51,6 +49,21 @@ export default defineConfig(({command}) => ({
       for (const fileName of publicFiles) {
         this.emitFile({type: 'asset', fileName, source: readFileSync(resolve(study, fileName))})
       }
+    }
+  }, {
+    name: 'cube-optional-entries',
+    transformIndexHtml(html, {filename, bundle}) {
+      if (filename !== resolve(study, 'index.html')) return html
+      // The host caches JavaScript for weeks. Resolve the final filenames after Vite hashes their imports.
+      function entry(name: keyof typeof optionalEntries) {
+        if (command === 'serve') return name === 'guide' ? '/guide.mjs' : '/@fs' + optionalEntries.tools
+        const chunk = Object.values(bundle ?? {}).find(item =>
+          item.type === 'chunk' && item.isEntry && item.name === name)
+        if (!chunk) throw new Error('Missing production entry for ' + name)
+        return '/' + chunk.fileName
+      }
+      return html.replace('<main id="decision-stage">',
+        `<main id="decision-stage" data-guide-module="${entry('guide')}" data-tool-module="${entry('tools')}">`)
     }
   }]
 }))

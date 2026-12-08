@@ -15,6 +15,12 @@ For [#24](https://github.com/driftframestudios/fractal-two-by-two/issues/24), re
 
 For [#25](https://github.com/driftframestudios/fractal-two-by-two/issues/25), compare `/release.json` with the manifest. Open a copied view in another browser, check the expected choice and `/learn.html`, then confirm a saved decision survives an ordinary redeploy on the same origin. Record the revision, checksum and result. Exercise application rollback in a controlled slot with a compatible ordinary ZIP, then restore the current ordinary build. Version 0.1.0 needs its explicit `APP_ORIGIN` for stored workspaces. Application rollback leaves the database in place.
 
+## When a tool opens on only one hostname
+
+Save any unfinished edits. Reload the affected address with the browser cache bypassed. A browser can hold different responses for `www` and the bare domain. Keep using the original hostname to access its saved workspace.
+
+If the page shows an older heading or a missing script, compare the page’s `data-tool-module` and `data-guide-module` with the entries for `../src/production/tools.tsx` and `guide.mjs` in `/bundle-manifest.json` on that hostname. Check `/release.json` against the uploaded ZIP. The hosting layer can extend [browser cache lifetimes](https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/set-browser-ttl/). The build gives changed scripts and styles [new URLs](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching#cache_busting), and the release check compares the two ZIP builds for reused URLs with different contents.
+
 ## Run the production receiver
 
 Use the [pinned Node and npm versions](../README.md#run-the-site). Run `npm ci`, `npm run build` and `npm start`. For a local check, set `HOST=127.0.0.1`. Hosting supplies `PORT`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Public pages remain available when storage is offline. For a connection that requires verified TLS, set `DB_TLS=required`. Supply `DB_CA` if the provider requires a private certificate authority.
