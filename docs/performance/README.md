@@ -10,7 +10,7 @@
 | Open Engineering guide from Workspace | 586 → 381 | 609 → 383 | 500 |
 | Close and reopen it | 32 → 31 | 32 → 29 | Observe |
 
-The guide and renderer began downloading within a few milliseconds of each other on v0.5.3. The median completed body size through Show on cube stayed near 315 kB. The first shared guide visits took 2,828 and 2,787 ms with CDN misses. The next six on each host had asset hits. A visitor’s browser cache and the CDN cache are independent.
+On v0.5.3 the browser started the guide and renderer requests within one millisecond of each other. The median completed body size through Show on cube stayed near 315 kB. The first shared guide visits took 2,828 and 2,787 ms with CDN misses. The next six on each host had asset hits. A visitor’s browser cache and the CDN cache are independent.
 
 **First paint is still over budget.** The Workspace HTML finished at 463 and 483 ms at the median. Separate connection, response and render time before choosing a fix. A guide split targets later work. These synthetic visits came from one location in separate release windows. The paired local builds provide the controlled comparison.
 
