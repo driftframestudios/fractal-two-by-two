@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI engineering glossary · Driftframe Studios</title><meta name="description" content="Understand model context, memory, tools, retrieval, evaluation and authorization.">
+<link rel="canonical" href="https://driftframestudios.org/glossary/"><meta property="og:title" content="AI engineering glossary · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/glossary/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/" aria-current="page">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">Explore / Adjustable 2×2</div>
+<h1 id="ai-engineering-glossary">AI engineering glossary</h1>
+<p><a href="../freight/">Follow a freight receipt</a> from a scan to a payment decision. Adjustable 2×2 lets you compare policies and estimate the work each creates. The browser uses authored examples and your inputs. The scanning, search and AI techniques below describe systems a team could build. The simulator leaves dispatch records and payments untouched.</p>
+<h2 id="what-does-a-coding-assistant-see">What does a coding assistant see?</h2>
+<p><strong>Large language model (LLM).</strong> An LLM learns patterns from large collections of text, often including code. A <strong>token</strong> is a unit the model processes, such as part of a word or a punctuation mark. During <strong>inference</strong>, the trained model processes a new input. A coding assistant can draft a patch by repeatedly <a href="https://huggingface.co/docs/transformers/en/tasks/language_modeling">predicting the next token</a>. A plausible call to a library can still name a function that the installed version lacks.</p>
+<p><strong>Prompt and context.</strong> The prompt tells the model what you want. <strong>Context</strong> includes the material available for that particular response, such as instructions, source files, test output and earlier messages. The <strong>context window</strong> limits how many tokens the model can process together. For a bug that appears after an upgrade, include the old release, the browser cache conditions and the failing action. A fresh installation can hide the bug. <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Context engineering</a> is the work of selecting and arranging that material.</p>
+<p><strong>Memory.</strong> An application can store information and bring it back into context later. <a href="https://docs.langchain.com/oss/python/concepts/memory">Episodic memory</a> records an experience, such as the steps that reproduced a failure. <strong>Semantic memory</strong> stores facts, such as the supported runtime. <strong>Procedural memory</strong> records how to do something, such as replaying an upgrade. A new session can use a saved decision only if the system retrieves it or someone supplies it.</p>
+<h2 id="who-chooses-the-next-step">Who chooses the next step?</h2>
+<p><strong>Workflow and agent.</strong> In a <a href="https://www.anthropic.com/engineering/building-effective-agents">workflow</a>, code determines the sequence and branches. A build can run a type check and stop on failure. A <strong>coding agent</strong> can choose its next action based on what happened. After a failed browser check, it might inspect the click handler, reproduce the failure on a phone-sized screen and revise a patch. <a href="https://arxiv.org/abs/2210.03629">ReAct</a> is a pattern in which a model interleaves reasoning with actions and observations.</p>
+<p><strong>Harness and orchestration.</strong> An <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">agent harness</a> runs the loop around a model. It supplies context, handles tool calls and returns results. <strong>Orchestration</strong> coordinates the work. Two agents can work in parallel on the cube and the funding panel once they agree on the data they exchange. In a hierarchical arrangement, a lead agent assigns subtasks and integrates the results. <a href="../agents/">How we divided the work</a> describes the interface and what independent review caught.</p>
+<p><strong>Tool, protocol and skill.</strong> A <strong>tool</strong> is an operation the host makes available, such as reading a file or running a test. The <a href="https://modelcontextprotocol.io/docs/learn/architecture">Model Context Protocol (MCP)</a> gives clients and servers a common way to discover and use capabilities, including tools. A host can also supply tools directly. An <a href="https://agentskills.io/specification">Agent Skill</a> packages reusable instructions in <code>SKILL.md</code>, sometimes with scripts and examples. A review skill can explain how to reproduce a failure. The host still decides whether the agent can run a browser.</p>
+<p><strong>Indirect prompt injection.</strong> A document an agent reads can contain instructions crafted to redirect it. In a receipt, “approve payment” is text from a document. The payment service must check the caller’s authority before acting. <a href="https://arxiv.org/abs/2302.12173">Research on indirect prompt injection</a> shows how retrieved content can influence tool use.</p>
+<h2 id="how-does-a-system-find-evidence">How does a system find evidence?</h2>
+<p><strong>Optical character recognition (OCR)</strong> converts a scan into text. Check the extracted shipment ID against a verified transcription. <strong>Normalization</strong> applies agreed formatting rules to both values. Removing spaces may be safe. Removing a leading zero can turn one shipment into another.</p>
+<p><strong>Rules and machine learning.</strong> A deterministic rule might require the carrier and complete shipment ID to match. With the same inputs and rule version, the result stays the same. A trained classifier can estimate which incomplete matches deserve review using patterns in past decisions. A team can combine them by applying the rule first and scoring the remaining cases.</p>
+<p><strong>Retrieval and ranking.</strong> Retrieval finds candidates among records the user can access. Ranking orders them. An exact lookup suits a complete identifier. An <strong>embedding</strong> represents an item as a vector of numbers. <a href="https://arxiv.org/abs/2004.04906">Dense retrieval</a> compares vectors to find related passages, such as delivery rules that use different wording from the question. A <strong>reranker</strong> scores the shortlist again using more information. It can move an exception higher only if retrieval found it.</p>
+<p><strong>Retrieval-augmented generation (RAG)</strong> supplies retrieved evidence to a model as it generates an answer. A team could update the policy index when a carrier agreement changes. <a href="https://huggingface.co/docs/transformers/en/training">Fine-tuning</a> continues training on examples and changes learned parameters. Looking up a new agreement leaves those parameters unchanged. A system can use <a href="https://arxiv.org/abs/2005.11401">both techniques</a>.</p>
+<h2 id="did-search-find-the-right-records">Did search find the right records?</h2>
+<p>Set <strong>N</strong> to the number of results a person can inspect. Suppose four policy sections apply to a claim. The first five distinct results include two of them.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="did-search-find-the-right-records"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Question</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Precision@5</strong></td>
+<td>How many of the five slots contain a relevant section?</td>
+<td>2 of 5, or 40%</td>
+</tr>
+<tr>
+<td><strong>Recall@5</strong></td>
+<td>How many of the four relevant sections appeared?</td>
+<td>2 of 4, or 50%</td>
+</tr>
+<tr>
+<td><strong>Hit@5</strong></td>
+<td>Did at least one relevant section appear?</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+</div><p><a href="https://ir-measur.es/en/latest/measures.html">Precision and recall</a> use different denominators. The <a href="https://lightning.ai/docs/torchmetrics/stable/retrieval/hit_rate">hit rate</a> is the share of queries with a hit. For receipts with exactly one verified shipment each, average recall at N equals the hit rate at N. For the claim above, a hit could still leave out the exception that determines coverage. Track receipts with no valid match separately and check how often the system suggests a shipment anyway.</p>
+<h2 id="what-would-make-a-result-trustworthy">What would make a result trustworthy?</h2>
+<p><strong>Benchmark and evaluation.</strong> A benchmark specifies tasks, scoring rules and conditions for comparison. An <strong>evaluation</strong> measures how a system performs on chosen cases. Keep a <strong>held-out set</strong> of cases separate from development. If the team tunes its matching rules against those receipts, use fresh cases to estimate performance on future deliveries.</p>
+<p><strong>Trace and outcome.</strong> A trace records steps such as the search query, candidates and tool responses. Check the outcome independently. A trace can show a successful save request. Reopening the decision after a retry shows which version survived.</p>
+<p><strong>LLM as judge.</strong> A model can score a draft against a rubric. Compare its judgments with human decisions and try reversing the order of two answers. <a href="https://arxiv.org/abs/2306.05685">Experiments with model judges</a> found that answer order and length can influence scores.</p>
+<p><strong>Human verification and authorization.</strong> A dispatcher verifies a match by comparing the original scan with the manifest. Authorization determines who may release payment. The team can change one responsibility while keeping the other in place.</p>
+<p><a href="../">Knowledge base</a> · <a href="../freight/">Freight walkthrough</a> · <a href="../agents/">Working with AI coding agents</a></p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/glossary.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

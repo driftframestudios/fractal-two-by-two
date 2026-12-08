@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the decision axes · Driftframe Studios</title><meta name="description" content="Understand how the two dimensions of a comparison place each choice.">
+<link rel="canonical" href="https://driftframestudios.org/axes/"><meta property="og:title" content="Reading the decision axes · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/axes/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/" aria-current="page">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">Explore / Adjustable 2×2</div>
+<h1 id="reading-the-decision-axes">Reading the decision axes</h1>
+<p><strong>Which two conditions make this a sensible choice?</strong> Look along the bottom and the left edge of the face. On compact screens the two buttons below it give the direction and both endpoints. The detail repeats the conditions for the square under inspection. <strong>Read the matrix</strong> gives the same reading with row and column headers. The surface area of a projected square says nothing about price or risk.</p>
+<h2 id="ai-use-cases">AI use cases</h2>
+<p><strong>Determinism</strong> asks how fully a procedure specifies the result. A rule such as “apply the published fee schedule” can give a determinate answer. Two sound drafts of a customer explanation can differ. The High and Low bands describe the task. Mathematical determinism means the same inputs and conditions produce the same result. A model setting alone cannot establish that property for a deployed service.</p>
+<p><strong>Verification effort</strong> asks how much work it takes to check an answer. Checking a draft against a short source can be quick even though several answers make sense. Auditing a repeatable calculation across many records can take substantial work. Effort, error likelihood and the consequences of an error can each change independently.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="ai-use-cases"><table>
+<thead>
+<tr>
+<th>Verification effort ↓</th>
+<th>Determinism · High</th>
+<th>Determinism · Low</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>High</td>
+<td><strong>Audit the rule</strong>. Preserve the inputs and intermediate decisions for a reviewer.</td>
+<td><strong>A person decides</strong>. AI can organize the evidence while the decision owner weighs the tradeoffs.</td>
+</tr>
+<tr>
+<td>Low</td>
+<td><strong>Use rules</strong>. Apply a known procedure and route exceptions to a person.</td>
+<td><strong>Review together</strong>. AI drafts, a person checks the details. Explore model strategy next.</td>
+</tr>
+</tbody></table>
+</div><p>Reverse the rows. <strong>Review together</strong> moves from bottom right to top right. Now choose <strong>Swap axes</strong>. It moves to bottom left. It still means low verification effort and low determinism. Its $50,000 monthly review example and route to the model face stay together. On a call, a colleague can confirm the same conditions in the table.</p>
+<h2 id="a-vocabulary-for-all-nine-decisions">A vocabulary for all nine decisions</h2>
+<p>The engineering labels are the names on the edges. The questions give an everyday business reading. These are initial comparison bands. Record the workload, units and thresholds when an actual scenario provides them. Read the first endpoint on X at the left and the first on Y at the top.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="a-vocabulary-for-all-nine-decisions"><table>
+<thead>
+<tr>
+<th>Decision area</th>
+<th>Columns from left to right</th>
+<th>Rows from top to bottom</th>
+<th>What a team needs to know</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI use cases</td>
+<td>Determinism · High → Low</td>
+<td>Verification effort · High → Low</td>
+<td>How much of the answer follows a rule? How hard is it to check?</td>
+</tr>
+<tr>
+<td>Model strategy and cost</td>
+<td>Daily request volume · Low → High</td>
+<td>Latency sensitivity · Live → Batch</td>
+<td>How many requests arrive? Which ones can wait?</td>
+</tr>
+<tr>
+<td>Data and context</td>
+<td>Source state · Stable → Live</td>
+<td>Synthesis depth · Multiple → Single</td>
+<td>Must the answer reflect the latest change? How many steps connect the sources?</td>
+</tr>
+<tr>
+<td>Retrieval and grounding</td>
+<td>Metadata scope · Filtered → Broad</td>
+<td>Retrieval priority · Precision → Recall</td>
+<td>Is there a useful category filter? Would a missed source or an irrelevant result do more harm?</td>
+</tr>
+<tr>
+<td>Access and approvals</td>
+<td>Action authority · Read → Change</td>
+<td>Recovery effort · High → Low</td>
+<td>What can the system do? What would it take to recover from an error?</td>
+</tr>
+<tr>
+<td>Evaluation and monitoring</td>
+<td>Error tolerance · Some → Strict</td>
+<td>Feedback window · At release → Offline</td>
+<td>Which failures would stop a release? When do we need the result of a check?</td>
+</tr>
+<tr>
+<td>Performance and scale</td>
+<td>Calls per task · Few → Many</td>
+<td>Query overlap · Repeated → Distinct</td>
+<td>How much work can one request trigger? Can several requests safely share the work?</td>
+</tr>
+<tr>
+<td>Data governance and isolation</td>
+<td>Access scope · Shared → Per record</td>
+<td>Source trust · Unverified → Reviewed</td>
+<td>Who can read each record? How has incoming material been checked?</td>
+</tr>
+<tr>
+<td>Software delivery and change control</td>
+<td>Change coupling · Separate → Linked</td>
+<td>First review · Person → Checks</td>
+<td>What can ship on its own? Which evidence reaches the reviewer first?</td>
+</tr>
+</tbody></table>
+</div><h3 id="engineering-distinctions">Engineering distinctions</h3>
+<ul>
+<li><strong>Time and volume.</strong> Define a latency objective for an operation, workload and percentile. A live response target belongs to that example. A cache key needs scope, freshness and matching request semantics. <a href="https://pkg.go.dev/golang.org/x/sync/singleflight">Singleflight</a> joins concurrent duplicate work. Reuse of stored results has a separate lifetime.</li>
+<li><strong>Sources.</strong> A single-hop lookup can read live state. A multi-hop synthesis can use stable documents. Precision is the fraction of retrieved items that are relevant. Recall is the fraction of relevant items retrieved. Measure response time separately. Both broad and filtered search start within an authorized set.</li>
+<li><strong>Identity and recovery.</strong> For a write, describe reversibility, any compensating action and who may approve it. A read can expose sensitive material with lasting consequences. Recovery effort lets both operations occupy meaningful rows. Enforce access on the data path. <a href="https://www.rfc-editor.org/rfc/rfc8693.html">Token exchange</a> and a person&#39;s approval of a particular action each need their own evidence.</li>
+<li><strong>Quality and delivery.</strong> A strict release check can block a known failure. Sampled evaluation still leaves uncertainty about unseen cases. A fast gate can run alongside deeper replay. Review order, available reviewer hours, release coupling and change size are separate observations. Pick a change boundary a team can reason about and reverse.</li>
+<li><strong>Navigation.</strong> <strong>Review together</strong> leads to Model strategy and cost. <strong>Pay per call</strong> can lead to the data question. <strong>Group batches</strong> can lead to a software release question. These are related decisions. The dedicated child paths begin at <strong>Look up sources</strong>, <strong>Limit data access</strong> and <strong>Stage a release</strong>. Preserve the exact incoming edge on a return journey. Direct entry leaves earlier parent choices intact.</li>
+</ul>
+<h2 id="replacing-a-constraint">Replacing a constraint</h2>
+<p>On the first face, <strong>Compare by</strong> offers authored alternatives. <strong>Daily request volume</strong> describes incoming work per day. <strong>Error blast radius</strong> describes how far an error could spread. An incident affecting a single editable draft has a different reach from an error copied into many customer records.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="replacing-a-constraint"><table>
+<thead>
+<tr>
+<th>Columns and rows</th>
+<th>High row, left then right</th>
+<th>Low row, left then right</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Determinism × Verification effort</td>
+<td>Audit the rule · A person decides</td>
+<td>Use rules · Review together</td>
+</tr>
+<tr>
+<td>Daily request volume × Verification effort</td>
+<td>Ask an expert · Route exceptions</td>
+<td>Check each draft · Check at scale</td>
+</tr>
+<tr>
+<td>Determinism × Error blast radius</td>
+<td>Trace each step · Ask for approval</td>
+<td>Run the rule · Offer a draft</td>
+</tr>
+<tr>
+<td>Daily request volume × Error blast radius</td>
+<td>Review each case · Limit rollout</td>
+<td>Try a draft · Watch a sample</td>
+</tr>
+</tbody></table>
+</div><p>Volume starts at Low. Determinism starts at High. Always show the endpoint words. A newly opened comparison invites a choice. Returning restores the choice and order for that pair. The labor calculator keeps explicit inputs. A new recommendation changes a price only when a named assumption changes.</p>
+<p>Other useful comparisons include <strong>Context and state depth</strong> (Shallow → Deep) with error blast radius for action scope, latency sensitivity for a multi-source answer, or daily volume for repeated context. Short-lived, stateless context and a continuing session can require different controls. Define the session boundary and retention separately from the number of sources. A useful alternative in delivery is <strong>Review capacity</strong>, in available hours per period. A new pair enters the chooser once its intersections, evidence, destinations and cost effects have been authored.</p>
+<h2 id="implementation-boundary">Implementation boundary</h2>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/copy.mjs">Catalog and copy</a> own the endpoint IDs, wording and outcomes. The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/matrix.mjs">projection</a> resolves the ordered dimensions once per view. The two bits of information that identify an intersection are the endpoint IDs qualified by their dimensions. A transpose exchanges dimensions and their current orders. A reversal changes one order. A replacement changes the pair ID and the supported mapping. Orbit changes the camera or the area being inspected. Each action has a separate command in the product.</p>
+<p>Derive the visible axes, DOM reading order, selected description, table headers, rule and report from that mapping. Keep the accepted outcome ID independent of the tile&#39;s color, row, column and wording. Validate imported catalog edges, identities and endpoint combinations before rendering. Reject an unsupported pair with the last valid pair available. Carry the same qualified endpoints into a versioned link. The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/cube-experience.md">cube interaction plan</a> and <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/interaction-review.md">UX review</a> describe the controls and their evidence.</p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/decision-axes.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

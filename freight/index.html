@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which shipment matches this receipt? · Driftframe Studios</title><meta name="description" content="Compare the checks for updating dispatch and releasing payment.">
+<link rel="canonical" href="https://driftframestudios.org/freight/"><meta property="og:title" content="Which shipment matches this receipt? · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/freight/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/" aria-current="page">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">Explore / Adjustable 2×2</div>
+<h1 id="which-shipment-matches-this-receipt">Which shipment matches this receipt?</h1>
+<p>A driver returns a signed receipt. One digit in the shipment ID is hard to read. A dispatcher has the scan, a carrier name and a delivery date. Would you use the closest match to update dispatch? Would you use it to pay the carrier?</p>
+<p><a href="https://driftframestudios.com/?view=engineering&amp;topic=methods&amp;example=receipts">Open Freight operations</a> in the Engineering guide.</p>
+<h2 id="separate-the-two-errors">Separate the two errors</h2>
+<p>Optical character recognition (OCR) turns the scan into text. Compare the extracted shipment ID with a verified transcription after applying the same formatting rules to both. A wrong digit here points to the scan or text extraction.</p>
+<p>Search uses the available fields to find candidate shipments. Under <strong>Recall at top N</strong>, N is how many candidates a dispatcher can inspect. For receipts with one verified shipment, record a hit if that shipment appears in the first N results. The share of receipts with a hit is <strong>Hit@N</strong>. Keep receipts with no matching shipment in a separate group. A perfect transcription can still lead to a missed match if a filter excludes the right shipment.</p>
+<h2 id="compare-two-policies">Compare two policies</h2>
+<p>Choose <strong>Show on cube</strong> to follow the decisions. <strong>Combine records</strong> connects the scan to dispatch data. <strong>Filter first</strong> narrows the candidates. The last decision depends on what a match permits. <strong>Done</strong> returns to the reading.</p>
+<p>Open <strong>Preview setup and funding</strong>. Compare <strong>Update dispatch</strong>, where a dispatcher checks uncertain matches, with <strong>Release payment</strong>, where someone checks and authorizes every match. These are example policies for this pilot.</p>
+<p><img src="../funding.webp" alt="The payment policy requires 400 hours of checking against 48 funded hours each month."></p>
+<p>The team already funds some of the checking time. <strong>Cost and funding</strong> values all the work and shows how much more the pilot needs. Change the paid checking pace to see whether the team could cover the extra work with its existing hours. Use the team&#39;s observed pace when you have it.</p>
+<p><strong>Use this setup</strong> applies the cube choices and assumptions together. Finish or cancel a pending edit in <strong>Human work</strong> or <strong>Cost and funding</strong> first. <strong>Change setup</strong> opens the comparison again. <strong>Undo setup</strong> brings back the previous decision even after you inspect another turn.</p>
+<h2 id="read-the-evidence-on-the-cube">Read the evidence on the cube</h2>
+<p>Choose <strong>1 · Combine records</strong> above the cube to return to the first decision. Select the <strong>Combine records</strong> square on the cube, open <strong>Compare records</strong> and choose <strong>Evidence</strong>. The dispatcher has the original scan and the manifest. <strong>Check</strong> identifies the fields that must agree. <strong>See implementation and checks</strong> opens a shallow panel at the end of that path. <strong>Back</strong> returns to the activity.</p>
+<p>On a phone, swipe a piece to turn a row or column. Swipe beside the cube to scroll. The buttons under <strong>Turn a slice</strong> do the same turns. The arrows beside <strong>All areas</strong> change questions. <strong>Read the matrix</strong> presents the options as a table.</p>
+<p>For a guided rehearsal, open <strong>Guide</strong> and choose <strong>Try a row turn</strong> under <strong>Questions</strong> on a phone. Choose a highlighted square, then <strong>Turn back</strong>. <strong>Rejoin</strong> returns to the demonstration after a detour.</p>
+<h2 id="give-a-colleague-the-right-information">Give a colleague the right information</h2>
+<ul>
+<li><strong>Browser address</strong> opens the current view and choice. Use it to send someone straight to an engineering topic.</li>
+<li><strong>Rules and sharing</strong> can copy a decision link that opens on the cube or save a scenario file. Links use the example figures by default. Include accepted assumptions only when everyone who receives the link can see them.</li>
+<li><strong>Showcase</strong> enlarges the cube or matrix for a call. Save an image when the audience needs a snapshot.</li>
+<li><strong>Save for this browser</strong> keeps a decision for 24 hours from workspace creation on a configured host. Anyone using that browser profile on the same site can open it during that time.</li>
+</ul>
+<p><a href="../sharing/">How links carry assumptions</a> · <a href="../development/">Developer guide</a> · <a href="../">Knowledge base</a></p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/freight.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

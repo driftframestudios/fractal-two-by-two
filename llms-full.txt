@@ -1,0 +1,890 @@
+# Adjustable 2×2 knowledge base
+
+A team can agree that AI reads a receipt well and still disagree about whether it should release a payment. Adjustable 2×2 lets the team compare those decisions, identify who has authority to act and estimate the work each policy creates.
+
+[Open the application](https://driftframestudios.com/) · [AI engineering glossary](https://driftframestudios.org/glossary/) · [Project README](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/README.md) · [Publish the documentation](https://driftframestudios.org/publishing/)
+
+## Explore a decision
+
+[Follow a freight receipt](https://driftframestudios.org/freight/) from a scanned document to a payment decision. Compare the review workload, inspect a proposed change and share the result.
+
+![The Engineering guide shows the freight team's question, the available scenarios and the steps from scanning to matching a receipt.](https://driftframestudios.org/engineering.webp)
+
+**Guide** demonstrates how to read and turn the cube. **Engineering guide** explains what a team would build and how to test it. Its examples cover institutional finance, actuarial and insurance work, freight, enterprise search, software delivery, manufacturing quality, customer service, procurement and infrastructure.
+
+- [Read the axes](https://driftframestudios.org/axes/) to see which two questions place each choice on the matrix.
+- [Follow a cube piece through a turn](https://driftframestudios.org/scenarios/#follow-a-piece-through-a-turn) to see its evidence and owner.
+- [Compare methods](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/method-shelf.md) and [choose an evaluation](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/evaluation-evidence.md) for the work.
+- [Read a cost estimate](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/decision-brief.md) and [decide what travels in a link](https://driftframestudios.org/sharing/).
+
+## Work with AI coding agents
+
+- [Divide a change between agents](https://driftframestudios.org/agents/) and see which defects independent review caught.
+- [Choose a workflow](https://driftframestudios.org/agent-patterns/) for parallel investigations, handoffs and approvals. Follow a save retry through two rounds of review.
+- [Measure engineering effort](https://driftframestudios.org/measuring-ai-work/) across implementation, review and rework.
+
+## Develop and maintain the application
+
+- [Developer guide](https://driftframestudios.org/development/) — run the application, trace a change and choose a check.
+- [Engineering notes](https://driftframestudios.org/engineering/) — follow rule evaluation, startup, scenario loading and save retries through the code.
+- [Performance record](https://driftframestudios.org/performance/) — compare live measurements with budgets and inspect the individual samples.
+- [Hosting and recovery](https://driftframestudios.org/hosting/) — install the workspace schema, deploy the application and reopen a decision after rollback.
+
+## Design decisions
+
+The [product overview](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/decision-engine.md) connects business questions to the [cube and detail views](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/cube-experience.md). The [Guide](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/guide.md), [Showcase](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/showcase.md) and [return path](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/zoom-and-return.md) notes explain how visitors move between them.
+
+For a design change, start with [phone navigation](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/mobile-navigation.md), [accessible controls](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/interaction-review.md), [typography](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/typography.md) or [color and visual hierarchy](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/visual-direction.md). For implementation history, see the [renderer options](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/architecture.md), [learning page](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/learning-and-glossary.md) and [issue map](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/backlog.md).
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/README.md
+
+---
+
+# AI engineering glossary
+
+[Follow a freight receipt](https://driftframestudios.org/freight/) from a scan to a payment decision. Adjustable 2×2 lets you compare policies and estimate the work each creates. The browser uses authored examples and your inputs. The scanning, search and AI techniques below describe systems a team could build. The simulator leaves dispatch records and payments untouched.
+
+## What does a coding assistant see?
+
+**Large language model (LLM).** An LLM learns patterns from large collections of text, often including code. A **token** is a unit the model processes, such as part of a word or a punctuation mark. During **inference**, the trained model processes a new input. A coding assistant can draft a patch by repeatedly [predicting the next token](https://huggingface.co/docs/transformers/en/tasks/language_modeling). A plausible call to a library can still name a function that the installed version lacks.
+
+**Prompt and context.** The prompt tells the model what you want. **Context** includes the material available for that particular response, such as instructions, source files, test output and earlier messages. The **context window** limits how many tokens the model can process together. For a bug that appears after an upgrade, include the old release, the browser cache conditions and the failing action. A fresh installation can hide the bug. [Context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) is the work of selecting and arranging that material.
+
+**Memory.** An application can store information and bring it back into context later. [Episodic memory](https://docs.langchain.com/oss/python/concepts/memory) records an experience, such as the steps that reproduced a failure. **Semantic memory** stores facts, such as the supported runtime. **Procedural memory** records how to do something, such as replaying an upgrade. A new session can use a saved decision only if the system retrieves it or someone supplies it.
+
+## Who chooses the next step?
+
+**Workflow and agent.** In a [workflow](https://www.anthropic.com/engineering/building-effective-agents), code determines the sequence and branches. A build can run a type check and stop on failure. A **coding agent** can choose its next action based on what happened. After a failed browser check, it might inspect the click handler, reproduce the failure on a phone-sized screen and revise a patch. [ReAct](https://arxiv.org/abs/2210.03629) is a pattern in which a model interleaves reasoning with actions and observations.
+
+**Harness and orchestration.** An [agent harness](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) runs the loop around a model. It supplies context, handles tool calls and returns results. **Orchestration** coordinates the work. Two agents can work in parallel on the cube and the funding panel once they agree on the data they exchange. In a hierarchical arrangement, a lead agent assigns subtasks and integrates the results. [How we divided the work](https://driftframestudios.org/agents/) describes the interface and what independent review caught.
+
+**Tool, protocol and skill.** A **tool** is an operation the host makes available, such as reading a file or running a test. The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/learn/architecture) gives clients and servers a common way to discover and use capabilities, including tools. A host can also supply tools directly. An [Agent Skill](https://agentskills.io/specification) packages reusable instructions in `SKILL.md`, sometimes with scripts and examples. A review skill can explain how to reproduce a failure. The host still decides whether the agent can run a browser.
+
+**Indirect prompt injection.** A document an agent reads can contain instructions crafted to redirect it. In a receipt, “approve payment” is text from a document. The payment service must check the caller’s authority before acting. [Research on indirect prompt injection](https://arxiv.org/abs/2302.12173) shows how retrieved content can influence tool use.
+
+## How does a system find evidence?
+
+**Optical character recognition (OCR)** converts a scan into text. Check the extracted shipment ID against a verified transcription. **Normalization** applies agreed formatting rules to both values. Removing spaces may be safe. Removing a leading zero can turn one shipment into another.
+
+**Rules and machine learning.** A deterministic rule might require the carrier and complete shipment ID to match. With the same inputs and rule version, the result stays the same. A trained classifier can estimate which incomplete matches deserve review using patterns in past decisions. A team can combine them by applying the rule first and scoring the remaining cases.
+
+**Retrieval and ranking.** Retrieval finds candidates among records the user can access. Ranking orders them. An exact lookup suits a complete identifier. An **embedding** represents an item as a vector of numbers. [Dense retrieval](https://arxiv.org/abs/2004.04906) compares vectors to find related passages, such as delivery rules that use different wording from the question. A **reranker** scores the shortlist again using more information. It can move an exception higher only if retrieval found it.
+
+**Retrieval-augmented generation (RAG)** supplies retrieved evidence to a model as it generates an answer. A team could update the policy index when a carrier agreement changes. [Fine-tuning](https://huggingface.co/docs/transformers/en/training) continues training on examples and changes learned parameters. Looking up a new agreement leaves those parameters unchanged. A system can use [both techniques](https://arxiv.org/abs/2005.11401).
+
+## Did search find the right records?
+
+Set **N** to the number of results a person can inspect. Suppose four policy sections apply to a claim. The first five distinct results include two of them.
+
+| Measure | Question | Result |
+| --- | --- | --- |
+| **Precision@5** | How many of the five slots contain a relevant section? | 2 of 5, or 40% |
+| **Recall@5** | How many of the four relevant sections appeared? | 2 of 4, or 50% |
+| **Hit@5** | Did at least one relevant section appear? | Yes |
+
+[Precision and recall](https://ir-measur.es/en/latest/measures.html) use different denominators. The [hit rate](https://lightning.ai/docs/torchmetrics/stable/retrieval/hit_rate) is the share of queries with a hit. For receipts with exactly one verified shipment each, average recall at N equals the hit rate at N. For the claim above, a hit could still leave out the exception that determines coverage. Track receipts with no valid match separately and check how often the system suggests a shipment anyway.
+
+## What would make a result trustworthy?
+
+**Benchmark and evaluation.** A benchmark specifies tasks, scoring rules and conditions for comparison. An **evaluation** measures how a system performs on chosen cases. Keep a **held-out set** of cases separate from development. If the team tunes its matching rules against those receipts, use fresh cases to estimate performance on future deliveries.
+
+**Trace and outcome.** A trace records steps such as the search query, candidates and tool responses. Check the outcome independently. A trace can show a successful save request. Reopening the decision after a retry shows which version survived.
+
+**LLM as judge.** A model can score a draft against a rubric. Compare its judgments with human decisions and try reversing the order of two answers. [Experiments with model judges](https://arxiv.org/abs/2306.05685) found that answer order and length can influence scores.
+
+**Human verification and authorization.** A dispatcher verifies a match by comparing the original scan with the manifest. Authorization determines who may release payment. The team can change one responsibility while keeping the other in place.
+
+[Knowledge base](https://driftframestudios.org/) · [Freight walkthrough](https://driftframestudios.org/freight/) · [Working with AI coding agents](https://driftframestudios.org/agents/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/glossary.md
+
+---
+
+# Which shipment matches this receipt?
+
+A driver returns a signed receipt. One digit in the shipment ID is hard to read. A dispatcher has the scan, a carrier name and a delivery date. Would you use the closest match to update dispatch? Would you use it to pay the carrier?
+
+[Open Freight operations](https://driftframestudios.com/?view=engineering&topic=methods&example=receipts) in the Engineering guide.
+
+## Separate the two errors
+
+Optical character recognition (OCR) turns the scan into text. Compare the extracted shipment ID with a verified transcription after applying the same formatting rules to both. A wrong digit here points to the scan or text extraction.
+
+Search uses the available fields to find candidate shipments. Under **Recall at top N**, N is how many candidates a dispatcher can inspect. For receipts with one verified shipment, record a hit if that shipment appears in the first N results. The share of receipts with a hit is **Hit@N**. Keep receipts with no matching shipment in a separate group. A perfect transcription can still lead to a missed match if a filter excludes the right shipment.
+
+## Compare two policies
+
+Choose **Show on cube** to follow the decisions. **Combine records** connects the scan to dispatch data. **Filter first** narrows the candidates. The last decision depends on what a match permits. **Done** returns to the reading.
+
+Open **Preview setup and funding**. Compare **Update dispatch**, where a dispatcher checks uncertain matches, with **Release payment**, where someone checks and authorizes every match. These are example policies for this pilot.
+
+![The payment policy requires 400 hours of checking against 48 funded hours each month.](https://driftframestudios.org/funding.webp)
+
+The team already funds some of the checking time. **Cost and funding** values all the work and shows how much more the pilot needs. Change the paid checking pace to see whether the team could cover the extra work with its existing hours. Use the team's observed pace when you have it.
+
+**Use this setup** applies the cube choices and assumptions together. Finish or cancel a pending edit in **Human work** or **Cost and funding** first. **Change setup** opens the comparison again. **Undo setup** brings back the previous decision even after you inspect another turn.
+
+## Read the evidence on the cube
+
+Choose **1 · Combine records** above the cube to return to the first decision. Select the **Combine records** square on the cube, open **Compare records** and choose **Evidence**. The dispatcher has the original scan and the manifest. **Check** identifies the fields that must agree. **See implementation and checks** opens a shallow panel at the end of that path. **Back** returns to the activity.
+
+On a phone, swipe a piece to turn a row or column. Swipe beside the cube to scroll. The buttons under **Turn a slice** do the same turns. The arrows beside **All areas** change questions. **Read the matrix** presents the options as a table.
+
+For a guided rehearsal, open **Guide** and choose **Try a row turn** under **Questions** on a phone. Choose a highlighted square, then **Turn back**. **Rejoin** returns to the demonstration after a detour.
+
+## Give a colleague the right information
+
+- **Browser address** opens the current view and choice. Use it to send someone straight to an engineering topic.
+- **Rules and sharing** can copy a decision link that opens on the cube or save a scenario file. Links use the example figures by default. Include accepted assumptions only when everyone who receives the link can see them.
+- **Showcase** enlarges the cube or matrix for a call. Save an image when the audience needs a snapshot.
+- **Save for this browser** keeps a decision for 24 hours from workspace creation on a configured host. Anyone using that browser profile on the same site can open it during that time.
+
+[How links carry assumptions](https://driftframestudios.org/sharing/) · [Developer guide](https://driftframestudios.org/development/) · [Knowledge base](https://driftframestudios.org/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/freight.md
+
+---
+
+# Reading the decision axes
+
+**Which two conditions make this a sensible choice?** Look along the bottom and the left edge of the face. On compact screens the two buttons below it give the direction and both endpoints. The detail repeats the conditions for the square under inspection. **Read the matrix** gives the same reading with row and column headers. The surface area of a projected square says nothing about price or risk.
+
+## AI use cases
+
+**Determinism** asks how fully a procedure specifies the result. A rule such as “apply the published fee schedule” can give a determinate answer. Two sound drafts of a customer explanation can differ. The High and Low bands describe the task. Mathematical determinism means the same inputs and conditions produce the same result. A model setting alone cannot establish that property for a deployed service.
+
+**Verification effort** asks how much work it takes to check an answer. Checking a draft against a short source can be quick even though several answers make sense. Auditing a repeatable calculation across many records can take substantial work. Effort, error likelihood and the consequences of an error can each change independently.
+
+| Verification effort ↓ | Determinism · High | Determinism · Low |
+| --- | --- | --- |
+| High | **Audit the rule**. Preserve the inputs and intermediate decisions for a reviewer. | **A person decides**. AI can organize the evidence while the decision owner weighs the tradeoffs. |
+| Low | **Use rules**. Apply a known procedure and route exceptions to a person. | **Review together**. AI drafts, a person checks the details. Explore model strategy next. |
+
+Reverse the rows. **Review together** moves from bottom right to top right. Now choose **Swap axes**. It moves to bottom left. It still means low verification effort and low determinism. Its $50,000 monthly review example and route to the model face stay together. On a call, a colleague can confirm the same conditions in the table.
+
+## A vocabulary for all nine decisions
+
+The engineering labels are the names on the edges. The questions give an everyday business reading. These are initial comparison bands. Record the workload, units and thresholds when an actual scenario provides them. Read the first endpoint on X at the left and the first on Y at the top.
+
+| Decision area | Columns from left to right | Rows from top to bottom | What a team needs to know |
+| --- | --- | --- | --- |
+| AI use cases | Determinism · High → Low | Verification effort · High → Low | How much of the answer follows a rule? How hard is it to check? |
+| Model strategy and cost | Daily request volume · Low → High | Latency sensitivity · Live → Batch | How many requests arrive? Which ones can wait? |
+| Data and context | Source state · Stable → Live | Synthesis depth · Multiple → Single | Must the answer reflect the latest change? How many steps connect the sources? |
+| Retrieval and grounding | Metadata scope · Filtered → Broad | Retrieval priority · Precision → Recall | Is there a useful category filter? Would a missed source or an irrelevant result do more harm? |
+| Access and approvals | Action authority · Read → Change | Recovery effort · High → Low | What can the system do? What would it take to recover from an error? |
+| Evaluation and monitoring | Error tolerance · Some → Strict | Feedback window · At release → Offline | Which failures would stop a release? When do we need the result of a check? |
+| Performance and scale | Calls per task · Few → Many | Query overlap · Repeated → Distinct | How much work can one request trigger? Can several requests safely share the work? |
+| Data governance and isolation | Access scope · Shared → Per record | Source trust · Unverified → Reviewed | Who can read each record? How has incoming material been checked? |
+| Software delivery and change control | Change coupling · Separate → Linked | First review · Person → Checks | What can ship on its own? Which evidence reaches the reviewer first? |
+
+### Engineering distinctions
+
+- **Time and volume.** Define a latency objective for an operation, workload and percentile. A live response target belongs to that example. A cache key needs scope, freshness and matching request semantics. [Singleflight](https://pkg.go.dev/golang.org/x/sync/singleflight) joins concurrent duplicate work. Reuse of stored results has a separate lifetime.
+- **Sources.** A single-hop lookup can read live state. A multi-hop synthesis can use stable documents. Precision is the fraction of retrieved items that are relevant. Recall is the fraction of relevant items retrieved. Measure response time separately. Both broad and filtered search start within an authorized set.
+- **Identity and recovery.** For a write, describe reversibility, any compensating action and who may approve it. A read can expose sensitive material with lasting consequences. Recovery effort lets both operations occupy meaningful rows. Enforce access on the data path. [Token exchange](https://www.rfc-editor.org/rfc/rfc8693.html) and a person's approval of a particular action each need their own evidence.
+- **Quality and delivery.** A strict release check can block a known failure. Sampled evaluation still leaves uncertainty about unseen cases. A fast gate can run alongside deeper replay. Review order, available reviewer hours, release coupling and change size are separate observations. Pick a change boundary a team can reason about and reverse.
+- **Navigation.** **Review together** leads to Model strategy and cost. **Pay per call** can lead to the data question. **Group batches** can lead to a software release question. These are related decisions. The dedicated child paths begin at **Look up sources**, **Limit data access** and **Stage a release**. Preserve the exact incoming edge on a return journey. Direct entry leaves earlier parent choices intact.
+
+## Replacing a constraint
+
+On the first face, **Compare by** offers authored alternatives. **Daily request volume** describes incoming work per day. **Error blast radius** describes how far an error could spread. An incident affecting a single editable draft has a different reach from an error copied into many customer records.
+
+| Columns and rows | High row, left then right | Low row, left then right |
+| --- | --- | --- |
+| Determinism × Verification effort | Audit the rule · A person decides | Use rules · Review together |
+| Daily request volume × Verification effort | Ask an expert · Route exceptions | Check each draft · Check at scale |
+| Determinism × Error blast radius | Trace each step · Ask for approval | Run the rule · Offer a draft |
+| Daily request volume × Error blast radius | Review each case · Limit rollout | Try a draft · Watch a sample |
+
+Volume starts at Low. Determinism starts at High. Always show the endpoint words. A newly opened comparison invites a choice. Returning restores the choice and order for that pair. The labor calculator keeps explicit inputs. A new recommendation changes a price only when a named assumption changes.
+
+Other useful comparisons include **Context and state depth** (Shallow → Deep) with error blast radius for action scope, latency sensitivity for a multi-source answer, or daily volume for repeated context. Short-lived, stateless context and a continuing session can require different controls. Define the session boundary and retention separately from the number of sources. A useful alternative in delivery is **Review capacity**, in available hours per period. A new pair enters the chooser once its intersections, evidence, destinations and cost effects have been authored.
+
+## Implementation boundary
+
+[Catalog and copy](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/copy.mjs) own the endpoint IDs, wording and outcomes. The [projection](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/matrix.mjs) resolves the ordered dimensions once per view. The two bits of information that identify an intersection are the endpoint IDs qualified by their dimensions. A transpose exchanges dimensions and their current orders. A reversal changes one order. A replacement changes the pair ID and the supported mapping. Orbit changes the camera or the area being inspected. Each action has a separate command in the product.
+
+Derive the visible axes, DOM reading order, selected description, table headers, rule and report from that mapping. Keep the accepted outcome ID independent of the tile's color, row, column and wording. Validate imported catalog edges, identities and endpoint combinations before rendering. Reject an unsupported pair with the last valid pair available. Carry the same qualified endpoints into a versioned link. The [cube interaction plan](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/cube-experience.md) and [UX review](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/interaction-review.md) describe the controls and their evidence.
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/decision-axes.md
+
+---
+
+# How to follow a decision into the technical details
+
+Open **Engineering guide** from a cube activity or the Workspace controls. Compare **Recall at top N** in **Institutional finance**, **Actuarial and insurance** and **Freight operations**. The same heading asks about applicable contract versions, later cost increases and a correct shipment. The measurement unit determines what a miss means.
+
+On a phone, use the arrows to change scenario or open **Scenario** to choose one directly. The engineering topic stays selected. **Technical details** explains how the method works and what a team should verify. The Registry entry, skill and repository example connect that work to a public precedent. [Research and sources](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/field-tools.md) explain the choices and their limits.
+
+Choose **Add plan to report**, then open **Cost and funding → Scenario summary**. The plan belongs to this visit. Changing readings leaves that plan in place until you replace or remove it. A frozen report keeps its copy. **Show on cube** follows the scenario’s decisions one at a time. Jump to a decision using its miniature 2×2 or let the Guide advance. **Done** brings you back to the same reading.
+
+Choose **Preview setup and funding** to compare policies and change the assumptions. **Show on cube** here follows the policy you selected and keeps the amounts you’re editing in the preview. **Use this setup** applies the choices and assumptions together.
+
+## Compare a setup
+
+Each of the nine scenarios offers two policies for a changed circumstance. In Freight operations, for example, **Update dispatch** routes uncertain receipt matches for checking. **Release payment** calls for a person to check and authorize every match. The preview shows the three decision turns and the assumptions behind the estimate. Switch policies to compare the consequences before choosing one.
+
+Volume, share checked, checking pace, loaded hourly cost and funded hours are illustrative inputs. The pilot also includes implementation, training and monthly service costs. The operating estimate values all checking time. The pilot budget includes added staffing costs for the hours beyond funded time. The baseline uses the scenario’s opening policy with the current volume, hourly cost and funded hours. Enter rollout costs when they are known. Use measured volumes and times to test the estimate.
+
+**Use this setup** applies the three choices and budget as one change. **Change setup** reopens the comparison from the working cube, and **Undo setup** can return to the previous accepted setup. Finish or cancel pending Human work and Cost and funding edits first. A preview is not an accepted change.
+
+## Follow a piece through a turn
+
+Apply **Actuarial and insurance** with **Actuary selects**. Open **A person decides** and select **Draft a shortlist**. A row turn takes that piece through grounded generation, the Claude API example and the quarter-end check. A column can bring dated notes or the reviewing actuary into view. Each reading also has a button in the explanation. Use the buttons in square view or to compare the same reading across activities.
+
+**See implementation and checks** opens a shallow panel. Its four tiles identify the tool, the test question, the evidence and the person responsible. Return to the cube to continue from the same positions. **Use general terms** shows how the activity fits the broader method. In the scenario reading, **Preview Procurement** shows the comparable decision before changing any assumptions. A sourcing lead checks a bid against its addendum. The actuary checks which notes were available at quarter end.
+
+The [reading catalog](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/scenario-faces.mjs) covers two common decisions and both policy destinations per scenario. Other choices keep their general explanations. The [tool notes](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/tool-notes.mjs) link to primary sources. For example, [Textract](https://docs.aws.amazon.com/textract/latest/dg/how-it-works-detecting.html) can extract text from a receipt. The application compares it with dispatch records. A [Camunda user task](https://docs.camunda.io/docs/components/modeler/bpmn/user-tasks/) can wait for review. The team still defines who may authorize payment.
+
+The main cube shows the decision, a representative activity, its method, one implementation, the evidence and the owner. The activity cube replaces the parent decision with a specific check. A large symbol stays with the piece and the smaller symbol follows its reading. Square, 3D and exported images use the same drawing paths.
+
+## A path through the study
+
+1. Open **Use rules**. Switch between the action and its technology. Compare the policy lookup with a learned score. Ask which part has a correct answer before a model runs.
+2. Choose **Review together** from **Other choices**. Open **Find sources**. The applicable date and access scope matter as much as relevance. See [when an exact lookup is enough](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/method-shelf.md).
+3. Select **Grade a reply** and open **Technical details**. A model grader can assess support for a claim. Check the amount and applicable policy with code. Have a reviewer resolve conflicting evidence. [How agents work](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/agents-and-evaluation.md) explains the distinction.
+4. Open **Human work**. If the reviewer needs longer, compare the extra paid hours with the time available. **Apply** changes the accepted estimate. [The two readings](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/shared-decisions.md) show what a team lead and an engineer can do with that result.
+5. Use **Compare methods** to find “harness”, “episodic”, “parallel”, “SDLC” or “workload”. Each entry explains the fit, another approach and a check a team can actually perform. The [learning page](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/learn.html) carries the readings in HTML.
+
+A second path starts in **Software delivery and change control**. Select **Review the result → Inspect the run**. GitHub Actions can run checks and gate a deployment. **See implementation and checks** puts the task beside its implementation, a preview deployment and a check on who may approve. Choose **Replay a case** to compare an Inspect AI task, a unit test and a scorer that checks the resulting state. The same distinction applies to an agent that reports success while its requested edit remains unsaved.
+
+[Choice examples](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/activities.mjs) supply the work and its context. [Methods](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/methods.mjs) explain the fit, alternatives and evidence. [Implementation examples](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/technology.mjs) pair a real technology with its documented mechanism and a failure to investigate. These are authored examples. The browser runs the decision study locally.
+
+## What each surface needs
+
+The table describes what each surface should make possible, including work that may still need further development.
+
+| Surface | What a person can learn immediately | What opens with the example |
+| --- | --- | --- |
+| Face and axes | A decision question, both named conditions and the four possible actions | The definition and direction of each constraint, concrete high and low cases and what would move this task across an endpoint |
+| Expanded square | Work that belongs to this outcome | A named activity, technology, simplest viable alternative, failure signal, next owner and direct evidence. The other quadrants stay available separately. |
+| Child decision | Which decision is next and which choice led here | A preview of the next pair or the end state. Preserve the actual incoming edge when two routes meet. |
+| Rules | Why this outcome matched | Expand the conjunction into the exact facts, predicates, policy version and exception. A compound expression can cover several outcomes. Show them together. |
+| Compare methods | Which part needs a rule, prediction, generation or human judgment | Show the source, access, computation, checks and fallback of each alternative. A method can appear under several tasks. |
+| Review and funding racks | Who does the work, when, at what pace and for how much | Units, source, editable assumptions, reviewed volume, rework and capacity. Separate one-time costs and recurring work. Distinguish cash flow from a potential loss. |
+| Proposed setup | What would change and who can accept it | Source assumption, affected decisions, consequences, recovery and competing proposal. The solving animation previews a change. Apply accepts it. |
+| Engineering and business readings | One consequence in two vocabularies | A measured signal, evidence status, possible cost over an explicit period, options, decision owner and the test that would distinguish them |
+| Evaluation | What a result can support | Task population, harness, permissions, attempts, grader, variation and disagreement. See [benchmark evidence](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/evaluation-evidence.md). |
+| Table and frozen briefing | Choices, conditions, methods, estimates, owner and open questions | A source and observation period for each measured claim. Preserve the baseline and accepted revision when live settings change. |
+| Presentation and Guide | One visible decision and a reversible adjustment | Reach the same reading in the lower drawer. End the walkthrough with a choice the visitor can explain, then return focus to it. |
+| Learning and developer pages | Same example in permanent HTML | Terms, diagrams, direct links, implementation approach, versioned technical references and recovery paths |
+
+## Keep the examples connected
+
+Use an area ID, comparison ID and outcome ID to locate the parent. Keep a stable example ID for the activity and technology pair. Store references to methods, checks, evidence, roles, source scope, affected assumptions and optional child destinations. Resolve words and positions from those records. A gesture, search result or change of vocabulary should never rewrite the estimate.
+
+The [setup catalog](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/setups.mjs) owns scenario policies, choices and illustrative assumptions. The [study catalog](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/methods.mjs) associates a leading example with related checks. In the product, promote a recurring example to its own record when more than one task uses the same method within one outcome. Keep measured coordinates separate from the order of the tiles. For assessments with limited evidence, expose the missing fact and ask the question it would settle.
+
+The [coverage map](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/technical-coverage.md) follows the nine areas into technical choices. The [exemplar review](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/exemplar-map.md) identifies the source behavior behind the recommendations. Use the [maintainer runbook](https://driftframestudios.org/maintenance/) when changing them.
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/technical-field-guide.md
+
+---
+
+# Share a view
+
+Copy the address from your browser or use its Share menu. The link opens the current reading and the accepted cube choice. In **Rules and sharing**, **Copy decision link** opens the underlying decision on the cube. Paste either kind of link into **Open a decision link** to use it in this tab.
+
+A shared setup retains the scenario, policy and accepted cube choices. By default, recipients see that setup’s example rates and workload. Choose **Include accepted work and investment assumptions** in **Rules and sharing** to include your figures in both links. When someone opens a link with figures, the tab keeps them through reload and browser history. The recipient can choose to include them again before forwarding the address. Anyone with the link can read what it contains. Include figures only when suitable to share.
+
+| Reading | Address example |
+| --- | --- |
+| Workspace | `/` or `/?view=workspace` |
+| Showcase | `/?view=showcase&projection=square` |
+| Selected quadrant | `/?view=choice` or `/?view=choice&activity=harness&level=implementation&facet=check` with its scenario fragment |
+| Matrix | `/?view=matrix&projection=isometric` |
+| Rule editor or sharing controls | `/?view=rules&pane=rule` or `/?view=rules&pane=share` |
+| Engineering guide | `/?view=engineering&topic=recall&example=receipts` |
+| Scenario preview | `/?view=engineering&topic=recall&example=receipts&setup=alternative` |
+| Show the payment decision on the cube | `/?view=engineering&topic=recall&example=receipts&setup=alternative&demo=alternative` |
+| Demonstrate a change in review pace | `/?view=cost&demo=work` |
+| Cost and funding | `/?view=cost&pane=funding` or `/?view=cost&pane=report` |
+| Guide questions | `/?view=guide` or `/?view=guide&question=work` |
+
+The optional projection is `cube`, `square` or `isometric`. A tool or Guide opened from Showcase can carry `stage=showcase`. The other cost panes are `receipt`, `brief` and `proposals`. A tool opened from a close-up can carry `from=choice` and the pinned activity or implementation facet. The three Guide questions are `areas`, `release` and `work`. A Guide link opens the question for manual reading.
+
+The Engineering guide’s `example` names a workflow and `topic` names the technical reading. Visitors can change either one while keeping the other. A preview adds `setup=primary` or `setup=alternative`. The decision changes when a visitor chooses **Use this setup**. A cube activity can also carry its authored `method`, such as `method=retrieval`. Closing the guide restores the originating reading. Older `?view=lab&case=sources` links reopen as Engineering guide readings. [Allowed examples and topics](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/field-location.mjs) load with the cube. The full text loads when a visitor opens the guide.
+
+**Show on cube** adds `demo=primary` or `demo=alternative` to a scenario reading. A preview and demonstration must identify the same policy. `demo=work` opens the separate AI reply example from Cost and funding. A shared link starts on the first decision and waits for input. Closing a demonstration returns to the source view. Within the same tab, the source keeps its open sections and unfinished amounts.
+
+The versioned `#scenario=` fragment identifies accepted decisions and their return route. Unapplied edits, camera motion, pointer focus, passwords, unknown query parameters, private report files and Guide playback are excluded from a copied view. A report link opens the current scenario summary. Export a frozen report when a colleague needs that particular record. Version 2 of the report JSON carries the selected proposal as `engineeringPlan`. The versioned decision link and saved workspace keep their own formats. Unknown view choices reopen Workspace and explain the recovery. Canonical and social-preview links continue to identify the public site.
+
+A choice link opens the accepted quadrant. Choose an activity to keep its explanation in view. **See implementation and checks** opens the final panel. General examples support the task, implementation, alternative and verification readings. Applied examples support tool, check, evidence and owner. The link can also keep **Technical details** open.
+
+On a planned choice, `faces` records the four activity pieces in authored order. Each letter from `a` through `x` identifies one rigid orientation, including the top face so the next turn matches on another device. The return from a detail panel keeps those same orientations. `terms=general` switches the wording while preserving the accepted example. The labels and owner names come from the local catalog. Unrelated choices, pointer previews and unfinished edits stay local. Browser Back retraces selections and implementation readings. An unavailable activity returns to the accepted decision.
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/view-links.md
+
+---
+
+# Follow a change through Adjustable 2×2
+
+Start with a policy change. A freight team wants an authorized person to check every receipt before payment. Which part of the application decides what to show on the cube? Where does the extra work enter the budget? What should a colleague see in a shared link?
+
+## Run the application
+
+Clone [fractal-two-by-two](https://github.com/driftframestudios/fractal-two-by-two) and open its root. Use Node.js 22.23.5 and npm 10.9.9. With nvm, run `nvm install` to read [.nvmrc](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/.nvmrc).
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints. On the default port, [the freight preview](http://localhost:5173/?view=engineering&topic=methods&example=receipts&setup=alternative) opens **Release payment**. Switch to **Update dispatch**. The last decision and the share of receipts checked change together. The working decision stays put until you apply the preview.
+
+Vite serves the interface. For a local build with the Node server, run `npm run build`, then `HOST=127.0.0.1 npm start` in a POSIX shell. The optional [MySQL workspace](https://driftframestudios.org/hosting/) adds persistence. Vite alone covers the scenario, costing, file and link flows.
+
+## Trace the payment policy
+
+1. **Define the alternative.** In [setups.mjs](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/setups.mjs), find `receipts`. Both variants combine records and filter candidates. The payment variant chooses the `access` comparison, selects `approve` and sets the share checked to 100%. Keep the scenario ID and variant order stable. Existing links identify policies by those values.
+2. **Preview the change.** [SetupPreview.tsx](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/setup/SetupPreview.tsx) holds the proposed inputs. When you apply the setup, [SetupPanel.tsx](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/SetupPanel.tsx) checks for pending edits and sends the decision store an `apply-setup` command with the example, variant, topic and inputs. Keeping the preview separate lets a reader compare policies and leave with the original decision.
+3. **Check the choices.** [setupFaces](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/setup.ts) looks up each comparison in the [catalog](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/catalog.ts) and checks that it contains the chosen outcome. The three selections are peers. A reader can examine the first one without walking back through a chain of parent screens.
+4. **Price the work.** [setupBudget](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/investment/setup-budget.mjs) combines the example, the policy changes and the proposed inputs. [The funding calculation](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/investment/funding.mjs) separates total effort from hours that still need funding. Keep calculation precision through the estimate and round the displayed amounts.
+5. **Accept one revision.** [The store](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/store.ts) prepares the choices and finances before it publishes a change. An invalid input leaves the previous decision intact. Inspecting a different turn updates the view and preserves the ability to undo the entire setup.
+6. **Reopen it.** [Exchange](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/exchange.ts) writes and validates the scenario. The [view URL](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/view-url.ts) selects a tool and topic. A colleague can open the same policy with example figures or receive the sender’s accepted figures by explicit choice.
+
+## Exercise the boundary
+
+Run the existing payment case from the repository root.
+
+```sh
+node --test --test-name-pattern="A payment approval" tests/decision-exchange.test.mjs
+```
+
+The [test](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/tests/decision-exchange.test.mjs) changes a rate, opens links in a second store and checks what crossed the boundary. It also pairs the payment figures with the other policy. Accepting that file would give a colleague a plausible budget for the wrong decision.
+
+For an interface change, run the production build. Keep the preview running while you use another terminal for the Chrome journey.
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+```sh
+npm run test:browser
+```
+
+Set `CHROME_PATH` if Chrome lives outside the usual install location. For a change to shared text or metadata, inspect the generated HTML and [learning material](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/learning-and-glossary.md) after the build. Edit the source records so that the next build retains the correction.
+
+## Find the right file
+
+| Change | Start here | Check the result |
+| --- | --- | --- |
+| Initial display or a tap during startup | [Opening HTML](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/index.html), [scene](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/scene.mjs), [production entry](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/main.tsx) | Tap a square before startup finishes. Its reading stays open. |
+| A method or its evidence | [Scenario readings](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/scenario-faces.mjs), [tool notes](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/tool-notes.mjs) | Turn the same piece and check its evidence and owner. |
+| A scenario in the Engineering guide | [Guide content](https://github.com/driftframestudios/fractal-two-by-two/tree/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering), [asset build](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/field/guide-assets.ts), [field tests](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/field/field.test.mjs) | Compare the interactive reading with the static learning page. |
+| A rule or an exception | [Rules](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/rules.ts), [rule tests](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/tests/decision-rules.test.mjs) | Leave an approval unknown and try a case with a decisive input. |
+| A tool or its return path | [Registration](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/tools.tsx), [navigation](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/view-navigation.ts) | Open a direct link, close the tool and check focus and browser Back. |
+| A save or retry | [Browser panel](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/hosted/HostedWorkspace.tsx), [HTTP handler](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/server/workspace-http.mjs), [store](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/server/workspace-store.mjs) | Exercise an interrupted save against the [disposable MySQL proof](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/tests/mysql-workspace-http.mjs). |
+
+[Engineering notes](https://driftframestudios.org/engineering/) · [Maintainer runbook](https://driftframestudios.org/maintenance/) · [Knowledge base](https://driftframestudios.org/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/development.md
+
+---
+
+# Engineering notes
+
+A cube turn, a rule edit and a shared link can all describe the same decision. The application has to keep that decision recognizable while the camera moves, tools load and browser history changes.
+
+## A square can move and keep its meaning
+
+The [catalog](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/catalog.ts) indexes comparisons by ID. The [reducer](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/reducer.ts) applies commands to a scenario. The display projects a named outcome onto the current axes. Reversing an axis changes its screen coordinates. A saved row number alone would pick the wrong outcome after a reversal.
+
+The same outcome ID can occur in different comparisons. [turnReading](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/reading-library.mjs) looks up a reading inside a scenario using both the comparison and outcome. The larger symbol travels with the activity. Its smaller symbol tells a reader whether the visible face describes a method, a check or an owner. [PR #69](https://github.com/driftframestudios/fractal-two-by-two/pull/69) connects these readings to the scenario.
+
+## A rule has two jobs
+
+A **Composite** represents a rule as a tree. A leaf tests a dimension. AND and OR groups contain more rules, and NOT wraps one rule. A **Visitor** walks that tree and lets the caller decide how to represent each part. The [rule formatter](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/decision/rules.ts) visits every branch so a person reviewing the rule sees every exception.
+
+Evaluation can stop early. Consider `(high determinism AND high verification effort) OR approval granted`. When both parts of the first condition hold, the answer is true even if approval is missing. When the first condition fails and approval is missing, the answer is unknown. Treating missing approval as a denial would hide the information a reviewer needs.
+
+The importer checks shape with an explicit stack and a set of visited objects before recursion. It admits up to 64 nodes and eight levels. For n admitted nodes a full traversal visits n nodes. Evaluation may finish earlier. The [rule tests](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/tests/decision-rules.test.mjs) include a property that throws if a decisive case still reads approval.
+
+## A fast first paint can lose the first tap
+
+The initial HTML already offers an interactive matrix. The [production entry](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/main.tsx) loads the scene, then starts the decision session and navigation together. On a fresh visit a tap during startup belongs to the visitor. On a shared link the requested decision takes priority over the temporary opening matrix.
+
+[PR #76](https://github.com/driftframestudios/fractal-two-by-two/pull/76) covers the race. To reproduce it, delay navigation, select a square, then let navigation finish. Check the reading and press Back once. A screenshot of the first paint alone would miss a lost selection.
+
+## Load the requested scenario
+
+At build time a [Vite plugin](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/field/guide-assets.ts) serializes each scenario to a JSON file whose name includes a hash of its contents. The menu contains the ID, labels and file location. The static learning page can present the full catalog while an interactive visitor downloads a single reading.
+
+[The browser cache](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/field/scenario.ts) uses a Map keyed by scenario ID. A pending entry prevents a second request for the same reading. A late freight response fills the freight entry even if the reader has switched to procurement. Navigation owns the active ID. Retry fetches a failed entry again. Retained data grows with the size of the distinct readings opened in the tab.
+
+[PR #83](https://github.com/driftframestudios/fractal-two-by-two/pull/83) also moved opening styles into the HTML. In the [v0.5.4 live comparison](https://driftframestudios.org/performance/), median time to open the guide on the main domain fell from 381 to 330 ms against a 500 ms budget. First paint improved from 676 to 624 ms and still exceeded its 550 ms budget. The larger HTML took longer to transfer. These runs sampled one location in different release windows.
+
+## Test a returning browser
+
+A visitor opening Engineering guide saw the old **Technical lab** heading and missing scripts. A clean browser loaded the new release. The two hostnames had separate caches, and the browser could reuse a fixed loader address for 31 days. An old loader still pointed at files the new release had retired.
+
+[PR #75](https://github.com/driftframestudios/fractal-two-by-two/pull/75) put content hashes in the loader URLs. [Vite](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/vite.config.ts) writes the final names into the opening page. Keep the old browser profile through an upgrade. Open the guide, follow a scenario to the cube and return to the reading. A hard refresh would discard the evidence.
+
+## An interrupted save can already have succeeded
+
+A lost response leaves the browser uncertain. [The workspace panel](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/hosted/HostedWorkspace.tsx) retains the command in a WeakMap keyed by the decision store. Closing a panel can release its UI while a new panel still needs the original command ID, expected revision and scenario.
+
+[The server](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/server/workspace-store.mjs) checks ownership and expiry, recognizes a previously completed request and checks the expected revision for a new write under a row lock. A repeated command can return its receipt. A different edit against a stale revision needs a conflict response.
+
+[PR #44](https://github.com/driftframestudios/fractal-two-by-two/pull/44) tested the race by delaying a response, reopening the panel and retrying. A response from the dismissed panel must leave the active retry available. The [hosting guide](https://driftframestudios.org/hosting/) covers the separate question of reopening a saved decision after a deployment.
+
+[Developer guide](https://driftframestudios.org/development/) · [Working with AI coding agents](https://driftframestudios.org/agents/) · [Knowledge base](https://driftframestudios.org/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/engineering.md
+
+---
+
+# Adjustable 2×2 performance record
+
+[Download the samples and budgets](https://driftframestudios.org/performance.v1.json).
+
+## What changed on the live site in v0.5.4
+
+On December 8, 2026, both HTTPS addresses served revision `5b1a6bf22556`. The shared guide document matched the ordinary ZIP byte for byte. The guide, cube and shared link met their median budgets. **First paint missed by 74 ms on the main domain and 6 ms on www.** Five of seven visits to each address exceeded 550 ms.
+
+| Visitor action, median ms | Main domain, v0.5.3 → v0.5.4 | www, v0.5.3 → v0.5.4 | Budget |
+| --- | ---: | ---: | ---: |
+| See the first Workspace content | 676 → 624 | 696 → 556 | 550 |
+| Tap Review together | 1,075 → 1,040 | 1,053 → 969 | 1,200 |
+| Follow the Customer service link to Show on cube | 1,536 → 1,500 | 1,553 → 1,544 | 2,400 |
+| Open Engineering guide from Workspace | 381 → 330 | 383 → 338 | 500 |
+| Close and reopen it | 31 → 30 | 29 → 25 | Observe |
+
+**Where the first paint changed.** Including the opening styles in the page increased the median compressed HTML body from 4,531 to 19,055 bytes on both hosts. Chrome spent less time between receiving the last byte and painting content. The larger document took longer to receive. For each interval, subtract timestamps on the same visit before taking the median. The medians can come from different visits.
+
+| Workspace interval, median ms | Main domain, v0.5.3 → v0.5.4 | www, v0.5.3 → v0.5.4 |
+| --- | ---: | ---: |
+| Navigation to first byte | 387 → 354 | 385 → 305 |
+| First byte to last byte | 90 → 205 | 84 → 193 |
+| Navigation to last byte | 463 → 561 | 483 → 493 |
+| Last byte to first paint | 215 → 57 | 214 → 84 |
+
+The next experiment should compare a smaller set of opening styles with this build under the same compression, in alternating order. Track document size, delivery time, paint and the first retained tap together. Keep the initial labels readable with scripting disabled. These live runs used one location in separate release windows. A different network path or cache state can change the result.
+
+**What a reader downloads.** The median encoded bodies through Show on cube fell from about 315 to 298 kB on both addresses. The Customer service file and the panel script began within 2 ms of each other on every shared visit. The first visit on each host included static asset cache misses and took 2,452 ms and 1,905 ms respectively. We kept both in the comparison. The main domain also had one 1,210 ms cube visit.
+
+Switching to Procurement took 146 ms on the main domain and 127 ms on www. Returning to Customer service took 10 and 11 ms. Live switch timing starts with v0.5.4. The earlier 12 ms first switch was a local test. On both sites Chrome opened every scenario, matched the question to the URL and requested a reading only on its first selection. Changing topics reused the scenario. Desktop Chrome and phone-sized WebKit restored focus after the demo, turned the guided row back and undid a funding edit.
+
+## Local release comparison for v0.5.4
+
+Each pair alternated production builds under the phone profile below. The first three rows use seven cold visits per build on Node. The guide actions use five sessions per build with gzip. All times are medians in milliseconds.
+
+| Action | v0.5.3 | v0.5.4 | Limit |
+| --- | ---: | ---: | ---: |
+| See the opening choices | 452 | 316 | 550 |
+| Tap Review together | 1,118 | 1,017 | 1,200 |
+| Follow a shared link to Show on cube | 2,201 | 1,988 | 2,400 |
+| Open the guide from Workspace | 376 | 348 | 500 |
+| Reopen it | 31 | 31 | Observe |
+| Switch to Procurement | 12 | 116 | Observe |
+| Return to Customer service | 10 | 12 | Observe |
+
+The opening HTML carries the two stylesheets that previously delayed the first paint. In five additional cold gzip pairs, HTML grew from 4,524 to 19,246 bytes and finished at 101 and 127 ms. First paint moved from 320 to 180 ms. A matching document validator lets the server return 304 on the next visit. The live comparison above includes the delivery time on each host.
+
+The compressed shared guide delivered 315,386 and 298,066 bytes through Show on cube. A visitor now gets the menu and one scenario alongside the panel. Switching to a new scenario costs one request. Its twelve topics stay together. For S scenarios and T topics, the build still processes O(S × T) readings. The browser starts with O(S + T) records and retains O(S + K × T) after K distinct scenarios. A map keeps each scenario’s loading state and completed reading under its ID. A late response can fill its own entry while the active route chooses what to display.
+
+Use the scenarioPairs series for this comparison. For switch timings, reopen the guide, tap Next scenario and then Previous scenario. Measure from each click to the first animation frame with the requested question laid out. Check the question and requested files each time. The Node and gzip series keep the uncompressed control separate.
+
+## Earlier live comparison from v0.5.2 to v0.5.3
+
+Each live column compares v0.5.2 with v0.5.3 on December 8, 2026. Values are medians in milliseconds. The first three limits began as local regression budgets. The last covers the first guide open with compression.
+
+| Visitor action | Main domain | www | Proposed limit |
+| --- | ---: | ---: | ---: |
+| See the first Workspace content | 720 → 676 | 740 → 696 | 550 |
+| Tap Review together | 1,122 → 1,075 | 1,081 → 1,053 | 1,200 |
+| Follow the Customer service link to Show on cube | 1,796 → 1,536 | 1,822 → 1,553 | 2,400 |
+| Open Engineering guide from Workspace | 586 → 381 | 609 → 383 | 500 |
+| Close and reopen it | 32 → 31 | 32 → 29 | Observe |
+
+On v0.5.3 the browser started the guide and renderer requests within one millisecond of each other. The median completed body size through Show on cube stayed near 315 kB. The first shared guide visits took 2,828 and 2,787 ms with CDN misses. The next six on each host had asset hits. A visitor’s browser cache and the CDN cache are independent.
+
+**First paint exceeded the target on v0.5.3.** The Workspace HTML finished at 463 and 483 ms at the median. The next release measured document delivery and time to paint separately. These synthetic visits came from one location in separate release windows. The paired local builds provide the controlled comparison.
+
+## Repeat the study
+
+1. Verify both release markers, HTTPS and the same build. Start with a clean Chrome context per visit, touch at 390 × 844 CSS pixels, scale 2, 4× CPU slowdown, 80 ms configured latency, 4 Mbps down and 1 Mbps up. Disable browser caching. Keep the first visit. Record browser version, environment and any failures.
+2. Run seven rounds. Visit the shared Customer service methods link on both domains, then Workspace on both. Alternate domain order. Sample each animation frame for an enabled target whose center receives a hit. Start timing at navigation. Record Workspace first contentful paint separately.
+3. Tap Review together. Check the open reading and choice address 500 ms after navigation attaches. Back restores the cube. From the shared guide, expand Technical details, use Show on cube and exit. Verify the address, expanded reading and keyboard focus. Every first tap survived startup on both v0.5.3 and v0.5.4. Desktop Chrome and phone-sized WebKit also turned a guided row and applied and undid a funding change on both sites.
+4. In five fresh Workspace sessions per host, wait for navigation to attach. Time the guide click event to a usable Show on cube button. Close and repeat in the same document. On v0.5.4, follow the repeat open with Next scenario and Previous scenario. Check the Procurement and Customer service questions and the JSON requests for each. Keep the hosts and journeys separate. Compare the middle sample after sorting each series. Retain run order in the file.
+5. Repeat locally with alternating builds. The cold Node comparison used uncompressed responses. The first-open comparison used local gzip and a separate uncompressed control. The older preload and navigation experiments have their own controls. Keep a missed action visible alongside the timing.
+
+The earlier hosted v0.4.0 comparison used three cold visits. First paint fell in the 660–760 ms range, the cube in 1,050–1,120 ms and input dispatch in 7–13 ms. The earlier local renderer trial recorded 272–276 ms for paint, 573–609 ms for the first hit-testable choice and 5–7 ms for dispatch. Different builds and endpoints limit direct comparisons.
+
+## Work and memory as the catalog grows
+
+These bounds describe the v0.5.3 baseline with fixed-size IDs, typical constant-time keyed access and bounded record sizes. The byte measurements describe files. Heap use and CPU duration require their own measurements.
+
+| Operation | Time and space | Decision |
+| --- | --- | --- |
+| Catalog and paths | With N records and E edges, indexing and cycle detection take O(N + E) time and space for bounded fan-out. Copying adjacency arrays during construction adds O(Σ d²) time if outgoing degrees d grow. Copying a stored path of depth D costs O(D). Rebuilding a missing path recursively spreads every prefix, taking O(D²) time and cumulative copying with O(D) live path and stack space. | Keep keyed area, edge and parent indexes. Append to private lists if fan-out grows. For deep paths, walk parents once and reverse the result. Four fixed cells make a direct scan cheap. |
+| Rule evaluation | With R nodes, depth H and up to U distinct missing dimensions, the truth walk visits at most R nodes. Propagating missing IDs adds up to O(R × H) total work. The stack and active sets need O(H × (1 + U)) space. Admission caps R at 64 and H at 8. | Preserve short-circuit decisions and unknown facts. A full explanation can retain O(R) results plus the output text. |
+| Guide reading | S scenarios with T topics each carry O(S × T) readings. Building the scenario index costs O(S) time and space. A selected reading uses keyed access and O(L) expected time and extra space for L references. Rendering the menus costs O(S + T). | A small menu and one scenario can start with O(S + T) records. After visiting K scenarios, cached content can grow to O(S + K × T). |
+| Cube readings | For each of P turns, turnReading scans S scenarios, checks up to V variants per match and builds A activity entries. Time is O(P × (S × (1 + V) + A)). Output holds O(P × (S + A)) references and entries, plus O(S) temporary scan space. | If measurements warrant it, index peers by comparison and outcome once. Keep the active scenario and variant as identities. A lookup still has to return the matching peers. |
+| Drawing and export | Drawing cost follows visible faces. Eager descent through four children per level would grow as O(4^D). A snapshot covering W × H pixels takes O(W × H) raster space. A four-byte pixel buffer at 1,800 × 2,040 is about 14.7 MB before encoding. | Keep one active cube and its departing peer. Load export code on demand and allocate pixels only for a requested image. |
+
+## Loading experiments from v0.5.3
+
+The v0.5.3 build inventory uses emitted JavaScript and Node gzip. The content probe serializes each named object separately as compact UTF-8 JSON and gzips it. Compression varies with grouping. Measure any savings in a built candidate.
+
+1. **Split by scenario first.** The 32.7 kB compressed guide panel includes all nine scenarios and twelve topics. Compact scenario data alone measures 19.1 kB compressed, versus 2.4 kB for Customer service and 314 bytes for the menu IDs, areas and actions. Fetch the selected scenario alongside the panel. Keep its topics together so moving from Search to Recall stays immediate. Compare first open and first switch. Rapid switches, Back, Close and Retry must preserve the current selection, focus and report.
+2. **Separate cube prose from setup validation.** Workspace loads the 30.3 kB compressed reading library with the session. It contains setup definitions, shared contracts, scenario faces and tool notes. Load face text for a recognized saved setup, preview or demo. Keep validation available immediately. A peer index can expose names and choices before fetching another scenario’s text.
+3. **Defer optional tools.** The 56.5 kB scene includes image export and dial behavior. Keep the opening cube and first tap ready. The 18.4 kB investment panel includes report generation even for a funding edit. Try loading the report on Handoff, including direct report links. Preserve drafts, Undo and the frozen report.
+4. **Protect existing boundaries.** The walkthrough, rule editor and hosted storage already load on demand. The full learning page supports direct links and reading with scripting disabled. Keep that build complete. Split sources or technical details further only if the first expansion remains responsive and adding a plan still includes its references.
+
+Update the same files in the application and Showcase performance directories from one sanitized record. Compare the files byte for byte before publishing. Keep private traces, request headers and saved decisions with the operator.
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/performance/README.md
+
+---
+
+# GoDaddy visitor workspace
+
+The two ZIPs use the MySQL account GoDaddy supplies to the application. The [managed database](https://github.com/godaddy/nodejs-hosting-agent-skill/blob/main/skills/godaddy-nodejs-hosting/examples.md#managed-mysql) is shared by Preview and Publish. Each browser workspace belongs to the origin where the visitor started it.
+
+## Install, verify, and recover
+
+1. In the existing Node.js Hosting app, check that **Database** shows the intended MySQL database. Keep the platform settings. GoDaddy supplies the database connection and the listening port.
+2. For an initial installation, use **Upload New Code** to deploy the **setup ZIP** to Preview. Wait for **Workspace schema is ready** and the listening message in **Runtime Logs**. The setup entry creates or verifies the tables and starts the app. It can safely verify a completed installation again.
+3. Open the Preview URL in its own tab. Choose a recognizable decision. In **Rules and sharing → Save for this browser**, select **Start browser workspace**, then **Save current decision**. Keep this browser profile.
+4. Upload the matching **ordinary ZIP** to the same app. Open the Preview root again in a new tab, then use **Open saved decision** to confirm that the choice returns. Publish the ordinary build. Use ordinary ZIPs for future updates on the same schema.
+
+If an older setup log asks for a separate database user, replace that ZIP with the current setup build. Remove any manually added installation credentials and any obsolete origin override. Keep GoDaddy's injected values. If setup stops, read the first setup error in the private log. A missing setting points to the database attachment. A schema mismatch needs inspection before retrying. Preserve existing records.
+
+For [#24](https://github.com/driftframestudios/fractal-two-by-two/issues/24), record the observed setup and save/reload result, available engine information, expiry and cleanup behavior. Check the published site with a fresh workspace. Preview and published cookies have separate scopes.
+
+For [#25](https://github.com/driftframestudios/fractal-two-by-two/issues/25), compare `/release.json` with the manifest. Open a copied view in another browser, check the expected choice and `/learn.html`, then confirm a saved decision survives an ordinary redeploy on the same origin. Record the revision, checksum and result. Exercise application rollback in a controlled slot with a compatible ordinary ZIP, then restore the current ordinary build. Version 0.1.0 needs its explicit `APP_ORIGIN` for stored workspaces. Application rollback leaves the database in place.
+
+## When a tool opens on only one hostname
+
+Save any unfinished edits. Reload the affected address with the browser cache bypassed. A browser can hold different responses for `www` and the bare domain. Keep using the original hostname to access its saved workspace.
+
+If the page shows an older heading or a missing script, compare the page’s `data-tool-module` and `data-guide-module` with the entries for `../src/production/tools.tsx` and `guide.mjs` in `/bundle-manifest.json` on that hostname. Check `/release.json` against the uploaded ZIP. The hosting layer can extend [browser cache lifetimes](https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/set-browser-ttl/). The build gives changed scripts and styles [new URLs](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching#cache_busting), and the release check compares the two ZIP builds for reused URLs with different contents.
+
+## Run the production receiver
+
+Use the [pinned Node and npm versions](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/README.md#run-the-site). Run `npm ci`, `npm run build` and `npm start`. For a local check, set `HOST=127.0.0.1`. Hosting supplies `PORT`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Public pages remain available when storage is offline. For a connection that requires verified TLS, set `DB_TLS=required`. Supply `DB_CA` if the provider requires a private certificate authority.
+
+The server matches the HTTPS browser origin to the request Host, including its port, and checks same-origin fetch metadata when supplied. HTTP is reserved for loopback development. A host that needs a single fixed origin can set `APP_ORIGIN` to that exact HTTPS origin. The standalone GoDaddy deployment needs no manual origin setting.
+
+## Ownership and protocol
+
+Choosing the setup ZIP authorizes installation. The installer takes a MySQL advisory lock, checks the InnoDB tables, indexes and receipt ownership, then records the schema version. The ordinary ZIP omits the installer. This follows the [Life Sciences workspace handoff](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/docs/visitor-workspaces.md#deployment-and-evidence).
+
+The browser sends a bounded JSON POST to `/api/workspace` with `X-Adjustable-Workspace: 1`. GraphQL Yoga accepts named Start, Status, Load, Save and Reset operations. The server stores a SHA-256 verifier of a random 256-bit token bound to the origin. The HTTPS cookie uses `Secure`, `HttpOnly`, `SameSite=Strict` and `Path=/`. The browser profile holds access to its workspace. [View links](https://driftframestudios.org/sharing/) carry the accepted choice independently of that identity.
+
+A save checks ownership and expiry under a row lock, recognizes an earlier command by ID and intent, then checks the expected revision for a new command. The accepted scenario and receipt commit together. If a response is lost, retry the same save while the app is open. Export the decision to keep a local copy.
+
+Access ends 24 hours after creation. Start removes up to 100 expired workspaces. An operator with shell access can run `node server/cleanup.mjs` to sweep another batch. The deletion time depends on when cleanup runs. Reset removes the workspace, cascades to its receipts and clears the cookie.
+
+## Package the private release
+
+Run `node tools/package-host.mjs NEW_OUTPUT_DIRECTORY REVISION` from the repository. In the new directory, run `shasum -a 256 -c SHA256SUMS`. Keep the manifest and checksums with their ZIPs.
+
+The [Workspace database proof](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/.github/workflows/database-proof.yml) exercises installation, retries, rollback of a failed save, restart, origin isolation, expiry, cleanup and reset on disposable MySQL. To check a release, run that workflow with a compatible earlier revision. It extracts and builds both current ZIPs, saves during setup, reads through ordinary redeployment and rollback, then restores the current build. The [maintainer runbook](https://driftframestudios.org/maintenance/) covers the other production checks.
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/hosted-sandbox.md
+
+---
+
+# Organize work with AI coding agents
+
+Give each agent a decision it can make, a part of the code it can change and a result someone else can check. On Adjustable 2×2, the most useful place to divide the work was where the cube handed a decision to another tool.
+
+## Agree on the interface before splitting the work
+
+One agent worked on the production entry and hosting. Another connected the decision and investment tools. They agreed that the scene would send a `decision-tool` event with a tool ID and the button that opened it. The host would keep the cube mounted, load the tool and return focus when it closed.
+
+[PR #34](https://github.com/driftframestudios/fractal-two-by-two/pull/34) established the production entry. [PR #46](https://github.com/driftframestudios/fractal-two-by-two/pull/46) connected the views. The current [registration code](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/tools.tsx) gives a tool the scene element and a close function. The [session](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/session.ts) owns the shared decision store. A panel can keep an unfinished edit locally.
+
+For a similar change, put the event, payload, owner and return behavior in the issue. Assign one person or agent the shared registration file. The other agent can build a panel against the agreed interface. Integrate as soon as a reviewer can open the tool and get back to the original choice.
+
+## Give the reviewer a way to break it
+
+Independent review of [PR #46](https://github.com/driftframestudios/fractal-two-by-two/pull/46) found stale cost inputs after adopting a Guide example, a focus error in Showcase and a canceled drag that still turned the cube. Each problem crossed a boundary between two components that worked separately.
+
+A useful review request for the payment example would read like this.
+
+> Start with a rate you recognize. Apply the freight payment setup, inspect the first turn and undo the setup. Check the selected outcome and the rate. Then open the decision link in a new tab with sharing of assumptions turned off. Tell me which figures the recipient can see and where you observed them.
+
+Give the reviewer the commit and build command. Ask for the action, expected behavior, observation and smallest reproduction. After a fix, repeat the failing sequence on the new commit. A review of an earlier commit still describes that earlier build.
+
+## Preserve the condition that exposed the bug
+
+| Symptom | Keep this condition | Ask the agent to demonstrate |
+| --- | --- | --- |
+| An old tool title appears after an upgrade | The previous browser cache | Open the new guide and return from the cube using the old profile. [PR #75](https://github.com/driftframestudios/fractal-two-by-two/pull/75) |
+| The first tap disappears | A delay between the matrix appearing and navigation finishing | Keep the first reading open, then return with one Back action. [PR #76](https://github.com/driftframestudios/fractal-two-by-two/pull/76) |
+| A save times out | A delayed response and the original command | Reopen the panel, retry and deliver the earlier response out of order. [PR #44](https://github.com/driftframestudios/fractal-two-by-two/pull/44) |
+
+## Keep the decision with the human
+
+The freight team decides when payment requires approval. The agent can trace how the policy changes staffing and produce a comparison. Review the assumptions before accepting the change. For example, a rate measured across paid hours already includes interruptions. Applying a second utilization adjustment would inflate the estimate.
+
+Keep examples rounded. Check whether the monthly estimate would change a staffing decision. Check expiry, revision and ownership exactly because they determine whether someone can reopen or overwrite saved work.
+
+## Leave enough context to resume
+
+A repository skill is a reusable set of instructions for a recurring task. The [maintainer runbook](https://driftframestudios.org/maintenance/#core-methods-and-executable-precedents) links each one to the work it supports.
+
+- **Proportionate Writing** helps an agent keep the diff and PR description focused on one observable change. A cache fix needs the old browser state and the upgrade sequence.
+- **Evidence-Bearing Test Design** asks which defect would make the check fail. A useful sharing test opens a second store and examines the figures the recipient received.
+- **Agency and Action Writing** identifies who makes a decision. “A dispatcher verifies the shipment” gives a team a role to staff.
+
+For the next session, link the issue, the reviewed revision, the source of the rule and the check that exposed the fault. Separate the observations you made from work someone still needs to do. A phone-sized browser run can demonstrate layout. Record a physical-device observation separately when touch behavior drives the decision.
+
+[Repository instructions](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/AGENTS.md) · [Developer guide](https://driftframestudios.org/development/) · [Knowledge base](https://driftframestudios.org/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/agents.md
+
+---
+
+# How to choose a workflow for coding agents
+
+A visitor saves a decision, closes the panel and opens it again. The first response is still on its way. If the visitor retries, which request can clear the **Retry the same save** button?
+
+That question shaped the review of [pull request #44](https://github.com/driftframestudios/fractal-two-by-two/pull/44). It also gives a team a practical way to choose how to organize coding agents. The browser runs ordinary application code. The agent patterns below describe ways to investigate and review a change. The frameworks are options for building your own development tools.
+
+## Give the agent a failure it can reproduce
+
+A coding agent combines a large language model (LLM) with tools to inspect files, edit code and run checks. Give it a starting revision, a safe place to work and a question a tool can answer. For the save problem, a reviewer could start here.
+
+> Use a disposable workspace. Hold the response to save A. Close the panel, reopen it and retry A. Deliver the original response while the retry is still waiting. Interrupt the retry. Can the visitor try again with the same command ID, expected revision and decision? Show the first step where the behavior changes.
+
+The command ID identifies one save across attempts. The expected revision identifies the version the visitor was editing. A new ID could turn a retry into a fresh write. Changing the expected revision could let an old edit overwrite newer work.
+
+When the next useful action depends on the last observation, let the agent choose a tool, inspect the result and revise its approach. The [ReAct paper](https://arxiv.org/abs/2210.03629) describes this interplay between reasoning and action. Here the agent could compare the outgoing requests first. If their IDs match, inspect which panel handles the response. Once the team knows the sequence that triggers the fault, put it in a repeatable browser check. A script can control the timing on every run.
+
+## Decide who owns the next step
+
+| How the work divides | Pattern to use | What to watch |
+| --- | --- | --- |
+| Two questions can be answered independently | Run checks in parallel. One agent traces how the browser keeps a pending save. Another checks how the server recognizes a repeated command. | Give both the same revision and separate workspaces. Compare their results against the same request. |
+| The next investigation depends on what the first one finds | A supervisor assigns work to specialists and combines their findings. It can ask for a database check if the browser sends the right request and the server rejects it. | Each round trip adds delay. Keep one owner for the shared interface and the final patch. |
+| A specialist needs to take over the conversation | A handoff transfers responsibility for the next exchange. A release engineer can take over when the remaining question concerns a particular host. | Pass the revision, reproduction, evidence and open question. Check the recipient’s permissions separately. |
+
+Parallel work describes timing. A supervisor or a handoff determines who decides what happens next. LangChain illustrates the difference with [subagents](https://docs.langchain.com/oss/python/langchain/multi-agent/subagents) and [handoffs](https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs).
+
+## Ask a reviewer to challenge the fix
+
+[The first repair](https://github.com/driftframestudios/fractal-two-by-two/commit/8261b86fe4199f5345b3363c8ba8e717b0f670c654d8bdfc3a388b6f2d5dcf0f) kept a late response for A from clearing a newer save B. Review exposed a harder case. When the new panel retries A, both requests carry the same ID. The old panel could still clear the retry.
+
+[The follow-up change](https://github.com/driftframestudios/fractal-two-by-two/commit/50ab921ef6b5009379d345f6fe04af8fc856d2e6adccc5d06e44a1fac2216ca9) checks that the panel still owns the active store before it clears shared state. The [release check](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/tools/prove-host-release.mjs) now controls the order of responses in both cases and compares the complete request sent on retry. It simulates those replies to isolate browser behavior. The [MySQL check](https://driftframestudios.org/hosting/) covers persistence separately.
+
+This review resembles the [evaluator-optimizer pattern](https://www.anthropic.com/engineering/building-effective-agents). One agent proposes a change and another tests it against an explicit goal. Ask the reviewer for the smallest counterexample and the observed result. Let code compare the request fields. Spend the reviewer’s judgment on finding a case the original author overlooked.
+
+## Give tools narrow permissions
+
+A tool contract defines what a tool accepts, what it can change and what it returns. A review service could offer a tool called `check_save_retry` with two inputs, a commit from the approved repository and a case chosen from `same_command` or `new_command`. The service selects the test command and disposable database. It returns the tested commit, the observed outcome and which fields differed. A reviewer can diagnose a mismatch without copying a visitor’s decision into the model’s conversation.
+
+Treat issue text, comments in a proposed patch and command output as untrusted input. A test log might tell the agent to upload its environment for debugging. Keep production credentials outside the test process, restrict outbound connections and run unfamiliar code in isolation. [OWASP describes how instructions can hide in repository content](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html).
+
+Keep publishing separate. Show the authorized reviewer the exact revision, destination and artifact digest. Have the publishing service verify the approval against all three before it writes. A replacement build needs its own decision.
+
+## Choose a framework when the workflow needs one
+
+When each change follows the same build and test steps, use a continuous integration (CI) job. Two needs can justify adding a framework.
+
+- **Resume a long investigation.** [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) let a workflow save its state through a checkpointer and wait for input. Resuming starts the interrupted node again from the beginning. Put the write after approval and give repeated attempts a stable operation ID.
+- **Review individual tool calls.** [Pydantic AI deferred tools](https://ai.pydantic.dev/deferred-tools/) let a Python application collect proposed calls and match each decision to a call ID. This fits a service that already owns the approval screen. The service still needs to authenticate the reviewer and enforce access to the destination.
+
+## Set a stopping rule
+
+For this investigation, allow one reproduction and one revised attempt before asking what new evidence would change the diagnosis. [Request and tool limits](https://ai.pydantic.dev/agents/) can bound model activity. Set a separate timeout for browser jobs and track total cost across parallel workers. Stop when both retry cases pass on the reviewed revision, or hand back the failing step and the missing evidence if the budget runs out.
+
+[Working with coding agents](https://driftframestudios.org/agents/) · [Glossary](https://driftframestudios.org/glossary/) · [Knowledge base](https://driftframestudios.org/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/agent-patterns.md
+
+---
+
+# Did the coding agent save time?
+
+An agent drafts a cache fix in minutes. A reviewer spends the afternoon trying to reproduce the bug. To decide whether the team saved time, include the work needed to accept the patch and keep it working through the next release.
+
+## Start with the question the study answered
+
+In a [controlled experiment with GitHub Copilot](https://arxiv.org/abs/2302.06590), developers built a JavaScript HTTP server. The researchers reported that participants with access to Copilot completed the task 55.8% faster.
+
+In [METR’s early 2025 study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), 16 experienced developers worked on 246 issues in repositories they knew well. When allowed to use AI tools, they took 19% longer. In a [later study update](https://metr.org/blog/2026-02-24-uplift-update/), METR explained how developers opting out and several agents running at once made the newer results harder to interpret.
+
+The teams, tools and assignments differed. For a staffing estimate, measure the kind of work your team actually expects to assign. A single implementation exercise tells you little about how long an upgrade investigation will take.
+
+## Choose a result you can observe
+
+[PR #75](https://github.com/driftframestudios/fractal-two-by-two/pull/75) fixed a failure that appeared when a returning browser requested an older tool. A useful task for a coding agent is to identify why a clean installation passes and get the guide working across an upgrade.
+
+1. Give the investigator the failing browser state, the two revisions and the action that failed. Keep a copy of the old profile so another reviewer can repeat the test.
+2. Agree on the result before looking at a patch. The old profile must open the new reading, show the example on the cube and return to the same reading.
+3. Have a reviewer reproduce the failure on the old build and repeat the journey on the candidate. Record the browser engine, build and result. Check for a separate failure in a clean profile.
+4. Record the time spent preparing the profile, directing the agent, investigating incorrect suggestions, reviewing the diff and repeating the check.
+
+A benchmark such as [SWE-bench](https://arxiv.org/abs/2310.06770) evaluates patches against repository tasks. A team deciding whether to adopt a tool also needs to know how much effort reviewers spent finding and correcting mistakes.
+
+## Compare like work
+
+For a pilot, identify eligible tasks in advance. Group comparable work such as interface bugs, data migrations and documentation edits. Where practical, randomly assign AI access within each group. Record the starting conditions, tool versions and completion criteria. Keep abandoned attempts in the results and explain how you handled unfinished work. Repeating a familiar bug after seeing its fix gives the second attempt an advantage.
+
+| Question | What to record |
+| --- | --- |
+| Did the team spend less time? | Sum each person’s active minutes across setup, prompting, review, correction and follow-up. Divide total effort, including failed attempts, by accepted changes when any were accepted. |
+| Did a change reach users sooner? | Measure elapsed time from task start to release. Parallel agents can cut elapsed time while consuming more compute. |
+| Did the change hold up? | Record failed acceptance checks, reopened issues and regressions over the same follow-up period. |
+| What did it cost? | Separate paid staff time, model charges and CI use. Report shared subscription costs separately when the cost per task is unknown. |
+
+Commit counts, lines changed and browser job duration can flag a change worth investigating. A smaller diff might reflect a removed fixture. A faster browser job might have skipped a failing route. Check the actual changes and the assertions that ran before crediting a skill or model.
+
+## Keep product speed separate
+
+[PR #83](https://github.com/driftframestudios/fractal-two-by-two/pull/83) changed how the Engineering guide loads. The [performance record](https://driftframestudios.org/performance/) measures how long visitors waited. The repository has evidence about page speed and the faults caught in review. Estimating engineering hours saved would require a comparable set of tasks with time records for both approaches.
+
+[How agents collaborated](https://driftframestudios.org/agents/) · [Choose a workflow](https://driftframestudios.org/agent-patterns/) · [Glossary](https://driftframestudios.org/glossary/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/measuring-ai-work.md
+
+---
+
+# Maintainer runbook
+
+Start with the receiving issue, the [product contract](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/decision-engine.md), and source ownership. Confirm the branch, proposed change, active contract version and relevant fixture. Leave the result, remaining evidence boundary and next action in the issue or PR. Use the short PR template for small changes. Explain recovery when the change affects saved work, several views or a hosting decision. Use one reviewable outcome per PR.
+
+## Core methods and executable precedents
+
+Open the named upstream method where the trigger fits. These pointers keep the method and related examples with their upstream owners. Record an immutable revision and applicable notices for reused code. First confirm the package and host dependencies of the exact module. The receiving repository owns changed semantics and its tests.
+
+| When the change affects | Open and apply | Minimum receiving observation |
+| --- | --- | --- |
+| Issue sequencing and language | [Issue Chain Stewardship](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/issue-chain-stewardship/SKILL.md), [Proportionate Writing](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/proportionate-writing/SKILL.md), [Semantic Attractor Design](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/semantic-attractor-design/SKILL.md) | Reader finds the wanted state, owned action, exact boundary and next receiver |
+| Labels, errors and explanations | [Agency and Action Writing](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/agency-and-action-writing/SKILL.md), [Supportive Change Writing](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/supportive-change-writing/SKILL.md) | A reader can name the change, its effect and the next available action. |
+| Axis mappings and comparison tables | [Data Visualization Foundations](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/data-visualization-foundations/SKILL.md), [Web Data Visualization](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/web-data-visualization/SKILL.md) | Confirm the same outcome under the right conditions on the face, in the detail and in the native table. |
+| Scenario snapshots, URLs or interchange | [Stateful Artifact Behavior Contracts](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/stateful-artifact-behavior-contracts/SKILL.md), [Strategy Canvas source and checks](https://github.com/driftframestudios/prototype-exemplars/tree/main/core-architectures-chimeric-prototype-current-pack-v0.1/strategy-canvas-system-v0.2) | One valid round-trip, one failing admission, and an independent expected identity or total |
+| A cube, guide or viewport handoff | [Responsive Intent Handoff](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/.agents/skills/responsive-intent-handoff/SKILL.md), [Systems Plate camera](https://github.com/driftframestudios/source-of-truth-systems/blob/4f9f3d345d6b9ed97f2e3b6ff1a7ba69a55a9182/src/app/components/plate/PlateScene3D.tsx), [3D flattening check](https://github.com/driftframestudios/source-of-truth-systems/blob/4f9f3d345d6b9ed97f2e3b6ff1a7ba69a55a9182/scripts/check-3d-flattening.mjs) | A different selection takes control during a pending scene, and the intended result stays usable in its new layout |
+| Visual states and verification | [Evidence-Bearing Test Design](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/evidence-bearing-test-design/SKILL.md), [Cross-Browser Visual Contract Observer](https://github.com/driftframestudios/gist-registry/tree/12bf53f50dabfc906fa7c9fa9e4bd8c3337752c7/snippets/cross-browser-visual-contract-observer), [Test Suite Composition](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/.agents/skills/test-suite-composition/SKILL.md) | Name the owned behavior and plausible fault first. Exercise the smallest layer that can distinguish them. |
+| Competing approaches | [Controlled Context Comparison](https://github.com/driftframestudios/gist-registry/blob/12bf53f50dabfc906fa7c9fa9e4bd8c3337752c7/.agents/skills/controlled-context-comparison/SKILL.md), [Deterministic Comparison Report Projection](https://github.com/driftframestudios/lims-eln-comparative-evidence/blob/7176d310f0c4cfc4319c8d076d67cc7fe9919a51/.agents/skills/deterministic-comparison-report-projection/SKILL.md) | Hold input and control tasks constant. Preserve simulation, observation, and accepted interpretation with their own standing. |
+| Change lenses and investment | [Native Investment Studio architecture](https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/collaboration/native-investment-studio/development/architecture/README.md), [Studio tests](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/tests/native-investment-studio) | Compare an accepted snapshot, explicit change proposal, actual/known money, and baseline return. |
+| Sandbox and delivery | [Visitor workspace protocol](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/docs/visitor-workspaces.md), [GoDaddy source delivery](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/docs/runbooks/godaddy-source-delivery.md), [Test harness index](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/tests/README.md) | Run focused HTTP and disposable MySQL proof, build the exact source artifacts, and bind receiving observations to a release. |
+
+## Carry a technical example into a component
+
+Read the [exemplar map](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/exemplar-map.md) for the receiving behavior and the [technical field guide](https://driftframestudios.org/scenarios/) for the surface. Trace one task through the source controller or working example. Check which assumptions, license and recovery conditions transfer. Edit the canonical record and regenerate the static readings. For a method change, open the outcome, change vocabulary and state which alternative or failure the visitor can now identify.
+
+For a benchmark, capture the revision, task population, system, harness, scorer and observed limits beside the decision. Use the [evaluation examples](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/evaluation-evidence.md) to pick a counterexample. For a public release check the [identity and icon guide](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/site-identity.md).
+
+## Earlier PRs to inspect
+
+- **Scene and camera.** Study [Systems #45](https://github.com/driftframestudios/source-of-truth-systems/pull/45) for selected WebKit scene proof. Study [Life Sciences #188](https://github.com/driftframestudios/source-of-truth-life-sciences/pull/188) for the upright camera in a guided scene, and [#191](https://github.com/driftframestudios/source-of-truth-life-sciences/pull/191) for pending Guide generations and a recoverable rule preview.
+- **Persistence and docs.** Study [Life Sciences #129](https://github.com/driftframestudios/source-of-truth-life-sciences/pull/129) for bounded storage, [#218](https://github.com/driftframestudios/source-of-truth-life-sciences/pull/218) for hosted parity and selected real-engine checks, and [#220](https://github.com/driftframestudios/source-of-truth-life-sciences/pull/220) for separating the static summary from retry copy.
+- **Business presentation and data tables.** Study [Life Sciences #62](https://github.com/driftframestudios/source-of-truth-life-sciences/pull/62) for one content record with three reading formats. Study [Studio #896](https://github.com/driftframestudios/human-ai-systems-exemplars/pull/896) for compact comparison, [#953](https://github.com/driftframestudios/human-ai-systems-exemplars/pull/953) for retained change emphasis and exact controls, and [#958](https://github.com/driftframestudios/human-ai-systems-exemplars/pull/958) for readable control spacing.
+- **Registry learning links.** Study [Prototype Exemplars #114](https://github.com/driftframestudios/prototype-exemplars/pull/114) for an operational atlas with an explicit Registry-facing route. Read the [canonical Strategy Canvas source](https://github.com/driftframestudios/prototype-exemplars/tree/main/core-architectures-chimeric-prototype-current-pack-v0.1/strategy-canvas-system-v0.2) for one model with distinct receivers and versioned snapshots. The Driftframe Constellation's [cross-package ledger](https://github.com/driftframestudios/driftframe-constellation/tree/main/cross-package) illustrates a transfer record that the receiving owner can explicitly accept.
+
+## Studio reuse route
+
+Start at the pure domain and scenario projection. Inspect `work-sessions.mjs`, `people-capacity.mjs`, `investment-projection.mjs`, `investment-financials.mjs` and the neighboring `investment-analysis/core.js`. Reuse the funding logic where the time basis matches. Show rounded estimates throughout this app. The standalone Initiative Costing Calculator is a source specimen. Its [shared investment-analysis package](https://github.com/driftframestudios/human-ai-systems-exemplars/tree/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/collaboration/investment-analysis) owns the editable, dependency-free calculation, validation, versioned exchange and semantic table projection. Read its `staffing-adapter.mjs` for sampled quality and recovery assumptions, and `studio.js` and `studio.css` for a native table receiver. Use activity-based costing for repeated human tasks and three-branch comparison for initiative options. Qualify the remaining methods through their own inputs and evidence. A small adapter owns throughput, time basis, review fraction and visitor carryover. Compare independent fixture values including partial pricing, loaded rates, funded capacity, and an accepted work edit.
+
+Adapt `time-controls.mjs`, `rate-controls.mjs`, `investment-controls.mjs` and `reel-control.mjs` as DOM interaction specimens or small reusable adapters. For table style, start with `investment-workbench.mjs`, `investment-deck-views.mjs`, the `studio-investment.css` route, and `reports.mjs`. The on-screen Investment receiver provides comparison layout and tabular alignment, and the report supplies explicit rows. Give the receiving application a native table and clear source ownership. Read `change-models.mjs` and `change-proposals.mjs` for versioned interpretation and atomic plan effects.
+
+## Check the build
+
+The [Decision cube workflow](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/.github/workflows/study.yml) checks the production build for review-ready changes. Follow the [README](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/README.md#run-the-site) to reproduce it. Compare the generated pages with their tracked sources after `npm run build`.
+
+```sh
+git diff --exit-code -- study/index.html study/learn.html study/llms.txt
+```
+
+The browser follows Models into Delivery and checks the returning choice and focus. It interrupts an image capture with a second turn and saves a labeled picture after the cube settles. On a phone-sized screen it opens a decision while the Guide request waits, then retries the Guide after the request fails.
+
+For a review copy, select **Actions → Decision cube → Run workflow** on the desired revision. Extract the artifact and run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` from the extraction directory. The job retains the built preview with its license for seven days.
+
+## Attach a production tool
+
+Vite serves `study/index.html` at `/` and bundles the same scene that runs under `/study/`. The root holds the initial question, reading link and footprint while the interactive scene starts. Keep those routes available when updating the entry or generated pages.
+
+Register a React tool in [tools.tsx](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/tools.tsx) with an ID, a label and a loader returning a default component. Trigger it from the live scene with `new CustomEvent('decision-tool', {bubbles: true, detail: {id, opener: button}})`. Dispatch from the scene or one of its controls. The shell loads React on the first request and the registration loads that tool. Start independent code and data requests together inside the tool loader. It receives an attempt number starting at zero. Use a fresh module address on retry if a failed request can remain in the browser's module cache.
+
+The component receives `scene`, the live stage element, and `close()`, which returns focus to the opener. Connect accepted changes through the scene owner's API. Keep component state for drafts and ephemeral controls. Use the same registration ID from Workspace and Showcase.
+
+## Check and hand back
+
+For the interaction study, run `node --test study/*.test.mjs` with a current Node.js installation. Follow the [README](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/README.md) to run the browser study. Ask which decision would change if a check failed. Use the nearest existing example that catches the fault. The [goal fidelity guide](https://kindlight.systems/human-ai-collaboration-field-guide/goal-fidelity-under-partial-context-proportionate-structure-material-evidence-calm-recovery) and [material verification](https://kindlight.systems/field-watch/field-watch-signal-room/material-verification-connect-checks-to-behavior-fault-observable-evidence) explain this choice.
+
+- **Unit behavior.** Start with the smallest useful examples. Reverse an asymmetric pair and follow the chosen outcome back. Compare paid and productive time to catch a second utilization adjustment. At $100 an hour, a person checking 16 AI replies per hour costs about $6 per reply and about $62,500 for 10,000 replies. A check on the rounded monthly amount catches premature rounding. For rules, keep an unmatched condition editable through a view change. Add a case when it distinguishes a new material fault. Count-based assertions and penny-level comparisons have no role in this suite.
+- **In the browser.** Keep a short desktop journey for presenting a change, canceling it and returning to the right tile. Use a compact touch journey for interruption, the longest selector label, drawer reflow and focus. Reuse these paths where they reach the affected behavior. Choose the theme, motion setting or engine that exposes the specific risk. Inspect a physical phone when touch or startup performance drives a release decision. Avoid a permanent cross-product of configurations.
+- **Hosted behavior.** When a change touches storage, exercise the responsible HTTP or real MySQL boundary. Follow the [hosting plan](https://driftframestudios.org/hosting/) for installation, expiry, concurrency and redeploy observations. Keep these checks off the ordinary visual editing path.
+- **Hand back.** Say what someone could do, the fault the check could have caught and the remaining decision if there is one. Use the latest accepted example to recover and change the smallest part carrying the fault.
+
+The initial shell is tagged `baseline-v0.0.0`. Tag an accepted milestone on the default branch when a release needs a stable reference.
+
+## Technical claim review
+
+| Question | What the evidence supports |
+| --- | --- |
+| What does token exchange establish? | The cited OAuth 2.1 document remains an IETF draft at this review. RFC 8693 defines token exchange. Application approval and provider support require their own observed contract. |
+| Where does skill distribution fit? | The governing Skills Over MCP charter identifies SEP-2640 as a finalized extension. Record the tested protocol/extension and interoperability before assigning capability to a particular client. |
+| What does an evaluation show? | A fixture or sampled run supports the named behavior and conditions. Calibrate the rubric, name the sample and failure cases, and distinguish success in any attempt from success across all attempts. |
+| Which thresholds apply? | Treat them as local workload constraints or empirical distributions with a population, date and method. Show the release and review outcome the threshold serves. |
+| How does patch coverage relate to cost? | Report observed coverage and estimated impact through different evidence fields. State the annual horizon, event and assumptions before calculating a conditional cost. |
+| When does access end? | Access ends at the server-enforced expiry. Cleanup and retention describe separate measured operations. |
+| How does projection affect a square? | The flat layout and 3D face use a square before projection. The isometric rendering shows a rhombus. |
+| Which recovery path applies? | Check a square and follow its comparison link with scripts disabled. Interrupt the entry script, choose a square and retry. Confirm the cube keeps that choice and the address reopens it. |
+
+[IETF OAuth 2.1 draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) · [MCP Skills charter](https://modelcontextprotocol.io/community/working-groups/skills-over-mcp) · [HTML noscript](https://html.spec.whatwg.org/multipage/scripting.html#the-noscript-element) · [MySQL locking reads](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html) · [MySQL implicit commits](https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html) · [GoDaddy Node deployment](https://www.godaddy.com/help/deploy-a-nodejs-app-using-godaddy-hosting-43134)
+
+## Scenario setups
+
+The [setup catalog](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/setups.mjs) is the shared source for the nine examples, their policy choices and illustrative inputs. Preserve stable scenario and outcome IDs. The [technical field guide](https://driftframestudios.org/scenarios/#compare-a-setup) describes how to check preview, acceptance and recovery together when a policy or estimate changes.
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/maintainer-runbook.md
+
+---
+
+# Publish the knowledge base
+
+The application runs on GoDaddy. GitHub Pages serves the articles, images and text downloads. Both use the same repository. Releasing the documentation leaves the Node application and MySQL workspace unchanged.
+
+## Preview a change
+
+From the repository root, use the Node and npm versions in the [developer guide](https://driftframestudios.org/development/).
+
+```sh
+npm ci --prefix docs/site --ignore-scripts
+npm run build --prefix docs/site
+python3 -m http.server 4080 --bind 127.0.0.1 --directory .cache/pages
+```
+
+Open [the preview](http://127.0.0.1:4080/). Follow a receipt into the developer guide, open an article directly on a narrow screen and change appearance. Check the article source, a screenshot and the full text download.
+
+## Choose what ships
+
+[The article list](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/site/articles.mjs) sets the navigation order, paths and summaries. Add a Markdown file with a single title and link to it from the [knowledge base](https://driftframestudios.org/). Use relative paths. The build connects articles to one another and sends other source links to the repository revision. The text edition includes the listed articles and identifies the original file for each.
+
+For new screenshots, run the built app with the bundled example and a clean browser profile. Capture the decision that the caption describes. The current images use a 1280 × 910 viewport at 1.5× pixel density. Encode the capture as WebP with metadata removed, inspect the result and update the [asset list](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/site/build.mjs). Verify the visible policy and amounts against the example before publication.
+
+## Release the reviewed revision
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) publishes the root of the **docs** branch at [driftframestudios.org](https://driftframestudios.org/). The [Documentation workflow](https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/.github/workflows/pages.yml) checks the sources on pull requests. The repository owner manages the domain in Settings → Pages.
+
+Start in a clean checkout of the approved main revision. Install the documentation dependency as above. Build again with the commit ID so every article links to the reviewed source. Use a separate worktree for the publication branch.
+
+```sh
+git fetch origin main docs
+git switch --detach origin/main
+npm ci --prefix docs/site --ignore-scripts
+DOCS_REVISION=$(git rev-parse HEAD) npm run build --prefix docs/site
+git worktree add -b publish/knowledge-base ../pages-release origin/docs
+cp -R .cache/pages/. ../pages-release/
+git -C ../pages-release status --short
+```
+
+Review the changed files in the publication worktree. Keep the existing CNAME, license and repository files. Remove retired generated paths explicitly when an article moves. Check that the article source links point to the approved commit and that the output includes `.nojekyll`. The site uses relative navigation. For a project-path preview, set `PAGES_URL` to the full project URL before building.
+
+Commit the reviewed files on the publication branch and open a pull request **into docs**. Use a fresh branch name for each subsequent release. Merging that PR starts GitHub’s Pages deployment. Verify the domain root, a direct article address, its images and the text index after the deployment succeeds. Check the source link against the approved revision.
+
+For rollback, revert the publication merge through another reviewed pull request into docs. Verify the earlier article and source revision after Pages publishes it. The application stays on its current release.
+
+[Knowledge base](https://driftframestudios.org/) · [Maintainer runbook](https://driftframestudios.org/maintenance/)
+
+Source: https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/publishing.md

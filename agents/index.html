@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organize work with AI coding agents · Driftframe Studios</title><meta name="description" content="Divide work, agree on interfaces and review a change against the original failure.">
+<link rel="canonical" href="https://driftframestudios.org/agents/"><meta property="og:title" content="Organize work with AI coding agents · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/agents/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/" aria-current="page">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">AI-assisted coding / Adjustable 2×2</div>
+<h1 id="organize-work-with-ai-coding-agents">Organize work with AI coding agents</h1>
+<p>Give each agent a decision it can make, a part of the code it can change and a result someone else can check. On Adjustable 2×2, the most useful place to divide the work was where the cube handed a decision to another tool.</p>
+<h2 id="agree-on-the-interface-before-splitting-the-work">Agree on the interface before splitting the work</h2>
+<p>One agent worked on the production entry and hosting. Another connected the decision and investment tools. They agreed that the scene would send a <code>decision-tool</code> event with a tool ID and the button that opened it. The host would keep the cube mounted, load the tool and return focus when it closed.</p>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/pull/34">PR #34</a> established the production entry. <a href="https://github.com/driftframestudios/fractal-two-by-two/pull/46">PR #46</a> connected the views. The current <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/tools.tsx">registration code</a> gives a tool the scene element and a close function. The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/session.ts">session</a> owns the shared decision store. A panel can keep an unfinished edit locally.</p>
+<p>For a similar change, put the event, payload, owner and return behavior in the issue. Assign one person or agent the shared registration file. The other agent can build a panel against the agreed interface. Integrate as soon as a reviewer can open the tool and get back to the original choice.</p>
+<h2 id="give-the-reviewer-a-way-to-break-it">Give the reviewer a way to break it</h2>
+<p>Independent review of <a href="https://github.com/driftframestudios/fractal-two-by-two/pull/46">PR #46</a> found stale cost inputs after adopting a Guide example, a focus error in Showcase and a canceled drag that still turned the cube. Each problem crossed a boundary between two components that worked separately.</p>
+<p>A useful review request for the payment example would read like this.</p>
+<blockquote>
+<p>Start with a rate you recognize. Apply the freight payment setup, inspect the first turn and undo the setup. Check the selected outcome and the rate. Then open the decision link in a new tab with sharing of assumptions turned off. Tell me which figures the recipient can see and where you observed them.</p>
+</blockquote>
+<p>Give the reviewer the commit and build command. Ask for the action, expected behavior, observation and smallest reproduction. After a fix, repeat the failing sequence on the new commit. A review of an earlier commit still describes that earlier build.</p>
+<h2 id="preserve-the-condition-that-exposed-the-bug">Preserve the condition that exposed the bug</h2>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="preserve-the-condition-that-exposed-the-bug"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Keep this condition</th>
+<th>Ask the agent to demonstrate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An old tool title appears after an upgrade</td>
+<td>The previous browser cache</td>
+<td>Open the new guide and return from the cube using the old profile. <a href="https://github.com/driftframestudios/fractal-two-by-two/pull/75">PR #75</a></td>
+</tr>
+<tr>
+<td>The first tap disappears</td>
+<td>A delay between the matrix appearing and navigation finishing</td>
+<td>Keep the first reading open, then return with one Back action. <a href="https://github.com/driftframestudios/fractal-two-by-two/pull/76">PR #76</a></td>
+</tr>
+<tr>
+<td>A save times out</td>
+<td>A delayed response and the original command</td>
+<td>Reopen the panel, retry and deliver the earlier response out of order. <a href="https://github.com/driftframestudios/fractal-two-by-two/pull/44">PR #44</a></td>
+</tr>
+</tbody></table>
+</div><h2 id="keep-the-decision-with-the-human">Keep the decision with the human</h2>
+<p>The freight team decides when payment requires approval. The agent can trace how the policy changes staffing and produce a comparison. Review the assumptions before accepting the change. For example, a rate measured across paid hours already includes interruptions. Applying a second utilization adjustment would inflate the estimate.</p>
+<p>Keep examples rounded. Check whether the monthly estimate would change a staffing decision. Check expiry, revision and ownership exactly because they determine whether someone can reopen or overwrite saved work.</p>
+<h2 id="leave-enough-context-to-resume">Leave enough context to resume</h2>
+<p>A repository skill is a reusable set of instructions for a recurring task. The <a href="../maintenance/#core-methods-and-executable-precedents">maintainer runbook</a> links each one to the work it supports.</p>
+<ul>
+<li><strong>Proportionate Writing</strong> helps an agent keep the diff and PR description focused on one observable change. A cache fix needs the old browser state and the upgrade sequence.</li>
+<li><strong>Evidence-Bearing Test Design</strong> asks which defect would make the check fail. A useful sharing test opens a second store and examines the figures the recipient received.</li>
+<li><strong>Agency and Action Writing</strong> identifies who makes a decision. “A dispatcher verifies the shipment” gives a team a role to staff.</li>
+</ul>
+<p>For the next session, link the issue, the reviewed revision, the source of the rule and the check that exposed the fault. Separate the observations you made from work someone still needs to do. A phone-sized browser run can demonstrate layout. Record a physical-device observation separately when touch behavior drives the decision.</p>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/AGENTS.md">Repository instructions</a> · <a href="../development/">Developer guide</a> · <a href="../">Knowledge base</a></p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/agents.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

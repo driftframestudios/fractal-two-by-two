@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adjustable 2×2 performance record · Driftframe Studios</title><meta name="description" content="Compare live timing samples with local builds and performance budgets.">
+<link rel="canonical" href="https://driftframestudios.org/performance/"><meta property="og:title" content="Adjustable 2×2 performance record · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/performance/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/" aria-current="page">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">Develop / Adjustable 2×2</div>
+<h1 id="adjustable-22-performance-record">Adjustable 2×2 performance record</h1>
+<p><a href="../performance.v1.json">Download the samples and budgets</a>.</p>
+<h2 id="what-changed-on-the-live-site-in-v054">What changed on the live site in v0.5.4</h2>
+<p>On December 8, 2026, both HTTPS addresses served revision <code>5b1a6bf22556</code>. The shared guide document matched the ordinary ZIP byte for byte. The guide, cube and shared link met their median budgets. <strong>First paint missed by 74 ms on the main domain and 6 ms on www.</strong> Five of seven visits to each address exceeded 550 ms.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="what-changed-on-the-live-site-in-v054"><table>
+<thead>
+<tr>
+<th>Visitor action, median ms</th>
+<th align="right">Main domain, v0.5.3 → v0.5.4</th>
+<th align="right">www, v0.5.3 → v0.5.4</th>
+<th align="right">Budget</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>See the first Workspace content</td>
+<td align="right">676 → 624</td>
+<td align="right">696 → 556</td>
+<td align="right">550</td>
+</tr>
+<tr>
+<td>Tap Review together</td>
+<td align="right">1,075 → 1,040</td>
+<td align="right">1,053 → 969</td>
+<td align="right">1,200</td>
+</tr>
+<tr>
+<td>Follow the Customer service link to Show on cube</td>
+<td align="right">1,536 → 1,500</td>
+<td align="right">1,553 → 1,544</td>
+<td align="right">2,400</td>
+</tr>
+<tr>
+<td>Open Engineering guide from Workspace</td>
+<td align="right">381 → 330</td>
+<td align="right">383 → 338</td>
+<td align="right">500</td>
+</tr>
+<tr>
+<td>Close and reopen it</td>
+<td align="right">31 → 30</td>
+<td align="right">29 → 25</td>
+<td align="right">Observe</td>
+</tr>
+</tbody></table>
+</div><p><strong>Where the first paint changed.</strong> Including the opening styles in the page increased the median compressed HTML body from 4,531 to 19,055 bytes on both hosts. Chrome spent less time between receiving the last byte and painting content. The larger document took longer to receive. For each interval, subtract timestamps on the same visit before taking the median. The medians can come from different visits.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="what-changed-on-the-live-site-in-v054"><table>
+<thead>
+<tr>
+<th>Workspace interval, median ms</th>
+<th align="right">Main domain, v0.5.3 → v0.5.4</th>
+<th align="right">www, v0.5.3 → v0.5.4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Navigation to first byte</td>
+<td align="right">387 → 354</td>
+<td align="right">385 → 305</td>
+</tr>
+<tr>
+<td>First byte to last byte</td>
+<td align="right">90 → 205</td>
+<td align="right">84 → 193</td>
+</tr>
+<tr>
+<td>Navigation to last byte</td>
+<td align="right">463 → 561</td>
+<td align="right">483 → 493</td>
+</tr>
+<tr>
+<td>Last byte to first paint</td>
+<td align="right">215 → 57</td>
+<td align="right">214 → 84</td>
+</tr>
+</tbody></table>
+</div><p>The next experiment should compare a smaller set of opening styles with this build under the same compression, in alternating order. Track document size, delivery time, paint and the first retained tap together. Keep the initial labels readable with scripting disabled. These live runs used one location in separate release windows. A different network path or cache state can change the result.</p>
+<p><strong>What a reader downloads.</strong> The median encoded bodies through Show on cube fell from about 315 to 298 kB on both addresses. The Customer service file and the panel script began within 2 ms of each other on every shared visit. The first visit on each host included static asset cache misses and took 2,452 ms and 1,905 ms respectively. We kept both in the comparison. The main domain also had one 1,210 ms cube visit.</p>
+<p>Switching to Procurement took 146 ms on the main domain and 127 ms on www. Returning to Customer service took 10 and 11 ms. Live switch timing starts with v0.5.4. The earlier 12 ms first switch was a local test. On both sites Chrome opened every scenario, matched the question to the URL and requested a reading only on its first selection. Changing topics reused the scenario. Desktop Chrome and phone-sized WebKit restored focus after the demo, turned the guided row back and undid a funding edit.</p>
+<h2 id="local-release-comparison-for-v054">Local release comparison for v0.5.4</h2>
+<p>Each pair alternated production builds under the phone profile below. The first three rows use seven cold visits per build on Node. The guide actions use five sessions per build with gzip. All times are medians in milliseconds.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="local-release-comparison-for-v054"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th align="right">v0.5.3</th>
+<th align="right">v0.5.4</th>
+<th align="right">Limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>See the opening choices</td>
+<td align="right">452</td>
+<td align="right">316</td>
+<td align="right">550</td>
+</tr>
+<tr>
+<td>Tap Review together</td>
+<td align="right">1,118</td>
+<td align="right">1,017</td>
+<td align="right">1,200</td>
+</tr>
+<tr>
+<td>Follow a shared link to Show on cube</td>
+<td align="right">2,201</td>
+<td align="right">1,988</td>
+<td align="right">2,400</td>
+</tr>
+<tr>
+<td>Open the guide from Workspace</td>
+<td align="right">376</td>
+<td align="right">348</td>
+<td align="right">500</td>
+</tr>
+<tr>
+<td>Reopen it</td>
+<td align="right">31</td>
+<td align="right">31</td>
+<td align="right">Observe</td>
+</tr>
+<tr>
+<td>Switch to Procurement</td>
+<td align="right">12</td>
+<td align="right">116</td>
+<td align="right">Observe</td>
+</tr>
+<tr>
+<td>Return to Customer service</td>
+<td align="right">10</td>
+<td align="right">12</td>
+<td align="right">Observe</td>
+</tr>
+</tbody></table>
+</div><p>The opening HTML carries the two stylesheets that previously delayed the first paint. In five additional cold gzip pairs, HTML grew from 4,524 to 19,246 bytes and finished at 101 and 127 ms. First paint moved from 320 to 180 ms. A matching document validator lets the server return 304 on the next visit. The live comparison above includes the delivery time on each host.</p>
+<p>The compressed shared guide delivered 315,386 and 298,066 bytes through Show on cube. A visitor now gets the menu and one scenario alongside the panel. Switching to a new scenario costs one request. Its twelve topics stay together. For S scenarios and T topics, the build still processes O(S × T) readings. The browser starts with O(S + T) records and retains O(S + K × T) after K distinct scenarios. A map keeps each scenario’s loading state and completed reading under its ID. A late response can fill its own entry while the active route chooses what to display.</p>
+<p>Use the scenarioPairs series for this comparison. For switch timings, reopen the guide, tap Next scenario and then Previous scenario. Measure from each click to the first animation frame with the requested question laid out. Check the question and requested files each time. The Node and gzip series keep the uncompressed control separate.</p>
+<h2 id="earlier-live-comparison-from-v052-to-v053">Earlier live comparison from v0.5.2 to v0.5.3</h2>
+<p>Each live column compares v0.5.2 with v0.5.3 on December 8, 2026. Values are medians in milliseconds. The first three limits began as local regression budgets. The last covers the first guide open with compression.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="earlier-live-comparison-from-v052-to-v053"><table>
+<thead>
+<tr>
+<th>Visitor action</th>
+<th align="right">Main domain</th>
+<th align="right">www</th>
+<th align="right">Proposed limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>See the first Workspace content</td>
+<td align="right">720 → 676</td>
+<td align="right">740 → 696</td>
+<td align="right">550</td>
+</tr>
+<tr>
+<td>Tap Review together</td>
+<td align="right">1,122 → 1,075</td>
+<td align="right">1,081 → 1,053</td>
+<td align="right">1,200</td>
+</tr>
+<tr>
+<td>Follow the Customer service link to Show on cube</td>
+<td align="right">1,796 → 1,536</td>
+<td align="right">1,822 → 1,553</td>
+<td align="right">2,400</td>
+</tr>
+<tr>
+<td>Open Engineering guide from Workspace</td>
+<td align="right">586 → 381</td>
+<td align="right">609 → 383</td>
+<td align="right">500</td>
+</tr>
+<tr>
+<td>Close and reopen it</td>
+<td align="right">32 → 31</td>
+<td align="right">32 → 29</td>
+<td align="right">Observe</td>
+</tr>
+</tbody></table>
+</div><p>On v0.5.3 the browser started the guide and renderer requests within one millisecond of each other. The median completed body size through Show on cube stayed near 315 kB. The first shared guide visits took 2,828 and 2,787 ms with CDN misses. The next six on each host had asset hits. A visitor’s browser cache and the CDN cache are independent.</p>
+<p><strong>First paint exceeded the target on v0.5.3.</strong> The Workspace HTML finished at 463 and 483 ms at the median. The next release measured document delivery and time to paint separately. These synthetic visits came from one location in separate release windows. The paired local builds provide the controlled comparison.</p>
+<h2 id="repeat-the-study">Repeat the study</h2>
+<ol>
+<li>Verify both release markers, HTTPS and the same build. Start with a clean Chrome context per visit, touch at 390 × 844 CSS pixels, scale 2, 4× CPU slowdown, 80 ms configured latency, 4 Mbps down and 1 Mbps up. Disable browser caching. Keep the first visit. Record browser version, environment and any failures.</li>
+<li>Run seven rounds. Visit the shared Customer service methods link on both domains, then Workspace on both. Alternate domain order. Sample each animation frame for an enabled target whose center receives a hit. Start timing at navigation. Record Workspace first contentful paint separately.</li>
+<li>Tap Review together. Check the open reading and choice address 500 ms after navigation attaches. Back restores the cube. From the shared guide, expand Technical details, use Show on cube and exit. Verify the address, expanded reading and keyboard focus. Every first tap survived startup on both v0.5.3 and v0.5.4. Desktop Chrome and phone-sized WebKit also turned a guided row and applied and undid a funding change on both sites.</li>
+<li>In five fresh Workspace sessions per host, wait for navigation to attach. Time the guide click event to a usable Show on cube button. Close and repeat in the same document. On v0.5.4, follow the repeat open with Next scenario and Previous scenario. Check the Procurement and Customer service questions and the JSON requests for each. Keep the hosts and journeys separate. Compare the middle sample after sorting each series. Retain run order in the file.</li>
+<li>Repeat locally with alternating builds. The cold Node comparison used uncompressed responses. The first-open comparison used local gzip and a separate uncompressed control. The older preload and navigation experiments have their own controls. Keep a missed action visible alongside the timing.</li>
+</ol>
+<p>The earlier hosted v0.4.0 comparison used three cold visits. First paint fell in the 660–760 ms range, the cube in 1,050–1,120 ms and input dispatch in 7–13 ms. The earlier local renderer trial recorded 272–276 ms for paint, 573–609 ms for the first hit-testable choice and 5–7 ms for dispatch. Different builds and endpoints limit direct comparisons.</p>
+<h2 id="work-and-memory-as-the-catalog-grows">Work and memory as the catalog grows</h2>
+<p>These bounds describe the v0.5.3 baseline with fixed-size IDs, typical constant-time keyed access and bounded record sizes. The byte measurements describe files. Heap use and CPU duration require their own measurements.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="work-and-memory-as-the-catalog-grows"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Time and space</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Catalog and paths</td>
+<td>With N records and E edges, indexing and cycle detection take O(N + E) time and space for bounded fan-out. Copying adjacency arrays during construction adds O(Σ d²) time if outgoing degrees d grow. Copying a stored path of depth D costs O(D). Rebuilding a missing path recursively spreads every prefix, taking O(D²) time and cumulative copying with O(D) live path and stack space.</td>
+<td>Keep keyed area, edge and parent indexes. Append to private lists if fan-out grows. For deep paths, walk parents once and reverse the result. Four fixed cells make a direct scan cheap.</td>
+</tr>
+<tr>
+<td>Rule evaluation</td>
+<td>With R nodes, depth H and up to U distinct missing dimensions, the truth walk visits at most R nodes. Propagating missing IDs adds up to O(R × H) total work. The stack and active sets need O(H × (1 + U)) space. Admission caps R at 64 and H at 8.</td>
+<td>Preserve short-circuit decisions and unknown facts. A full explanation can retain O(R) results plus the output text.</td>
+</tr>
+<tr>
+<td>Guide reading</td>
+<td>S scenarios with T topics each carry O(S × T) readings. Building the scenario index costs O(S) time and space. A selected reading uses keyed access and O(L) expected time and extra space for L references. Rendering the menus costs O(S + T).</td>
+<td>A small menu and one scenario can start with O(S + T) records. After visiting K scenarios, cached content can grow to O(S + K × T).</td>
+</tr>
+<tr>
+<td>Cube readings</td>
+<td>For each of P turns, turnReading scans S scenarios, checks up to V variants per match and builds A activity entries. Time is O(P × (S × (1 + V) + A)). Output holds O(P × (S + A)) references and entries, plus O(S) temporary scan space.</td>
+<td>If measurements warrant it, index peers by comparison and outcome once. Keep the active scenario and variant as identities. A lookup still has to return the matching peers.</td>
+</tr>
+<tr>
+<td>Drawing and export</td>
+<td>Drawing cost follows visible faces. Eager descent through four children per level would grow as O(4^D). A snapshot covering W × H pixels takes O(W × H) raster space. A four-byte pixel buffer at 1,800 × 2,040 is about 14.7 MB before encoding.</td>
+<td>Keep one active cube and its departing peer. Load export code on demand and allocate pixels only for a requested image.</td>
+</tr>
+</tbody></table>
+</div><h2 id="loading-experiments-from-v053">Loading experiments from v0.5.3</h2>
+<p>The v0.5.3 build inventory uses emitted JavaScript and Node gzip. The content probe serializes each named object separately as compact UTF-8 JSON and gzips it. Compression varies with grouping. Measure any savings in a built candidate.</p>
+<ol>
+<li><strong>Split by scenario first.</strong> The 32.7 kB compressed guide panel includes all nine scenarios and twelve topics. Compact scenario data alone measures 19.1 kB compressed, versus 2.4 kB for Customer service and 314 bytes for the menu IDs, areas and actions. Fetch the selected scenario alongside the panel. Keep its topics together so moving from Search to Recall stays immediate. Compare first open and first switch. Rapid switches, Back, Close and Retry must preserve the current selection, focus and report.</li>
+<li><strong>Separate cube prose from setup validation.</strong> Workspace loads the 30.3 kB compressed reading library with the session. It contains setup definitions, shared contracts, scenario faces and tool notes. Load face text for a recognized saved setup, preview or demo. Keep validation available immediately. A peer index can expose names and choices before fetching another scenario’s text.</li>
+<li><strong>Defer optional tools.</strong> The 56.5 kB scene includes image export and dial behavior. Keep the opening cube and first tap ready. The 18.4 kB investment panel includes report generation even for a funding edit. Try loading the report on Handoff, including direct report links. Preserve drafts, Undo and the frozen report.</li>
+<li><strong>Protect existing boundaries.</strong> The walkthrough, rule editor and hosted storage already load on demand. The full learning page supports direct links and reading with scripting disabled. Keep that build complete. Split sources or technical details further only if the first expansion remains responsive and adding a plan still includes its references.</li>
+</ol>
+<p>Update the same files in the application and Showcase performance directories from one sanitized record. Compare the files byte for byte before publishing. Keep private traces, request headers and saved decisions with the operator.</p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/performance/README.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

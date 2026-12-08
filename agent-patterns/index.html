@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to choose a workflow for coding agents · Driftframe Studios</title><meta name="description" content="Compare parallel agents, handoffs and tool approvals against a save retry bug.">
+<link rel="canonical" href="https://driftframestudios.org/agent-patterns/"><meta property="og:title" content="How to choose a workflow for coding agents · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/agent-patterns/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/" aria-current="page">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">AI-assisted coding / Adjustable 2×2</div>
+<h1 id="how-to-choose-a-workflow-for-coding-agents">How to choose a workflow for coding agents</h1>
+<p>A visitor saves a decision, closes the panel and opens it again. The first response is still on its way. If the visitor retries, which request can clear the <strong>Retry the same save</strong> button?</p>
+<p>That question shaped the review of <a href="https://github.com/driftframestudios/fractal-two-by-two/pull/44">pull request #44</a>. It also gives a team a practical way to choose how to organize coding agents. The browser runs ordinary application code. The agent patterns below describe ways to investigate and review a change. The frameworks are options for building your own development tools.</p>
+<h2 id="give-the-agent-a-failure-it-can-reproduce">Give the agent a failure it can reproduce</h2>
+<p>A coding agent combines a large language model (LLM) with tools to inspect files, edit code and run checks. Give it a starting revision, a safe place to work and a question a tool can answer. For the save problem, a reviewer could start here.</p>
+<blockquote>
+<p>Use a disposable workspace. Hold the response to save A. Close the panel, reopen it and retry A. Deliver the original response while the retry is still waiting. Interrupt the retry. Can the visitor try again with the same command ID, expected revision and decision? Show the first step where the behavior changes.</p>
+</blockquote>
+<p>The command ID identifies one save across attempts. The expected revision identifies the version the visitor was editing. A new ID could turn a retry into a fresh write. Changing the expected revision could let an old edit overwrite newer work.</p>
+<p>When the next useful action depends on the last observation, let the agent choose a tool, inspect the result and revise its approach. The <a href="https://arxiv.org/abs/2210.03629">ReAct paper</a> describes this interplay between reasoning and action. Here the agent could compare the outgoing requests first. If their IDs match, inspect which panel handles the response. Once the team knows the sequence that triggers the fault, put it in a repeatable browser check. A script can control the timing on every run.</p>
+<h2 id="decide-who-owns-the-next-step">Decide who owns the next step</h2>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="decide-who-owns-the-next-step"><table>
+<thead>
+<tr>
+<th>How the work divides</th>
+<th>Pattern to use</th>
+<th>What to watch</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Two questions can be answered independently</td>
+<td>Run checks in parallel. One agent traces how the browser keeps a pending save. Another checks how the server recognizes a repeated command.</td>
+<td>Give both the same revision and separate workspaces. Compare their results against the same request.</td>
+</tr>
+<tr>
+<td>The next investigation depends on what the first one finds</td>
+<td>A supervisor assigns work to specialists and combines their findings. It can ask for a database check if the browser sends the right request and the server rejects it.</td>
+<td>Each round trip adds delay. Keep one owner for the shared interface and the final patch.</td>
+</tr>
+<tr>
+<td>A specialist needs to take over the conversation</td>
+<td>A handoff transfers responsibility for the next exchange. A release engineer can take over when the remaining question concerns a particular host.</td>
+<td>Pass the revision, reproduction, evidence and open question. Check the recipient’s permissions separately.</td>
+</tr>
+</tbody></table>
+</div><p>Parallel work describes timing. A supervisor or a handoff determines who decides what happens next. LangChain illustrates the difference with <a href="https://docs.langchain.com/oss/python/langchain/multi-agent/subagents">subagents</a> and <a href="https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs">handoffs</a>.</p>
+<h2 id="ask-a-reviewer-to-challenge-the-fix">Ask a reviewer to challenge the fix</h2>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/commit/8261b86fe4199f5345b3363c8ba8e717b0f670c654d8bdfc3a388b6f2d5dcf0f">The first repair</a> kept a late response for A from clearing a newer save B. Review exposed a harder case. When the new panel retries A, both requests carry the same ID. The old panel could still clear the retry.</p>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/commit/50ab921ef6b5009379d345f6fe04af8fc856d2e6adccc5d06e44a1fac2216ca9">The follow-up change</a> checks that the panel still owns the active store before it clears shared state. The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/tools/prove-host-release.mjs">release check</a> now controls the order of responses in both cases and compares the complete request sent on retry. It simulates those replies to isolate browser behavior. The <a href="../hosting/">MySQL check</a> covers persistence separately.</p>
+<p>This review resembles the <a href="https://www.anthropic.com/engineering/building-effective-agents">evaluator-optimizer pattern</a>. One agent proposes a change and another tests it against an explicit goal. Ask the reviewer for the smallest counterexample and the observed result. Let code compare the request fields. Spend the reviewer’s judgment on finding a case the original author overlooked.</p>
+<h2 id="give-tools-narrow-permissions">Give tools narrow permissions</h2>
+<p>A tool contract defines what a tool accepts, what it can change and what it returns. A review service could offer a tool called <code>check_save_retry</code> with two inputs, a commit from the approved repository and a case chosen from <code>same_command</code> or <code>new_command</code>. The service selects the test command and disposable database. It returns the tested commit, the observed outcome and which fields differed. A reviewer can diagnose a mismatch without copying a visitor’s decision into the model’s conversation.</p>
+<p>Treat issue text, comments in a proposed patch and command output as untrusted input. A test log might tell the agent to upload its environment for debugging. Keep production credentials outside the test process, restrict outbound connections and run unfamiliar code in isolation. <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP describes how instructions can hide in repository content</a>.</p>
+<p>Keep publishing separate. Show the authorized reviewer the exact revision, destination and artifact digest. Have the publishing service verify the approval against all three before it writes. A replacement build needs its own decision.</p>
+<h2 id="choose-a-framework-when-the-workflow-needs-one">Choose a framework when the workflow needs one</h2>
+<p>When each change follows the same build and test steps, use a continuous integration (CI) job. Two needs can justify adding a framework.</p>
+<ul>
+<li><strong>Resume a long investigation.</strong> <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">LangGraph interrupts</a> let a workflow save its state through a checkpointer and wait for input. Resuming starts the interrupted node again from the beginning. Put the write after approval and give repeated attempts a stable operation ID.</li>
+<li><strong>Review individual tool calls.</strong> <a href="https://ai.pydantic.dev/deferred-tools/">Pydantic AI deferred tools</a> let a Python application collect proposed calls and match each decision to a call ID. This fits a service that already owns the approval screen. The service still needs to authenticate the reviewer and enforce access to the destination.</li>
+</ul>
+<h2 id="set-a-stopping-rule">Set a stopping rule</h2>
+<p>For this investigation, allow one reproduction and one revised attempt before asking what new evidence would change the diagnosis. <a href="https://ai.pydantic.dev/agents/">Request and tool limits</a> can bound model activity. Set a separate timeout for browser jobs and track total cost across parallel workers. Stop when both retry cases pass on the reviewed revision, or hand back the failing step and the missing evidence if the budget runs out.</p>
+<p><a href="../agents/">Working with coding agents</a> · <a href="../glossary/">Glossary</a> · <a href="../">Knowledge base</a></p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/agent-patterns.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

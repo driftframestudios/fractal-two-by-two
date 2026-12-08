@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the coding agent save time? · Driftframe Studios</title><meta name="description" content="Evaluate engineering effort, review time, quality and delivery costs.">
+<link rel="canonical" href="https://driftframestudios.org/measuring-ai-work/"><meta property="og:title" content="Did the coding agent save time? · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/measuring-ai-work/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/" aria-current="page">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">AI-assisted coding / Adjustable 2×2</div>
+<h1 id="did-the-coding-agent-save-time">Did the coding agent save time?</h1>
+<p>An agent drafts a cache fix in minutes. A reviewer spends the afternoon trying to reproduce the bug. To decide whether the team saved time, include the work needed to accept the patch and keep it working through the next release.</p>
+<h2 id="start-with-the-question-the-study-answered">Start with the question the study answered</h2>
+<p>In a <a href="https://arxiv.org/abs/2302.06590">controlled experiment with GitHub Copilot</a>, developers built a JavaScript HTTP server. The researchers reported that participants with access to Copilot completed the task 55.8% faster.</p>
+<p>In <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR’s early 2025 study</a>, 16 experienced developers worked on 246 issues in repositories they knew well. When allowed to use AI tools, they took 19% longer. In a <a href="https://metr.org/blog/2026-02-24-uplift-update/">later study update</a>, METR explained how developers opting out and several agents running at once made the newer results harder to interpret.</p>
+<p>The teams, tools and assignments differed. For a staffing estimate, measure the kind of work your team actually expects to assign. A single implementation exercise tells you little about how long an upgrade investigation will take.</p>
+<h2 id="choose-a-result-you-can-observe">Choose a result you can observe</h2>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/pull/75">PR #75</a> fixed a failure that appeared when a returning browser requested an older tool. A useful task for a coding agent is to identify why a clean installation passes and get the guide working across an upgrade.</p>
+<ol>
+<li>Give the investigator the failing browser state, the two revisions and the action that failed. Keep a copy of the old profile so another reviewer can repeat the test.</li>
+<li>Agree on the result before looking at a patch. The old profile must open the new reading, show the example on the cube and return to the same reading.</li>
+<li>Have a reviewer reproduce the failure on the old build and repeat the journey on the candidate. Record the browser engine, build and result. Check for a separate failure in a clean profile.</li>
+<li>Record the time spent preparing the profile, directing the agent, investigating incorrect suggestions, reviewing the diff and repeating the check.</li>
+</ol>
+<p>A benchmark such as <a href="https://arxiv.org/abs/2310.06770">SWE-bench</a> evaluates patches against repository tasks. A team deciding whether to adopt a tool also needs to know how much effort reviewers spent finding and correcting mistakes.</p>
+<h2 id="compare-like-work">Compare like work</h2>
+<p>For a pilot, identify eligible tasks in advance. Group comparable work such as interface bugs, data migrations and documentation edits. Where practical, randomly assign AI access within each group. Record the starting conditions, tool versions and completion criteria. Keep abandoned attempts in the results and explain how you handled unfinished work. Repeating a familiar bug after seeing its fix gives the second attempt an advantage.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="compare-like-work"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What to record</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Did the team spend less time?</td>
+<td>Sum each person’s active minutes across setup, prompting, review, correction and follow-up. Divide total effort, including failed attempts, by accepted changes when any were accepted.</td>
+</tr>
+<tr>
+<td>Did a change reach users sooner?</td>
+<td>Measure elapsed time from task start to release. Parallel agents can cut elapsed time while consuming more compute.</td>
+</tr>
+<tr>
+<td>Did the change hold up?</td>
+<td>Record failed acceptance checks, reopened issues and regressions over the same follow-up period.</td>
+</tr>
+<tr>
+<td>What did it cost?</td>
+<td>Separate paid staff time, model charges and CI use. Report shared subscription costs separately when the cost per task is unknown.</td>
+</tr>
+</tbody></table>
+</div><p>Commit counts, lines changed and browser job duration can flag a change worth investigating. A smaller diff might reflect a removed fixture. A faster browser job might have skipped a failing route. Check the actual changes and the assertions that ran before crediting a skill or model.</p>
+<h2 id="keep-product-speed-separate">Keep product speed separate</h2>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/pull/83">PR #83</a> changed how the Engineering guide loads. The <a href="../performance/">performance record</a> measures how long visitors waited. The repository has evidence about page speed and the faults caught in review. Estimating engineering hours saved would require a comparable set of tasks with time records for both approaches.</p>
+<p><a href="../agents/">How agents collaborated</a> · <a href="../agent-patterns/">Choose a workflow</a> · <a href="../glossary/">Glossary</a></p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/measuring-ai-work.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>
