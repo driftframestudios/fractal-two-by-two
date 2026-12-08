@@ -91,6 +91,11 @@ if (entryView==='workspace' && !location.hash.startsWith('#scenario=') && firstC
   state.selections.task = firstChoice.value
   accept({type:'select',outcome:firstChoice.value})
 }
+// Keep the native choices available for recovery without matching live scene selectors.
+const entryBackup = document.createElement('template')
+entryBackup.id = 'entry-backup'
+firstMatrix.replaceWith(entryBackup)
+entryBackup.content.append(firstMatrix)
 get('header .tools').innerHTML = action('guide',w.guide) + action('present',w.present,'primary')
 root.insertAdjacentHTML('beforeend', `
   <h2 class="visually showcase-title"></h2>
@@ -1038,8 +1043,8 @@ window.addEventListener('resize',keepFieldVisible,{passive:true})
 window.visualViewport?.addEventListener('resize',keepFieldVisible,{passive:true})
 draw()
 markOffsiteLinks(document.body)
-firstMatrix.remove()
-if (resumeChoice) focusChoice()
+entryBackup.remove()
+if (resumeChoice) activeTile().focus({preventScroll:true})
 revealCube()
 
 function revealCube() {

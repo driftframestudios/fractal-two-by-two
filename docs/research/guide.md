@@ -1,6 +1,16 @@
 # A Guide visitors can interrupt
 
-Someone sharing the cube on a call wants to answer a question, pause on the evidence and get back to an unfinished decision. Offer **Guide** beside the working cube. Opening it shows the questions and leaves the current view in place. Movement starts when the visitor chooses to play. Keep the learning link beside the Guide questions. The Workspace and learning page footers carry the creation credit.
+Someone sharing the cube on a call wants to answer a question, pause on the evidence and get back to an unfinished decision. Offer **Guide** beside the working cube. Opening it leaves the current decision in place. On a phone, choose **Watch walkthrough** or open **Questions** for a specific example. Movement starts when the visitor chooses to play. Keep the learning link beside the Guide questions. The Workspace and learning page footers carry the creation credit.
+
+## Following the cube on a phone
+
+At 390 × 844 CSS pixels the original player occupied 413 pixels. The area list came next, so the opening face extended below the screen. A touch anywhere in the scene also transferred control before the browser could tell a tap from a scroll. The [pointer event sequence](https://www.w3.org/TR/pointerevents3/#suppressing-a-pointer-event-stream) allows the browser to cancel that touch when it starts panning the page.
+
+The revised first step used 149 pixels in the same Chrome emulation. The cube stays above the area cards. In portrait, the caption can scroll away while the buttons stay in reach. A short landscape phone shows the player beside the cube. Use [More](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) to pause, seek, try the example or restore the original decision. The secondary controls open in the page so they can grow with text size. Leave [room for keyboard focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) below the playback row.
+
+During automatic playback, a vertical swipe can scroll the page even if it starts on a cube piece. A committed turn, chosen area or edited value hands the controls to the visitor. Choose **Rejoin** to show the step again or **×** to return to the original setup. Ordinary Workspace gestures stay available outside playback. With reduced motion, each step waits for the visitor.
+
+The [learning page](https://driftframestudios.com/learn.html#guided-examples) links directly to each question. A shared question opens at its first step and waits for the visitor. The full set of questions, the controls and the step titles come from the same [Guide text](../../study/guide-words.mjs).
 
 ## Questions worth following
 
@@ -30,6 +40,15 @@ The source evolved through a [compact playback strip](https://github.com/driftfr
 
 Begin with a custom pace and a selected child. Seek directly to the sample estimate, hide the tab, return and change the pace yourself. Wait past the old deadline. The edit should remain visible. Return to the original setup and confirm the earlier pace and route are still there. This targets the same failure as the [source Guide checks](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/tests/guided-exploration.test.mjs) for late callbacks and lost reading time, with an outcome someone on a call can recognize.
 
+
+## Other ways to guide a decision
+
+| Approach | When it would help | What to check |
+| --- | --- | --- |
+| Highlight a live control | Show which arrow moves the whole cube and which turns a slice. | Keep the label and tap target clear while the cue moves. |
+| Let a visitor perform each step | Ask someone to select **Inspect the run**, then explain what their choice revealed. | Accept equivalent keyboard and touch actions. Offer **Show me** and **Skip** when someone wants to watch. |
+| Pair a reading with a saved example | Put a **Show on cube** link beside a specific method or cost assumption. | Return to the person’s original reading and draft when they finish. |
+| Offer spoken guidance | Let someone follow a turn while looking at the face labels. | Keep captions and manual progress available. Start audio only on request. |
 
 ## What the prototype demonstrated
 

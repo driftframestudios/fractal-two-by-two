@@ -45,6 +45,7 @@
     summary:focus-visible { outline:3px solid #153dbc }
     details:has(:target), section:target > h3 { outline:2px solid #153dbc; outline-offset:3px }
     [id^="choice-"] { scroll-margin-top:1.5rem }
+    #guided-examples a { display:flex; align-items:center; min-height:2.75rem }
     details div[id] { scroll-margin-top:6rem }
     details h3 { font-size:1.05rem; margin-bottom:0 }
     details p { margin-block:.5rem 1rem }
@@ -65,6 +66,14 @@
         <tr><th scope="row">Low</th><td>Use rules</td><td>Review together</td></tr>
       </tbody>
     </table>
+    <nav id="guided-examples" aria-labelledby="guided-questions">
+      <h2 id="guided-questions">Try an example on the cube</h2>
+      <!-- Guide links -->
+      <a href="./?view=guide&amp;question=areas">How do I compare decision areas?</a>
+      <a href="./?view=guide&amp;question=release">How can a team check a software change?</a>
+      <a href="./?view=guide&amp;question=work">How much time might checking replies take?</a>
+      <!-- End guide links -->
+    </nav>
     <!-- Choice notes -->
     <h2>How do the choices differ?</h2>
     <section id="choice-audit"><h3>Audit the rule</h3><p>The steps are predictable. Keep evidence of each step so a reviewer can investigate a result that is hard to check.</p></section>

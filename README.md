@@ -7,7 +7,7 @@
 On [AI use cases](https://driftframestudios.com/), choose **Review together**, then **Find sources**. Select **See implementation and checks**. The shallow panel is the last level. Compare a search index with an exact lookup, then use **Back** to return to the activity. **All areas** opens other questions. **Read the matrix** presents the choices as a table.
 
 - On a phone, use the arrows beside **All areas** to browse. Swipe a 3D piece to turn a row or column, or tap a control under **Turn a slice**. Swipe beside the cube to scroll.
-- Open **Guide** to explore a question step by step or watch a walkthrough. **Return to my setup** restores your earlier choice and unfinished edits.
+- Open **Guide** to watch a walkthrough or [start with a question](https://driftframestudios.com/learn.html#guided-examples). On a phone, scroll while the Guide plays. Choosing a different area hands you control. **Rejoin** returns to the example. **More → Return to my setup** restores your earlier choice and unfinished edits.
 - Use **Rules and sharing** to read the decision for a business or engineering audience, inspect its rule, and copy a decision link or save a scenario file. Include assumptions only when they are suitable to share.
 - Open **Cost and funding** to compare an operating estimate, funded capacity and proposed assumptions. A preview shows the accepted and proposed values before you apply it. Undo restores the previous edit.
 - Open **Engineering guide** to see how a team could build and check a solution. Select **Recall at top N** and switch from insurance to freight to see how the measure changes. Add a plan to **Cost and funding → Scenario summary**.

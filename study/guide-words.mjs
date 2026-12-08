@@ -3,10 +3,10 @@ export const tours = [
     id: 'areas',
     question: 'How do I compare decision areas?',
     steps: [
-      { id: 'openAreas', title: 'Open the area list', caption: 'Use the arrows to step through areas, or open All areas and choose a question. The list stays open as the cube turns.' },
-      { id: 'models', title: 'Explore model choices', caption: 'Compare response time with daily volume in Model strategy and cost. The check mark follows your choice.' },
-      { id: 'data', title: 'Explore the context', caption: 'Compare a stable policy with a record that changes throughout the day in Data and context.' },
-      { id: 'grounding', title: 'Find a deeper question', caption: 'Retrieval and grounding has its own choices. The same area list reaches it directly.' }
+      { id: 'openAreas', title: 'Open the area list', caption: 'Use the arrows or choose a question in All areas. The list stays open as the cube turns.' },
+      { id: 'models', title: 'Explore model choices', caption: 'Compare response time and daily volume. The check mark follows your choice.' },
+      { id: 'data', title: 'Explore the context', caption: 'Compare a stable policy with records that change throughout the day.' },
+      { id: 'grounding', title: 'Find a deeper question', caption: 'Choose Retrieval and grounding to see how the team can find a source.' }
     ]
   },
   {
@@ -16,7 +16,7 @@ export const tours = [
       { id: 'delivery', title: 'Open the delivery decision', caption: 'Software delivery and change control asks how the team can review and reverse a change.' },
       { id: 'review', title: 'Review the results', caption: 'Open “Review the result.” A reviewer can read the checks, replay a case or compare versions.' },
       { id: 'pin', title: 'Keep an option in view', caption: 'Select “Inspect the run.” Its check mark shows which explanation you’re reading. Choose “Replay a case” to switch.' },
-      { id: 'implementation', title: 'Explore a release tool', caption: 'The shallow panel shows one example. Choose a tile to see how GitHub Actions runs checks or asks for approval before deployment.' },
+      { id: 'implementation', title: 'Explore a release tool', caption: 'GitHub Actions can run checks or wait for approval before deployment. Choose a tile to see how.' },
       { id: 'harness', title: 'Compare an evaluation tool', caption: 'Inspect AI can replay a task and score the resulting record. If an agent says it saved a change, check the record itself.' }
     ]
   },
@@ -27,7 +27,7 @@ export const tours = [
       { id: 'basis', title: 'Check an AI reply', caption: 'AI drafts an answer. A person checks the details before sending the reply.' },
       { id: 'rack', title: 'Open Human work', caption: 'The example starts with 10,000 replies checked a month at 20 replies per paid hour.' },
       { id: 'slower', title: 'Try a different pace', caption: 'Change the example to 16 replies checked per paid hour and keep the change as a draft.' },
-      { id: 'estimate', title: 'Read the change', caption: 'The team needs 125 more paid hours each month. At $100 an hour, the monthly estimate rises from $50,000 to $62,500.' }
+      { id: 'estimate', title: 'Read the change', caption: 'At $100 an hour, 125 extra paid hours raise the monthly estimate from $50,000 to $62,500.' }
     ]
   }
 ]
@@ -39,6 +39,8 @@ export const guideWords = {
   playhead: 'Guide progress',
   start: 'Watch walkthrough',
   select: 'Questions',
+  options: 'More',
+  exit: 'Exit Guide and return to my setup',
   move: 'How to move the cube',
   play: 'Play',
   demo: 'Guide example',
@@ -51,9 +53,10 @@ export const guideWords = {
   resume: 'Resume',
   done: 'Done',
   restore: 'Return to my setup',
-  manual: 'Explore step by step',
+  manual: 'Step by step',
   takeover: 'Explore on my own',
   rejoin: 'Show this step',
+  rejoinShort: 'Rejoin',
   adopt: 'Use this example…',
   close: 'Close Guide',
   paused: 'Tour paused.',
