@@ -295,7 +295,15 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   for(const type of ['decision-turn','input','change','click']) root.addEventListener(type,intervene,true)
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden && active()) pause()})
   window.addEventListener('blur',()=>{if(active()) pause()})
-  motion.addEventListener('change',()=>{if(!host.hidden)pause()})
+  motion.addEventListener('change',()=>{
+    if (host.hidden) return
+    const prior=doc.activeElement
+    pause()
+    if (player.contains(prior) && !prior.offsetWidth) focus(command('next'))
+  })
+  window.addEventListener('resize',()=>{
+    if (active() && !detached) camera.reframe(currentStep())
+  })
   return {
     open, close, pause, sample:()=>Boolean(origin),
     question:()=>active()?currentStep().tour.id:'',

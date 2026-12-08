@@ -60,6 +60,12 @@ export function mountCamera(root) {
     }
     frames.length=0
   }
+  function reframe(step) {
+    // A layout change can move the cue from the area arrows to the list, or expose the work preview.
+    if (!['openAreas','rack','slower','estimate'].includes(step.id)) return
+    const targets=locate(root,step).filter(el=>el?.offsetWidth)
+    if (targets.length!==frames.length || targets.some((el,i)=>el!==frames[i].target)) show(step)
+  }
   function show(step,{animate=false}={}) {
     clear()
     const targets = locate(root,step).filter(el=>el?.offsetWidth)
@@ -90,5 +96,5 @@ export function mountCamera(root) {
       frames.push({target,frame})
     }
   }
-  return {show,clear}
+  return {show,clear,reframe}
 }
