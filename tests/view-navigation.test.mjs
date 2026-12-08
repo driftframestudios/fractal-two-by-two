@@ -12,6 +12,11 @@ test('A presentation link carries its square and projection without copying priv
   const store=createDecisionStore(),history=bindHistory(store,browser)
   store.commit([{type:'select',outcome:'audit'},{type:'work',work:{pace:16,rate:100,monthly:10000}}])
   const before=store.getSnapshot(),local=browser.history.state
+  const reload=createDecisionStore(),reloadedHistory=bindHistory(reload,browser)
+  const preview=reload.getSnapshot()
+  browser.dispatchEvent(new Event('popstate'))
+  assert.equal(reload.getSnapshot(),preview,'A demo exit after reload keeps the accepted decision behind the setup preview.')
+  reloadedHistory.destroy()
   const copied=viewAddress(browser.location,{view:'showcase',projection:'square'},store.shareHash(false).value)
   assert.equal(copied.search,'?view=showcase&projection=square')
   assert.deepEqual(readView(copied).route,{view:'showcase',projection:'square'})
