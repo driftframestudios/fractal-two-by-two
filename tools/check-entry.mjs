@@ -113,14 +113,17 @@ export async function checkStaticEntry(browser, url) {
     await recovery.goto(new URL('?view=workspace&utm_source=signature',url).href)
     const choice = recovery.getByRole('radio',{name:'Audit the rule'})
     await choice.check()
+    await recovery.evaluate(() => document.fonts.ready)
     const opening = await position(choice)
     await recovery.getByText(/Keep evidence of each step/).waitFor()
     await recovery.getByRole('button',{name:'Try the 3D view again'}).click()
     const square = recovery.locator('[data-square=audit][aria-pressed=true]')
     await square.waitFor()
-    const settled = await position(square)
-    assert.ok(settled.every((value,i)=>Math.abs(value-opening[i])<1), 'Keep the chosen square in place when 3D controls arrive')
     await recovery.waitForURL(address => address.hash.startsWith('#scenario='))
+    await recovery.evaluate(() => document.fonts.ready)
+    const settled = await position(square)
+    assert.ok(settled.every((value,i)=>Math.abs(value-opening[i])<1),
+      `Keep the chosen square in place when 3D controls arrive. Opening [${opening}], ready [${settled}]`)
   } finally {
     await recovery.close()
   }

@@ -126,10 +126,11 @@
 }
 #decision-stage .brand b { margin:0; width:34px; height:34px; background:url('./icon.svg') center / contain no-repeat; box-shadow:none; border-radius:0 }
 #decision-stage .in-focus .grips { display:none }
-@container(max-width:400px) {
+@container(max-width:440px) {
   #decision-stage .brand { font-size:1rem; gap:var(--s4) }
   #decision-stage .brand b { width:28px; height:28px }
   #decision-stage header .tools button { padding-inline:var(--s8) }
+  #decision-stage header [data-do=guide]::before { margin-inline-end:var(--s4) }
 }
 
 /* The large sign names the depth. A smaller sign on each piece changes with its reading. */

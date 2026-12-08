@@ -4,8 +4,8 @@
   --red:var(--coral,#ff7a66); --yellow:var(--gold,#f2c94c);
   pointer-events:none;
 }
-/* Keep the native choice and the live sticker in the same place. The controls arrive with their handlers. */
-#decision-stage:has(#first-matrix) header .tools { min-height:var(--hit) }
+/* The real controls reserve their space before their handlers are ready. */
+#decision-stage header .tools[inert] { visibility:hidden }
 #first-matrix .navigator strong {
   grid-column:2; display:flex; align-items:center; padding-inline:var(--s8);
   min-height:max(var(--hit),calc(1.3rem * 1.4 + var(--s16) + 2px)); font:700 1rem/1.4 var(--display);

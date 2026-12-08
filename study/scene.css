@@ -338,7 +338,8 @@
   #decision-stage header .brand b { width:var(--s24); height:var(--s24) }
   #decision-stage header .tools { gap:var(--s4) }
   #decision-stage header .tools button[data-do] { font-size:.95rem; padding-inline:var(--s4) }
-  #decision-stage .read-card { gap:var(--s4) }
+  #decision-stage:not(.presenting,.tour-layout) .navigator { gap:var(--s4); padding-inline:var(--s8) }
+  #decision-stage .navigator .read-card { gap:var(--s4); padding-inline:var(--s4) }
 }
 
 #decision-stage :is(.area-slot,.bar,.bar .tools,.presentation-tools) { align-items:end }

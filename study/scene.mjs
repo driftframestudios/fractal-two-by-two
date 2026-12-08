@@ -96,7 +96,6 @@ const entryBackup = document.createElement('template')
 entryBackup.id = 'entry-backup'
 firstMatrix.replaceWith(entryBackup)
 entryBackup.content.append(firstMatrix)
-get('header .tools').innerHTML = action('guide',w.guide) + action('present',w.present,'primary')
 root.insertAdjacentHTML('beforeend', `
   <h2 class="visually showcase-title"></h2>
   <section class="guide-shell" hidden></section>
@@ -1043,6 +1042,7 @@ window.addEventListener('resize',keepFieldVisible,{passive:true})
 window.visualViewport?.addEventListener('resize',keepFieldVisible,{passive:true})
 draw()
 markOffsiteLinks(document.body)
+get('header .tools').removeAttribute('inert')
 entryBackup.remove()
 if (resumeChoice) activeTile().focus({preventScroll:true})
 revealCube()
