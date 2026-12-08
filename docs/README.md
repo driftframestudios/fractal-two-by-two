@@ -2,7 +2,7 @@
 
 A team can agree that AI reads a receipt well and still disagree about whether it should release a payment. Adjustable 2×2 lets the team compare those decisions, identify who has authority to act and estimate the work each policy creates.
 
-[Open the application](https://driftframestudios.com/) · [Read the glossary](https://driftframestudios.com/learn.html) · [Project README](../README.md)
+[Open the application](https://driftframestudios.com/) · [Read the glossary](https://driftframestudios.com/learn.html) · [Project README](../README.md) · [Publish the documentation](publishing.md)
 
 ## Explore a decision
 
