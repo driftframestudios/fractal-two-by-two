@@ -18,7 +18,7 @@ The [plane transforms](../../study/solid.css) apply the camera, slice and local 
 
 ## Waiting for a real operation
 
-The [life-sciences loading experience](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/3bb1465c9fb59ff186425eb7b152bed0a2385ed4/docs/loading-experience.md) keeps a useful entry page while scripts arrive and gives later waits a local indicator. Here the opening page offers the decision matrix. After 140 ms a small cube turns its rows and individual pieces inside a Mondrian frame. If the scene arrives first, it opens directly. Otherwise the outer panels flutter away over 670 ms while the controls already work.
+The [life-sciences loading experience](https://github.com/driftframestudios/source-of-truth-life-sciences/blob/3bb1465c9fb59ff186425eb7b152bed0a2385ed4/docs/loading-experience.md) keeps a useful entry page while scripts arrive and gives later waits a local indicator. Here the first HTML offers a working decision matrix. A narrow Mondrian frame appears at the edges after 140 ms and flutters away as the cube takes over. A faster load skips the frame. The visitor can choose a square throughout.
 
 The Guide, decision tools and browser workspace name the operation beside a local cube. The moving pieces indicate an ongoing request. A response, cancellation or recovery action ends that wait. Hidden tabs pause the spinner. Reduced motion shows a still cube, immediate choices and the same status text. See the [opening styles](../../study/waiting.css) and [W3C guidance on motion from interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html).
 

@@ -32,7 +32,7 @@
   <!-- End site identity -->
   <link rel="stylesheet" href="affordances.css">
   <style>
-    body { color-scheme:light; margin:0 auto; padding:1rem; max-width:62ch; background:#fffaf2; color:#17345f; font:1.1rem/1.5 system-ui }
+    body { color-scheme:light; margin:0 auto; padding:1rem; max-width:62ch; overflow-wrap:anywhere; background:#fffaf2; color:#17345f; font:1.1rem/1.5 system-ui }
     h1, h2 { line-height:1.15; margin-top:1.5em }
     a { color:#153dbc; text-underline-offset:.18em }
     a:focus-visible { outline:3px solid currentColor; outline-offset:3px }
@@ -44,6 +44,7 @@
     summary { cursor:pointer; font-weight:650; padding:.6rem 0 }
     summary:focus-visible { outline:3px solid #153dbc }
     details:has(:target), section:target > h3 { outline:2px solid #153dbc; outline-offset:3px }
+    [id^="choice-"] { scroll-margin-top:1.5rem }
     details div[id] { scroll-margin-top:6rem }
     details h3 { font-size:1.05rem; margin-bottom:0 }
     details p { margin-block:.5rem 1rem }
@@ -54,7 +55,7 @@
   <main>
     <a href="./" data-site-name>Driftframe Studios Adjustable 2×2</a>
     <h1>Who checks the work?</h1>
-    <nav><a href="#field-tools">Engineering guide</a> · <a href="#glossary">Terms and implementation</a></nav>
+    <nav><a href="#matrix">Decision matrix</a> · <a href="#field-tools">Engineering guide</a> · <a href="#glossary">Terms and implementation</a></nav>
     <p>First ask how fully a rule determines the answer. Then ask how much work it takes to check. A draft can allow several good answers and still be easy to verify.</p>
     <table id="matrix">
       <caption>AI use cases</caption>
@@ -64,6 +65,13 @@
         <tr><th scope="row">Low</th><td>Use rules</td><td>Review together</td></tr>
       </tbody>
     </table>
+    <!-- Choice notes -->
+    <h2>How do the choices differ?</h2>
+    <section id="choice-audit"><h3>Audit the rule</h3><p>The steps are predictable. Keep evidence of each step so a reviewer can investigate a result that is hard to check.</p></section>
+    <section id="choice-lead"><h3>A person decides</h3><p>Several answers could work, and checking one takes judgment. AI can organize the evidence. A person weighs the tradeoffs and chooses what to do.</p></section>
+    <section id="choice-rules"><h3>Use rules</h3><p>The steps are predictable and the result is easy to check. Apply the rule and send exceptions to a person.</p></section>
+    <section id="choice-review"><h3>Review together</h3><p>Several answers could work, and a person can check the details quickly. AI drafts a reply. The reviewer checks it before sending.</p></section>
+    <!-- End choice notes -->
     <h2>What would slower reply checking cost?</h2>
     <p>In this example, a person checks each AI-drafted reply before sending it. At 20 replies checked per paid hour, 10,000 replies take about 500 hours a month. At 16, they take 625 hours. Who could cover the extra 125 hours?</p>
     <p>At $100 per paid hour, the monthly estimates are $50,000 and $62,500. Calculate the full workload before rounding the displayed price of checking one reply.</p>
@@ -319,6 +327,6 @@
     </dl>
     <p>Explore the <a href="https://kindlight.systems/research-atlas-observatory/visualization-fidelity-atlas-data-shape-cognitive-move-visual-form" data-offsite>Visualization Fidelity Atlas</a> and <a href="https://kindlight.systems/practitioner-probes" data-offsite>practitioner examples</a>.</p>
   </main>
-  <footer id="credit"><span>Created by Vikrant Varun Kudesia</span> <span>Developed with Codex</span> <span>© 2026 Driftframe Studios</span></footer>
+  <footer id="credit"><span>Created by Vikrant Varun Kudesia</span> <span>Developed with Codex</span> <span>© 2026 Driftframe Studios</span> <nav aria-label="Related sites"><a href="https://vik.guru/" data-offsite>vik.guru</a> <a href="https://kindlight.systems/" data-offsite>kindlight.systems</a> <a href="https://radiantnull.com/" data-offsite>radiantnull.com</a> <a href="https://github.com/" data-offsite>GitHub</a></nav></footer>
 </body>
 </html>

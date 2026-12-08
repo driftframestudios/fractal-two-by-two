@@ -79,7 +79,7 @@ The initial shell is tagged `baseline-v0.0.0`. Tag an accepted milestone on the 
 | How does patch coverage relate to cost? | Report observed coverage and estimated impact through different evidence fields. State the annual horizon, event and assumptions before calculating a conditional cost. |
 | When does access end? | Access ends at the server-enforced expiry. Cleanup and retention describe separate measured operations. |
 | How does projection affect a square? | The flat layout and 3D face use a square before projection. The isometric rendering shows a rhombus. |
-| Which recovery path applies? | JavaScript disabled renders the HTML summary. Startup faults with scripts enabled and context loss follow source-owned recovery routes. |
+| Which recovery path applies? | Check a square and follow its comparison link with scripts disabled. Interrupt the entry script, choose a square and retry. Confirm the cube keeps that choice and the address reopens it. |
 
 [IETF OAuth 2.1 draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) · [MCP Skills charter](https://modelcontextprotocol.io/community/working-groups/skills-over-mcp) · [HTML noscript](https://html.spec.whatwg.org/multipage/scripting.html#the-noscript-element) · [MySQL locking reads](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html) · [MySQL implicit commits](https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html) · [GoDaddy Node deployment](https://www.godaddy.com/help/deploy-a-nodejs-app-using-godaddy-hosting-43134)
 

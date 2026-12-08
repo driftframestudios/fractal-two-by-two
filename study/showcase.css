@@ -1,10 +1,11 @@
 /* The stage keeps the same geometry when a reading or the controls open below it. */
 #decision-stage:not(.presenting) :is(.showcase-title,.showcase-strip,.presentation-tools,.showcase-rotation,.snapshot-options),
-#decision-stage.presenting :is(header,.mast,.thread,.bar,.rails,.grips,.arrange,.orbit,.slice-tools),
+#decision-stage.presenting :is(header .tools,.mast,.thread,.bar,.rails,.grips,.arrange,.orbit,.slice-tools),
 #decision-stage.presenting :is(.close-top,.parked,.leader,.space .conditions,[data-resume-preview]),
 #decision-stage.presenting:not(.show-reading) :is(aside,.point-card,[data-do=dismiss]),
 #decision-stage.presenting:not(.in-focus) :is([data-do=up-level],[data-do=toggle-layer]),
 #decision-stage.presenting.in-focus .showcase-rotation > :not([data-do=toggle-layer]) { display:none }
+#decision-stage.presenting > header { position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%); overflow:hidden }
 #decision-stage.presenting :is(.field,.space) {
   --size:min(68cqi, max(275px, 65svh), 560px);
   padding:var(--s16) 0;

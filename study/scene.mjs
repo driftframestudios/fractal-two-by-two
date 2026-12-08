@@ -7,7 +7,6 @@ import {guideTopic} from './field-location.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
 import {areas, comparisons, swatches, estimate, reviewChange, words as w} from './copy.mjs'
-import {site} from './identity.mjs'
 import {applyDesign} from './design.mjs'
 import {markOffsiteLinks} from './offsite.mjs'
 import {mountEdges} from './edges.mjs'
@@ -72,13 +71,16 @@ const pick = (id, name, options) =>
   '<label class="picker"><span class="field-label">' + name + '</span><select data-pick="' + id + '">' +
   Object.entries(options).map(([key, value]) => '<option value="' + key + '">' + value + '</option>').join('') + '</select></label>'
 
-root.innerHTML = `
-  <h1 class="visually showcase-title">${site.title} · ${w.present}</h1>
+const firstMatrix = get('#first-matrix')
+const firstChoice = firstMatrix.querySelector('input:checked')
+const resumeChoice = firstMatrix.contains(document.activeElement)
+if (!location.search && !location.hash && firstChoice && !firstChoice.defaultChecked) {
+  state.selections.task = firstChoice.value
+  accept({type:'select',outcome:firstChoice.value})
+}
+get('header .tools').innerHTML = action('guide',w.guide) + action('present',w.present,'primary')
+root.insertAdjacentHTML('beforeend', `
   <h2 class="visually showcase-title"></h2>
-  <header>
-    <h1 class="brand"><b aria-hidden="true"></b><span><small>${site.studio}</small> ${site.product}</span></h1>
-    <div class="tools">${action('guide', w.guide)}${action('present', w.present, 'primary')}</div>
-  </header>
   <section class="guide-shell" hidden></section>
   <section class="example-proposal" hidden aria-label="Guide example"><h2>Use this example?</h2><p></p>
     ${action('apply-example','Apply example','primary')}${action('keep-example','Keep my setup')}${action('undo-example','Undo example')}</section>
@@ -161,7 +163,7 @@ root.innerHTML = `
     <div class="presentation-tools"></div>
     <label class="snapshot-options"><input type="checkbox" name="include-axes"> ${w.labeled}</label>
   </section>
-  <div class="visually" role="status"></div>`
+  <div class="visually" role="status"></div>`)
 
 get('[data-do=present]').setAttribute('aria-description',w.showcaseHint)
 get('.handle').setAttribute('aria-expanded','false')
@@ -1022,6 +1024,8 @@ window.addEventListener('resize',keepFieldVisible,{passive:true})
 window.visualViewport?.addEventListener('resize',keepFieldVisible,{passive:true})
 draw()
 markOffsiteLinks(document.body)
+firstMatrix.remove()
+if (resumeChoice) focusChoice()
 revealCube()
 
 function revealCube() {

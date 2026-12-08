@@ -43,14 +43,13 @@
     body { margin: 0; background: #0a1120 }
     body:has([data-theme=light]) { background: #fffaf2 }
     body:has([data-theme=contrast]) { background: #05090f }
-    .summary { padding:2rem; color:#17345f; background:#fffaf2; font:1.15rem/1.5 system-ui }
-    .summary h1 { line-height:1.1; font-size:clamp(1.5rem,5vw,2.25rem) }
-    .summary h1 small { display:block; margin-bottom:.25rem; font-size:1rem; font-weight:500 }
-    .summary p { max-width:60ch }
+    /* Initial design */
+    #decision-stage:not([data-theme]) {--s0:0rem;--s4:0.25rem;--s8:0.5rem;--s12:0.75rem;--s16:1rem;--s20:1.25rem;--s24:1.5rem;--s32:2rem;--s44:2.75rem;--s48:3rem;--s64:4rem;--on-light:#0a1120;--on-dark:#fffdf8;--tiffany:#56d8c9;--cobalt:#2855f3;--coral:#ff7a66;--gold:#f2c94c;--stage:#0a1120;--panel:#121f36;--ink:#fffdf8;--muted:#bad0e5;--line:#8399b5;--link:#8af4e4;--focus:#f2ff67}
+    /* End initial design */
     #production-tools { padding:1rem max(1rem, 4vw); color:#f2f7ff; background:#14213a; font:1rem/1.5 system-ui }
     #production-tools button { font:inherit; min-height:44px }
     #credit {
-      display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.5rem;
+      display:flex; flex-wrap:wrap; align-items:center; gap:.25rem 1.25rem;
       padding:1rem clamp(.75rem,3vw,2rem); border-top:1px solid var(--line,#8399b5);
       color:var(--muted,#bad0e5); background:var(--stage,#0a1120);
       font:500 .95rem/1.45 'Bricolage Grotesque',system-ui,sans-serif;
@@ -58,17 +57,23 @@
     #credit a { display:inline-flex; align-items:center; min-height:2.75rem; color:var(--link,#8af4e4); text-underline-offset:.18em }
     #credit a:focus-visible { outline:3px solid var(--focus,#f2ff67); outline-offset:3px }
     #decision-stage.presenting ~ #credit { display:none }
-    .summary button { font:inherit; min-height:44px; padding:.4rem .8rem }
   </style>
   <script>
     (() => {
       function recoverCube() {
         document.querySelector('.opening-tiles')?.remove()
-        const shell = document.getElementById('decision-stage')
-        if (!shell) return
-        const recovery = document.getElementById('startup-recovery').content.cloneNode(true)
-        recovery.querySelector('button').addEventListener('click', () => location.reload())
-        shell.replaceWith(recovery)
+        const matrix = document.getElementById('first-matrix')
+        if (!matrix) return
+        // Keep the selected square available if the scene stopped partway through mounting.
+        while (matrix.nextElementSibling) matrix.nextElementSibling.remove()
+        document.querySelector('#decision-stage header .tools').replaceChildren()
+        const retry = matrix.querySelector('[data-retry]')
+        retry.hidden = false
+        retry.onclick = () => {
+          const choice = matrix.querySelector('input:checked')?.value
+          try { history.replaceState({...history.state, entryChoice:choice}, '') }
+          finally { location.reload() }
+        }
       }
       window.addEventListener('decision-startup-error', recoverCube)
       window.addEventListener('error', event => {
@@ -78,11 +83,6 @@
       }, true)
     })()
   </script>
-  <noscript>
-    <style>
-      #decision-stage, .opening-tiles { display: none }
-    </style>
-  </noscript>
 </head>
 <body>
   <div class="opening-tiles" aria-hidden="true" hidden>
@@ -92,7 +92,7 @@
   <script>
     setTimeout(() => document.querySelector('.opening-tiles')?.removeAttribute('hidden'),140)
 
-    // The same drawing can start before the scene, React or a requested tool arrives.
+    // Only the panel waiting for a requested operation shows the spinner.
     customElements.define('turning-cube', class extends HTMLElement {
       connectedCallback() {
         if (this.firstChild) return
@@ -107,30 +107,74 @@
     syncMotion()
   </script>
   <main id="decision-stage">
-    <div class="opening">
-      <turning-cube></turning-cube>
-      <span role="status">Opening the cube…</span>
-      <h1 data-site-name><small>Driftframe Studios</small> Adjustable 2×2</h1>
-      <h2>Who checks the work?</h2>
-      <p><a href="learn.html#matrix">Read the decision matrix</a></p>
-    </div>
+    <header>
+      <h1 class="brand" data-site-name><b aria-hidden="true"></b><span><small>Driftframe Studios</small> Adjustable 2×2</span></h1>
+      <div class="tools"></div>
+    </header>
+    <!-- Initial matrix -->
+    <section id="first-matrix" aria-labelledby="first-question">
+      <div class="entry-intro">
+        <p>AI use cases</p>
+        <h2 id="first-question">Who checks the work?</h2>
+      </div>
+      <div class="entry-grid" role="radiogroup" aria-labelledby="first-question">
+        <div class="entry-columns"><strong>Determinism</strong><span>High</span><span>Low</span></div>
+        <div class="entry-rows"><strong>Verification effort</strong><span>High</span><span>Low</span></div>
+        <label class="gold">
+          <input type="radio" name="first-choice" value="audit" aria-describedby="hint-audit">
+          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M17 10A7 7 0 1 1 3 10 7 7 0 1 1 17 10ZM15 15 22 22M7 10 9 12 13 8"/></svg><strong>Audit the rule</strong>
+        </label>
+        <label class="coral">
+          <input type="radio" name="first-choice" value="lead" aria-describedby="hint-lead">
+          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 7A4 4 0 1 1 6 7 4 4 0 1 1 14 7ZM2 21Q2 14 10 14M13 18 16 21 22 14"/></svg><strong>A person decides</strong>
+        </label>
+        <label class="tiffany">
+          <input type="radio" name="first-choice" value="rules" aria-describedby="hint-rules">
+          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H7V9H3ZM17 15H21V19H17ZM3 17H12V7H17M7 7H12M17 4 20 7 17 10"/></svg><strong>Use rules</strong>
+        </label>
+        <label class="cobalt">
+          <input type="radio" name="first-choice" value="review" aria-describedby="hint-review" checked>
+          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 7A3 3 0 1 1 3 7 3 3 0 1 1 9 7ZM15 7A3 3 0 1 0 21 7 3 3 0 1 0 15 7ZM2 19V17Q2 13 7 13M22 19V17Q22 13 17 13M8 18 11 21 16 15"/></svg><strong>Review together</strong>
+        </label>
+      </div>
+      <div class="entry-notes">
+        <div data-reading="audit">
+          <h3>Audit the rule</h3>
+          <p id="hint-audit"><span class="visually">Determinism · High / Verification effort · High. </span>The steps are predictable. Keep evidence of each step so a reviewer can investigate a result that is hard to check.</p>
+          <a href="learn.html#choice-audit">Compare all four choices</a>
+        </div>
+        <div data-reading="lead">
+          <h3>A person decides</h3>
+          <p id="hint-lead"><span class="visually">Determinism · Low / Verification effort · High. </span>Several answers could work, and checking one takes judgment. AI can organize the evidence. A person weighs the tradeoffs and chooses what to do.</p>
+          <a href="learn.html#choice-lead">Compare all four choices</a>
+        </div>
+        <div data-reading="rules">
+          <h3>Use rules</h3>
+          <p id="hint-rules"><span class="visually">Determinism · High / Verification effort · Low. </span>The steps are predictable and the result is easy to check. Apply the rule and send exceptions to a person.</p>
+          <a href="learn.html#choice-rules">Compare all four choices</a>
+        </div>
+        <div data-reading="review">
+          <h3>Review together</h3>
+          <p id="hint-review"><span class="visually">Determinism · Low / Verification effort · Low. </span>Several answers could work, and a person can check the details quickly. AI drafts a reply. The reviewer checks it before sending.</p>
+          <p>Checking 10,000 replies at 20 per paid hour takes about 500 hours a month.</p>
+          <a href="learn.html#choice-review">Compare all four choices</a>
+        </div>
+        <button type="button" data-retry hidden>Try the 3D view again</button>
+      </div>
+    </section>
+    <!-- End initial matrix -->
   </main>
-  <noscript>
-    <main class="summary">
-      <h1 data-site-name><small>Driftframe Studios</small> Adjustable 2×2</h1>
-      <p>Where would AI help, and who would check its work?</p>
-      <p>In this example, a person checks each AI-drafted reply before it is sent. Checking 10,000 replies at 20 per paid hour takes about 500 hours a month.</p>
-      <p><a href="learn.html#matrix">Read the decision matrix</a></p>
-    </main>
-  </noscript>
-  <template id="startup-recovery">
-    <main class="summary">
-      <h1 data-site-name><small>Driftframe Studios</small> Adjustable 2×2</h1>
-      <p role="alert">The cube couldn’t open. Try loading it again or read the same decision in the <a href="learn.html#matrix">decision matrix</a>.</p>
-      <button type="button">Try again</button>
-    </main>
-  </template>
-  <footer id="credit"><span>Created by Vikrant Varun Kudesia</span> <span>Developed with Codex</span> <span>© 2026 Driftframe Studios</span> <a href="learn.html">Learning and developer notes</a></footer>
+  <script>
+    // Retry keeps the example in this tab and leaves an incoming decision URL untouched.
+    if (history.state?.entryChoice) {
+      const {entryChoice,...rest} = history.state
+      for (const input of document.getElementsByName('first-choice')) {
+        if (input.value === entryChoice) input.checked = true
+      }
+      history.replaceState(rest,'')
+    }
+  </script>
+  <footer id="credit"><span>Created by Vikrant Varun Kudesia</span> <span>Developed with Codex</span> <span>© 2026 Driftframe Studios</span> <a href="learn.html">Learning and developer notes</a> <nav aria-label="Related sites"><a href="https://vik.guru/" data-offsite>vik.guru</a> <a href="https://kindlight.systems/" data-offsite>kindlight.systems</a> <a href="https://radiantnull.com/" data-offsite>radiantnull.com</a> <a href="https://github.com/" data-offsite>GitHub</a></nav></footer>
   <script type="module">
     try {
       await import('./scene.mjs')
