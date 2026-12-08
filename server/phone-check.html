@@ -1,0 +1,87 @@
+<details id="phone-check" data-build="BUILD_ID">
+  <summary>Phone check</summary>
+  <p>These results stay in this tab. When you share them, add the phone model, browser and any choice you had trouble finding.</p>
+  <label for="phone-result">Opening and first press</label>
+  <textarea id="phone-result" readonly rows="8" spellcheck="false"></textarea>
+  <button type="button">Copy results</button>
+  <output aria-live="polite"></output>
+</details>
+<style>
+  #phone-check { flex:1 0 100%; min-width:0; max-width:36rem; line-height:1.4 }
+  #phone-check summary { cursor:pointer; color:var(--link,#8af4e4); line-height:var(--s44,2.75rem) }
+  #phone-check :is(textarea,button) { font:inherit; color:var(--ink,#fffdf8); background:var(--panel,#121f36); border:1px solid var(--line,#8399b5); border-radius:var(--s8,.5rem) }
+  #phone-check textarea { display:block; box-sizing:border-box; width:100%; padding:var(--s12,.75rem); margin-block:var(--s8,.5rem); font-size:1rem; line-height:1.5 }
+  #phone-check button { min-height:var(--s44,2.75rem); padding-inline:var(--s12,.75rem); cursor:pointer }
+  #phone-check :focus-visible { outline:3px solid var(--focus,#f2ff67); outline-offset:3px }
+</style>
+<script>
+  (() => {
+    const check=document.getElementById('phone-check')
+    const result=check.querySelector('textarea')
+    const status=check.querySelector('output')
+    const scene=document.getElementById('decision-stage')
+    const viewport=innerWidth+' × '+innerHeight
+    const ms=n=>Number.isFinite(n) ? Math.round(n)+' ms' : 'Unavailable'
+    let first,cube,delay,interrupted=document.hidden
+
+    // Observe the label and hit area in a rendering frame. A visitor reports what they recognized.
+    function observe() {
+      if (interrupted || performance.now()>15000) return
+      const tile=scene.querySelector('.rig [data-square="review"]')
+      const target=tile || (!first && scene.querySelector('#first-matrix input[value="review"]')?.parentElement)
+      if (target) {
+        const name=target.querySelector('strong').getBoundingClientRect()
+        const box=target.getBoundingClientRect()
+        const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)
+        if (name.width && name.top>=0 && name.bottom<=innerHeight && name.left>=0 && name.right<=innerWidth && target.contains(hit)) {
+          const now=performance.now()
+          first ??= now
+          if (tile) { cube=now; render(); return }
+        }
+      }
+      requestAnimationFrame(observe)
+    }
+    function input(event) {
+      if (!event.isTrusted || !event.target.closest('button,input,select,summary')) return
+      if (event.type==='keydown' && !['Enter',' '].includes(event.key)) return
+      const now=performance.now(),stamp=event.timeStamp
+      if (stamp>0 && stamp<=now) delay=now-stamp
+      scene.removeEventListener('pointerdown',input,true)
+      scene.removeEventListener('keydown',input,true)
+      render()
+    }
+    function render() {
+      if (!check.open) return
+      const paint=performance.getEntriesByName('first-contentful-paint','paint')[0]
+      // A hit test can pass before the browser paints any content.
+      const ready=time=>Math.max(paint?.startTime ?? 0,time)
+      const resources=['navigation','resource'].flatMap(type=>performance.getEntriesByType(type))
+        .filter(r=>r.responseEnd>0 && r.responseEnd<=ready(cube) && new URL(r.name).origin===location.origin)
+      const bytes=resources.reduce((sum,r)=>sum+r.transferSize,0)
+      const transfer=bytes>0 ? 'about '+Math.round(bytes/1000)+' kB'+
+        (resources.some(r=>!r.transferSize) ? ' (some cached or unreported)' : '') : 'Unavailable'
+      result.value=[
+        'Adjustable 2×2 · '+check.dataset.build+' · '+viewport,
+        'First content · '+ms(paint?.startTime),
+        'First choice estimate · '+ms(ready(first)),
+        '3D choice estimate · '+ms(ready(cube)),
+        'Reported transfer by then · '+transfer,
+        'First control input delay · '+ms(delay),
+        ...(interrupted?['Tab hidden during startup. Repeat in a fresh tab.']:[])
+      ].join('\n')
+      status.value=''
+    }
+    check.addEventListener('toggle',render)
+    window.addEventListener('load',render,{once:true})
+    check.querySelector('button').onclick=async()=>{
+      try { await navigator.clipboard.writeText(result.value); status.value='Copied' }
+      catch { result.focus(); result.select(); status.value='Use Copy on the selected text.' }
+    }
+    document.addEventListener('visibilitychange',()=>{
+      if (document.hidden && !cube) { interrupted=true;render() }
+    })
+    scene.addEventListener('pointerdown',input,true)
+    scene.addEventListener('keydown',input,true)
+    requestAnimationFrame(observe)
+  })()
+</script>

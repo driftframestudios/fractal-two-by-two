@@ -303,6 +303,21 @@ try {
     await keepSaveRetry(newcomer,{sameCommand:true})
     await keepSaveRetry(newcomer,{sameCommand:false})
     await checkStaticEntry(browser,url)
+
+    // The optional check uses this ZIP’s script policy and keeps the visitor's link shareable.
+    await newcomer.bringToFront()
+    await newcomer.setViewportSize({width:390,height:844})
+    await newcomer.goto(new URL('?check=phone',url).href)
+    await newcomer.locator('.rig [data-square=review]').waitFor()
+    await newcomer.waitForFunction(()=>!location.search && document.querySelector('.view-route-notice'))
+    await newcomer.locator('.navigator [data-do=next]').click()
+    await newcomer.locator('#phone-check summary').click()
+    await newcomer.waitForFunction(()=>/3D choice estimate · \d+ ms/.test(document.querySelector('#phone-result').value))
+    const report = await newcomer.locator('#phone-result').inputValue()
+    assert.ok(report.includes(latest.revision.slice(0,12)))
+    assert.match(report,/First control input delay · \d+ ms/)
+    assert.doesNotMatch(report,/#scenario=|https?:/)
+    assert.equal(new URL(newcomer.url()).searchParams.has('check'),false)
   } finally {await browser.close()}
 
   await stop(running)
