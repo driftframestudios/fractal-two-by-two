@@ -16,7 +16,20 @@ export async function checkViewLinks(browser,address) {
   }
   const heading=name=>page.getByRole('heading',{name,exact:true}).waitFor()
   try {
-    await page.goto(start.href);await ready(page)
+    // Let a visitor open a different square before startup attaches the URL handler.
+    const gate=Promise.withResolvers()
+    await page.route('**/assets/session-*.js',async route=>{await gate.promise;await route.continue()},{times:1})
+    await page.goto(start.href,{waitUntil:'domcontentloaded'})
+    try {
+      await click('.rig [data-square=audit]')
+      await heading('Audit the rule')
+    } finally {gate.resolve()}
+    await ready(page)
+    assert.equal(param(page,'view'),'choice')
+    await heading('Audit the rule')
+    await page.goBack()
+    await page.locator('.rig [data-square=review][aria-pressed=true]').waitFor()
+    await ready(page)
     assert.equal(open().search,'','The opening address drops unrelated parameters before sharing.')
     await click('[data-do=present]');await page.locator('.showcase-strip .handle').press('Escape')
     await page.locator('#decision-stage:not(.presenting)').waitFor()
