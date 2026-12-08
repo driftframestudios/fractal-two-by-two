@@ -63,6 +63,7 @@ The [product plan](docs/decision-engine.md) explains the decision journey and it
 The [maintainer runbook](docs/maintainer-runbook.md#check-the-build) explains the Chrome check and how to get a checked preview from GitHub Actions.
 
 - [How the Guide works](docs/research/guide.md) · [Showcase and snapshots](docs/research/showcase.md) · [Opening a block and returning](docs/research/zoom-and-return.md)
+- [Performance budgets, browser comparisons and loading costs](docs/performance/README.md)
 - [Technical field guide](docs/technical-field-guide.md) · [Method comparisons](docs/research/method-shelf.md) · [Evidence and benchmarks](docs/research/evaluation-evidence.md)
 - [Decision axes and alternatives](docs/decision-axes.md) · [Interaction and accessibility review](docs/research/interaction-review.md) · [Phone controls](docs/research/mobile-navigation.md)
 - [How the cube turns and opens](docs/cube-experience.md) · [How to read an estimate](docs/decision-brief.md)
