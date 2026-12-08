@@ -74,7 +74,8 @@ const pick = (id, name, options) =>
 const firstMatrix = get('#first-matrix')
 const firstChoice = firstMatrix.querySelector('input:checked')
 const resumeChoice = firstMatrix.contains(document.activeElement)
-if (!location.search && !location.hash && firstChoice && !firstChoice.defaultChecked) {
+const entryView = new URLSearchParams(location.search).get('view') ?? 'workspace'
+if (entryView==='workspace' && !location.hash.startsWith('#scenario=') && firstChoice && !firstChoice.defaultChecked) {
   state.selections.task = firstChoice.value
   accept({type:'select',outcome:firstChoice.value})
 }

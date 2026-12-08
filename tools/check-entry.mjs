@@ -106,7 +106,7 @@ export async function checkStaticEntry(browser, url) {
   const recovery = await browser.newPage()
   try {
     await recovery.route('**/assets/index-*.js',route => route.abort(),{times:1})
-    await recovery.goto(url.href)
+    await recovery.goto(new URL('?view=workspace&utm_source=signature',url).href)
     await recovery.getByRole('radio',{name:'Audit the rule'}).check()
     await recovery.getByText(/Keep evidence of each step/).waitFor()
     await recovery.getByRole('button',{name:'Try the 3D view again'}).click()
