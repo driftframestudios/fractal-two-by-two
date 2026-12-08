@@ -2,7 +2,7 @@
 
 Adjustable 2×2 is an interactive decision matrix for teams deciding where to use AI. Business and engineering leads can compare rules, traditional machine learning and generative AI, agree on who checks the results and estimate how much staff time the work will take.
 
-[Try Adjustable 2×2](https://driftframestudios.com/) · [Knowledge base](docs/README.md) · [Developer guide](docs/development.md) · [Working with AI coding agents](docs/agents.md)
+[Try Adjustable 2×2](https://driftframestudios.com/) · [Knowledge base](https://driftframestudios.org/) · [Browse the docs here](docs/README.md) · [Developer guide](docs/development.md) · [Working with AI coding agents](docs/agents.md)
 
 ![The cube compares four ways to check work by determinism and verification effort. Review together is selected.](docs/images/workspace.webp)
 
@@ -15,6 +15,8 @@ A freight team matches scanned delivery receipts to shipments. Dispatchers can c
 [Compare the two policies](https://driftframestudios.com/?view=engineering&topic=methods&example=receipts&setup=alternative) or [follow the receipt from scan to approval](docs/freight.md).
 
 ![Release payment selects Ask for approval. The preview compares the required checking hours with the hours already funded.](docs/images/funding.webp)
+
+The payment example requires 400 hours of checking each month. The team already funds 48, leaving 352 hours to cover.
 
 The nine scenarios use editable examples. The application models decisions and costs. You can explore every scenario in the browser without an AI account or a database.
 
