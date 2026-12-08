@@ -16,6 +16,7 @@ export const groups = {
   ],
   'AI-assisted coding': [
     ['agents', 'agents', 'Work with AI agents', 'Divide work, agree on interfaces and review a change against the original failure.'],
+    ['skills', 'skills', 'Repository skills', 'Choose a skill and try examples for investigating failures, checking decisions and preparing releases.'],
     ['agent-patterns', 'agent-patterns', 'Choose a workflow', 'Compare parallel agents, handoffs and tool approvals against a save retry bug.'],
     ['measuring-ai-work', 'measuring-ai-work', 'Measure the work', 'Evaluate engineering effort, review time, quality and delivery costs.'],
   ],

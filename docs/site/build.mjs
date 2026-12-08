@@ -37,6 +37,8 @@ for (const [group, entries] of Object.entries(groups)) {
 
 const assets = new Map([
   ['docs/site/style.css','style.css'], ['docs/site/reading.js','reading.js'], ['study/icon.svg','icon.svg'],
+  ['study/icon-48.png','icon-48.png'], ['study/apple-touch-icon.png','apple-touch-icon.png'],
+  ['docs/images/separated-cube.png','separated-cube.png'],
   ['docs/performance/performance.v1.json','performance.v1.json'],
 ])
 for (const name of ['bricolage','newsreader']) {
@@ -93,6 +95,14 @@ function render(article, prefix) {
   return html
 }
 
+const preview = new URL('separated-cube.png',base).href
+const previewAlt = 'Adjustable 2×2 developer docs and glossary. The separated cube shows who checks a decision and where rules apply.'
+function icons(prefix) {
+  return `<link rel="icon" type="image/png" sizes="48x48" href="${prefix}icon-48.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="${prefix}icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="${prefix}apple-touch-icon.png">`
+}
+
 function page(a) {
   const prefix = a.route ? '../' : './'
   const canonical = new URL(a.route,base).href
@@ -107,9 +117,16 @@ function page(a) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${escape(a.description)}">
 <link rel="canonical" href="${canonical}"><meta property="og:title" content="${title}">
-<meta property="og:url" content="${canonical}"><meta property="og:type" content="article">
-<meta property="og:image" content="${new URL('workspace.webp',base).href}">
-<link rel="icon" href="${prefix}icon.svg"><link rel="describedby" type="text/plain" href="${prefix}llms.txt">
+<meta property="og:url" content="${canonical}"><meta property="og:type" content="${a.route ? 'article' : 'website'}">
+<meta property="og:site_name" content="Driftframe Studios"><meta property="og:description" content="${escape(a.description)}">
+<meta property="og:image" content="${preview}"><meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${previewAlt}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${escape(a.description)}">
+<meta name="twitter:image" content="${preview}"><meta name="twitter:image:alt" content="${previewAlt}">
+${icons(prefix)}
+<link rel="describedby" type="text/plain" href="${prefix}llms.txt">
 <link rel="stylesheet" href="${prefix}style.css"><script src="${prefix}reading.js"></script>
 </head><body><a class="skip" href="#article">Skip to article</a>
 <header><a class="brand" href="${prefix}"><img width="40" height="40" src="${prefix}icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
@@ -135,5 +152,5 @@ for (const [from,to] of assets) copyFileSync(source(from),resolve(out,to))
 const list = [...articles.values()]
 write('llms.txt','# Adjustable 2×2\n\n'+list.map(a=>'- ['+a.title+']('+new URL(a.route,base).href+') — '+a.description).join('\n')+'\n\n[Full text]('+new URL('llms-full.txt',base).href+')\n')
 write('llms-full.txt',list.map(a=>a.download.trim()+'\n\nSource: '+repo+'/blob/'+revision+'/'+a.path+'\n').join('\n---\n\n'))
-write('404.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page unavailable</title><h1>Page unavailable</h1><a href="'+base.href+'">Open the Adjustable 2×2 knowledge base</a></html>')
+write('404.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page unavailable</title>'+icons(base.href)+'<h1>Page unavailable</h1><a href="'+base.href+'">Open the Adjustable 2×2 knowledge base</a></html>')
 console.log('Built '+base.href+' in '+out)
