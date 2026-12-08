@@ -190,7 +190,7 @@ export const scenarioFaces = {
         action:"An actuary selects files for investigation while the claims team retains reserve authority.",
         probe:"Is the actuary authorized to select files while reserve changes remain with the claims team?",
         record:"Keep the actuary’s selected file list and the authority recorded for that selection.",
-        responsibility:"The actuary selects files for investigation while the claims team retains reserve authority."
+        responsibility:"The actuary records why each selected file warrants investigation and sends the list to the claims team."
       },
       retrieval: {
         values:["Gather claim facts","Document search","Elasticsearch","Available by cutoff","Dated claim records","Claims analyst"],
@@ -746,7 +746,7 @@ export const scenarioFaces = {
         values:["Check team access","Token validation","Keycloak","Recipient scope","Team entitlement","Access owner"],
         action:"Validate the requester’s credential and check the receiving team’s current entitlement to read and follow up on this case.",
         probe:"Can the receiving team currently read this case and perform the proposed follow-up?",
-        record:"Keep the requester’s validated credential and the receiving team’s current entitlement decision.",
+        record:"Record the requester’s identifier, the validation result and the receiving team’s access decision.",
         responsibility:"The access owner checks whether the receiving team can read and follow up on this case."
       },
       retrieval: {
