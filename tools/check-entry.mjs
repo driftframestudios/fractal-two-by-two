@@ -39,7 +39,10 @@ export async function checkStaticEntry(browser, url) {
   try {
     await scriptsOff.goto(url.href)
     await scriptsOff.getByRole('main').getByText(/10,000 replies at 20 per paid hour/).waitFor()
-    assert.equal(await scriptsOff.locator('#decision-stage').isVisible(),false)
+    await scriptsOff.getByRole('radio',{name:'A person decides'}).check()
+    await scriptsOff.getByRole('link',{name:'Compare all four choices'}).click()
+    await scriptsOff.locator('#choice-lead:target').getByRole('heading',{name:'A person decides'}).waitFor()
+    await scriptsOff.goto(url.href)
     const main = await metadata(scriptsOff)
     assert.equal(main.title,'Driftframe Studios Adjustable 2×2')
     await scriptsOff.getByRole('heading',{level:1,name:main.title,exact:true}).waitFor()
@@ -76,11 +79,16 @@ export async function checkStaticEntry(browser, url) {
     }
 
     const footer = scriptsOff.getByRole('contentinfo')
+    const relatedSites = () => footer.getByRole('navigation',{name:'Related sites'})
+      .locator('a[data-offsite]').evaluateAll(links => links.map(link => link.href))
+    const destinations = ['https://vik.guru/','https://kindlight.systems/','https://radiantnull.com/','https://github.com/']
+    assert.deepEqual(await relatedSites(),destinations)
     const credit = await footer.locator('span').allTextContents()
     await footer.getByRole('link',{name:'Learning and developer notes'}).click()
     await scriptsOff.getByRole('heading',{name:'Terms and implementation'}).waitFor()
     assert.match(await footer.innerText(),/Created by Vikrant Varun Kudesia/)
     assert.deepEqual(await footer.locator('span').allTextContents(),credit)
+    assert.deepEqual(await relatedSites(),destinations)
     await scriptsOff.getByRole('link',{name:main.title,exact:true}).waitFor()
     const learning = await metadata(scriptsOff)
     assert.equal(learning.canonical,new URL('learn.html',origin).href)
@@ -98,11 +106,12 @@ export async function checkStaticEntry(browser, url) {
   const recovery = await browser.newPage()
   try {
     await recovery.route('**/assets/index-*.js',route => route.abort(),{times:1})
-    await recovery.goto(url.href)
-    const retry = recovery.getByRole('button',{name:'Try again'})
-    await recovery.getByRole('alert').filter({hasText:'The cube couldn’t open'}).waitFor()
-    await retry.click()
-    await recovery.getByRole('heading',{name:'Who checks the work?'}).waitFor()
+    await recovery.goto(new URL('?view=workspace&utm_source=signature',url).href)
+    await recovery.getByRole('radio',{name:'Audit the rule'}).check()
+    await recovery.getByText(/Keep evidence of each step/).waitFor()
+    await recovery.getByRole('button',{name:'Try the 3D view again'}).click()
+    await recovery.locator('[data-square=audit][aria-pressed=true]').waitFor()
+    await recovery.waitForURL(address => address.hash.startsWith('#scenario='))
   } finally {
     await recovery.close()
   }

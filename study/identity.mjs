@@ -7,6 +7,10 @@ export const site = {
   creator:'Created by Vikrant Varun Kudesia',
   collaboration:'Developed with Codex',
   copyright:'© 2026 ' + studio,
+  portfolio:[
+    ['vik.guru','https://vik.guru/'],['kindlight.systems','https://kindlight.systems/'],
+    ['radiantnull.com','https://radiantnull.com/'],['GitHub','https://github.com/']
+  ],
   question:'Where would AI help, and who would check its work?',
   origin:'https://driftframestudios.com/',
   image:'adjustable-2x2-preview.png',

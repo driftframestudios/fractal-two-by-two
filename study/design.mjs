@@ -10,10 +10,10 @@ const surfaces = {
   cobalt:'#2855f3', coral:'#ff7a66', gold:'#f2c94c'
 }
 
+const spacing = Object.fromEntries(space.map(px => ['s' + px,px / 16 + 'rem']))
+export const designTokens = mode => ({...spacing, ...surfaces, ...roles[mode]})
+
 export function applyDesign(root, mode) {
   root.dataset.theme = mode
-  for (const px of space) root.style.setProperty('--s' + px, px / 16 + 'rem')
-  for (const [key, value] of Object.entries({...surfaces, ...roles[mode]})) {
-    root.style.setProperty('--' + key, value)
-  }
+  for (const [key, value] of Object.entries(designTokens(mode))) root.style.setProperty('--' + key, value)
 }

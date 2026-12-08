@@ -2,7 +2,7 @@
 
 The [technical field guide](technical-field-guide.md) connects each control to the decision behind it. The [static learning page](../study/learn.html) includes the same method readings as the interactive inspector.
 
-The study serves `learn.html` beside the cube. Its glossary, matrix and method readings work with scripts disabled. A head `<noscript>` style hides the app container. The body provides a single visible main landmark with the question, a worked example and links to the matrix and learning page. A failed module load offers **Try again** and the same matrix. The Guide opens the learning page separately so the visitor can resume the decision.
+The opening HTML lets visitors choose a square, read the reasoning and compare the alternatives at `learn.html`. The matrix and learning page work with scripts disabled. The cube keeps the same product heading and opens on the visitor’s choice. An incoming shared decision or named view takes priority. If a module fails to load, the matrix stays usable and **Try the 3D view again** carries the choice through a reload in the same tab. The Guide opens the learning page separately so the visitor can resume the decision.
 
 For the production build, keep `/learn.html` as the stable entry. Link to additional HTML pages for model contracts, responsive controls, technology, hosting and verification as those features ship. Verify direct requests, titles, landmarks and link focus at the receiving base path.
 

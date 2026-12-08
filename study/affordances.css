@@ -84,6 +84,8 @@ body #production-tools { background:var(--stage); color:var(--ink); border-block
   #decision-stage .lab-tools { flex:1 1 100% }
   #decision-stage .lab-tools button { flex:auto }
 }
+#credit nav { display:flex; flex-wrap:wrap; column-gap:1.125rem; align-items:center }
+#credit nav a { display:inline-flex; align-items:center; min-height:2.75rem }
 [data-offsite]::after {
   content:"" / "";
   display:inline-block;
