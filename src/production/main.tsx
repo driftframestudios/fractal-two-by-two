@@ -4,11 +4,18 @@ import type {ToolHost} from './view-navigation'
 const scene = document.getElementById('decision-stage')
 
 if (scene) {
+  const entryHash=location.hash
   const host=startToolHost(scene)
   void import('../../study/scene.mjs').then(async({decisionScene})=>{
     try {
-      const {session}=await import('./session'), active=session()
-      if(host){const {mountViewNavigation}=await import('./view-navigation');mountViewNavigation(scene,decisionScene,active,host)}
+      const [active, navigation]=await Promise.all([
+        import('./session').then(module=>module.session()),
+        host && import('./view-navigation').then(module=>{
+          if (module.initialTool(new URL(location.href))) host.prepare()
+          return module
+        })
+      ])
+      if(host && navigation) navigation.mountViewNavigation(scene,decisionScene,active,host,entryHash)
     } catch {
       scene.querySelector('[role=status]')!.textContent='The cube is ready. Open Rules and sharing to retry the saved decision.'
     }
@@ -46,6 +53,8 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
   let activate: ReturnType<typeof mountTools> | undefined
   let loading = false
   let attempts = 0
+  const load = (url:URL):Promise<{mountTools:typeof mountTools}> => import(/* @vite-ignore */ url.href)
+  let prepared:ReturnType<typeof load>|undefined
 
   function open(request: OpenTool) {
     if (activate) return activate(request)
@@ -65,7 +74,7 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
     if (attempts > 0) url.searchParams.set('retry', String(attempts))
     attempts++
     loading = true
-    void import(/* @vite-ignore */ url.href).then((module: {mountTools: typeof mountTools}) => {
+    void (prepared ?? load(url)).then(module => {
       activate = module.mountTools(scene, host)
       host.hidden = true
       if (pending) activate(pending)
@@ -74,7 +83,7 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
       message.setAttribute('role', 'alert')
       message.textContent = 'Decision tools couldn’t open. Your current choice is still available.'
       retry.hidden = false
-    }).finally(() => { loading = false })
+    }).finally(() => { prepared = undefined; loading = false })
   }
 
   retry.addEventListener('click', () => { if (pending) open(pending) })
@@ -92,6 +101,12 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
     }
   })
   return {
+    prepare(){
+      // A shared panel needs the renderer. Opening and retry still belong to open().
+      if (loading || activate) return
+      prepared = load(moduleUrl)
+      void prepared.catch(()=>{})
+    },
     suspend(hidden){host.hidden=hidden},
     reveal(id,opener) {
       if(!id){pending=undefined;host.hidden=true;activate?.(null);return}

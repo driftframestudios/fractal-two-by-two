@@ -1100,7 +1100,10 @@ export const decisionScene = {
   },
   subscribe(listener) {
     subscribers.add(listener)
-    for (const command of pendingCommands.splice(0)) listener(command)
+    // The opening cube shows defaults until the session reads a shared decision.
+    // Only replay those early gestures for a visitor starting their own decision.
+    const queued = pendingCommands.splice(0)
+    if (!location.hash.startsWith('#scenario=')) for (const command of queued) listener(command)
     return ()=>subscribers.delete(listener)
   },
   restore(snapshot) {

@@ -5,12 +5,18 @@ import {baseView,choiceReading,guideQuestions,readView,readingView,returnView,vi
 import {currentView,displayView,onViewRequest,requestView} from './view-state.ts'
 
 const toolFor={rules:'decision',engineering:'field',cost:'investment'} as const
+const routeTool=(r:ViewRoute)=>r.setup?'setup':r.view==='rules'||r.view==='engineering'||r.view==='cost'?toolFor[r.view]:null
+export function initialTool(url:URL) {
+  const {route}=readView(url)
+  return !route.demo && routeTool(route)
+}
 export interface ToolHost {
+  prepare():void
   reveal(id:string|null,opener?:HTMLElement):void
   connect(fn:(id:string,opener:HTMLElement)=>void):void
   suspend(hidden:boolean):void
 }
-export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,session:Session,tools:ToolHost) {
+export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,session:Session,tools:ToolHost,entryHash:string) {
   const doc=root.ownerDocument,win=doc.defaultView!
   const location=()=>new URL(win.location.href)
   let applying=false, previousTool:string|null=null, toolOpener:HTMLElement|undefined
@@ -23,7 +29,6 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     const selector=route.from==='choice' && tool==='field'?'.point-card':baseView(route).view==='showcase'?'.presentation-tools':'.lab-tools'
     return root.querySelector<HTMLElement>(selector+' [data-tool='+tool+']')??root
   }
-  const routeTool=(r:ViewRoute)=>r.setup?'setup':r.view==='rules'||r.view==='engineering'||r.view==='cost'?toolFor[r.view]:null
   function apply(route:ViewRoute,opener?:HTMLElement,manual=false) {
     applying=true
     try {
@@ -99,7 +104,8 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     } catch {note('The browser kept the previous address. Open Rules and sharing to save your decision.')}
     apply(route,opener)
   }
-  function restore(){
+  const choiceRoute=(shown:ReturnType<typeof scene.visibleView>):ViewRoute=>({view:'choice',projection:shown.projection,...(shown.presenting?{stage:'showcase' as const}:{}),...shown.choice})
+  function restore(initial=false){
     const here=location(), {route,notice}=readView(here)
     // People share the browser address directly. Keep only recognized view settings on entry.
     const clean=viewAddress(here,route,here.hash)
@@ -108,10 +114,19 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
       try{win.history.replaceState(win.history.state,'',clean.href)}
       catch {note('The browser kept the original address. Use Rules and sharing to send the decision.')}
     }
+    if (initial && !notice && !clean.search && !entryHash.startsWith('#scenario=')) {
+      const opening=scene.visibleView()
+      if (opening.choice && opening.guide===null) {
+        // A different square already pushed its decision. Finish that history entry
+        // so one Back returns to the original cube, even on a slow connection.
+        navigate(choiceRoute(opening),undefined,clean.hash!==entryHash && Boolean(clean.hash))
+        return
+      }
+    }
     apply(route,undefined,true)
   }
   onViewRequest(navigate)
-  restore()
+  restore(true)
   tools.connect((id,opener)=>{
     const view=id==='decision'?'rules':id==='field'?'engineering':id==='investment'?'cost':undefined
     if(!view)return
@@ -128,7 +143,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     }
     navigate(next,opener)
   })
-  win.addEventListener('popstate',restore)
+  win.addEventListener('popstate',()=>restore())
   session.editor.addEventListener('open-decision-view',e=>{
     const text=(e as CustomEvent<{text:string}>).detail?.text
     if(typeof text!=='string' || text.length>11000 || !/^(https?:\/\/|\?|\/)/i.test(text.trim()))return
@@ -152,7 +167,6 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     const focusTarget=[old,authored,fallback].find(el=>el?.getClientRects().length)
     focusTarget?.focus({preventScroll:true})
   })
-  const choiceRoute=(shown:ReturnType<typeof scene.visibleView>):ViewRoute=>({view:'choice',projection:shown.projection,...(shown.presenting?{stage:'showcase' as const}:{}),...shown.choice})
   root.addEventListener('decision-label-change',()=>{
     const v=scene.visibleView()
     if(v.choice && v.guide===null)navigate(choiceRoute(v))

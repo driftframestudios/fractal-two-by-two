@@ -15,9 +15,32 @@ export async function checkViewLinks(browser,address) {
     assert.ok(await p.locator('.point-card [data-tool=field]').evaluate(b=>b===document.activeElement),'Close returns focus to the activity’s Engineering guide button.')
   }
   const heading=name=>page.getByRole('heading',{name,exact:true}).waitFor()
+  async function chooseDuringStartup(tab,url,square,title) {
+    const gate=Promise.withResolvers()
+    await tab.route('**/assets/session-*.js',async route=>{await gate.promise;await route.continue()},{times:1})
+    await tab.goto(url,{waitUntil:'domcontentloaded'})
+    try {
+      await tab.locator('.rig [data-square='+square+']').click()
+      await tab.locator('.in-focus .focus-name h2').filter({hasText:title}).waitFor()
+    } finally {gate.resolve()}
+    await ready(tab)
+  }
   try {
-    await page.goto(start.href);await ready(page)
+    await chooseDuringStartup(page,start.href,'audit','Audit the rule')
+    assert.equal(param(page,'view'),'choice')
+    await heading('Audit the rule')
+    const sharedChoice=page.url()
+    assert.match(sharedChoice,/#scenario=/)
+    await page.goBack()
+    await page.locator('.rig [data-square=review][aria-pressed=true]').waitFor()
     assert.equal(open().search,'','The opening address drops unrelated parameters before sharing.')
+
+    const earlyRecipient=await context.newPage()
+    earlyRecipient.setDefaultTimeout(8000)
+    await chooseDuringStartup(earlyRecipient,sharedChoice,'review','Review together')
+    assert.equal(earlyRecipient.url(),sharedChoice,'An early tap on the default cube preserves the incoming decision.')
+    await earlyRecipient.locator('.in-focus .focus-name h2').filter({hasText:'Audit the rule'}).waitFor()
+    await earlyRecipient.close()
     await click('[data-do=present]');await page.locator('.showcase-strip .handle').press('Escape')
     await page.locator('#decision-stage:not(.presenting)').waitFor()
     assert.equal(param(page,'view'),null)
