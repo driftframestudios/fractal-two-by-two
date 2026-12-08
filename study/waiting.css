@@ -4,15 +4,66 @@
   --red:var(--coral,#ff7a66); --yellow:var(--gold,#f2c94c);
   pointer-events:none;
 }
-.opening {
-  min-height:100vh; min-height:100dvh; display:grid; align-content:center; justify-items:center; text-align:center;
-  padding:3rem 10vw; background:#0a1120; color:#fffdf8; font-family:var(--display);
+/* The first matrix shares the cube's four decisions and the same axis order. */
+#first-matrix {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,min(44cqi,31rem)) minmax(0,1fr);
+  gap:var(--s32); align-items:center; min-height:72svh;
+  padding:var(--s32) clamp(var(--s16),4cqi,var(--s64)); color:var(--ink);
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--cobalt) 13%,transparent),transparent 70%),
+    radial-gradient(circle,color-mix(in srgb,var(--line) 26%,transparent) .7px,transparent .9px) center / 22px 22px;
 }
-.opening h1 { font-size:clamp(1.75rem,5vw,4rem); line-height:1; letter-spacing:-.04em; margin:.5rem 0 }
-#decision-stage .opening h2 { font-size:clamp(1.1rem,2vw,1.5rem); font-weight:500; color:#bad0e5 }
-.opening h1 small { display:block; margin:.25rem 0; color:#bad0e5; font-size:clamp(.9rem,1.6vw,1.15rem); font-weight:500; letter-spacing:.025em }
-.opening a { color:#8af4e4; display:inline-block; padding:1rem; text-underline-offset:.25em }
-.opening [role=status] { color:#8af4e4; font-size:1rem; font-weight:550 }
+#first-matrix .entry-intro p { font:600 1rem/1.3 var(--display); color:var(--link); margin-bottom:var(--s8) }
+#first-matrix h2 { font:720 clamp(1.5rem,3.25cqi,3.5rem)/1.06 var(--display); letter-spacing:-.035em; text-wrap:balance }
+#first-matrix .entry-grid {
+  display:grid; grid-template-columns:auto repeat(2,minmax(0,1fr)); gap:var(--s4); width:100%;
+  font:550 1rem/1.2 var(--display); color:var(--muted);
+}
+#first-matrix :is(.entry-columns,.entry-rows) { display:grid; text-align:center; align-items:center; gap:var(--s8) }
+#first-matrix .entry-columns { grid-column:2/4; grid-template-columns:1fr 1fr; padding-bottom:var(--s4) }
+#first-matrix .entry-columns strong { grid-column:1/3 }
+#first-matrix .entry-rows { grid-row:2/4; grid-template-columns:auto auto; grid-template-rows:1fr 1fr; padding-right:var(--s4) }
+#first-matrix .entry-rows span { grid-column:2 }
+#first-matrix .entry-rows strong { grid-area:1/1/3/2; justify-self:center; writing-mode:vertical-rl; transform:rotate(180deg) }
+#first-matrix .entry-grid label {
+  display:flex; flex-direction:column; justify-content:space-between; align-items:start; position:relative;
+  aspect-ratio:1; border-radius:4%; padding:clamp(var(--s8),1.4cqi,var(--s20));
+  background:var(--paint); color:var(--face-ink); cursor:pointer; min-width:0;
+}
+#first-matrix .entry-grid input { position:absolute; inset:0; margin:0; height:100%; width:100%; padding:0; opacity:0; cursor:pointer }
+#first-matrix .entry-grid label strong { font-size:clamp(1rem,2.05cqi,1.6rem); line-height:1.07; letter-spacing:-.02em; text-wrap:balance }
+#first-matrix .entry-symbol { width:clamp(1.4rem,3.5cqi,2.5rem); height:auto; aspect-ratio:1 }
+#first-matrix label:has(:checked)::after {
+  content:"✓" / ""; position:absolute; top:8%; right:8%; background:var(--face-ink); color:var(--paint);
+  display:grid; place-items:center; width:1.45em; height:1.45em; border-radius:50%; font-weight:750;
+}
+#first-matrix label:has(:focus-visible), #first-matrix label:hover { outline:3px solid var(--face-ink); outline-offset:-6px }
+#first-matrix .entry-notes { line-height:1.48; color:var(--muted); min-width:0 }
+#first-matrix .entry-notes h3 { color:var(--ink); font:680 1.4rem/1.16 var(--display); margin-bottom:var(--s8) }
+#first-matrix .entry-notes p + p { margin-top:var(--s8) }
+#first-matrix .entry-notes a { display:inline-flex; align-items:center; min-height:var(--hit); color:var(--link); text-underline-offset:.2em }
+#first-matrix [data-retry]:not([hidden]) { display:block; margin-top:var(--s8) }
+@supports selector(:has(*)) {
+  #first-matrix [data-reading] { display:none }
+  #first-matrix:has([value=audit]:checked) [data-reading=audit],
+  #first-matrix:has([value=lead]:checked) [data-reading=lead],
+  #first-matrix:has([value=rules]:checked) [data-reading=rules],
+  #first-matrix:has([value=review]:checked) [data-reading=review] { display:block }
+}
+@container (max-width:54rem) {
+  #first-matrix { grid-template-columns:minmax(0,1fr); justify-items:center; gap:var(--s20); padding:var(--s8) var(--s12) var(--s20); min-height:auto }
+  #first-matrix .entry-intro { text-align:center }
+  #first-matrix .entry-intro p { margin-bottom:var(--s4) }
+  #first-matrix .entry-grid { max-width:26rem; font-size:.925rem }
+  #first-matrix .entry-notes { width:min(100%,30rem) }
+}
+@container (max-width:23rem) {
+  #first-matrix .entry-grid { font-size:.85rem }
+  #first-matrix .entry-grid label strong { font-size:.95rem }
+}
+@media (forced-colors:active) {
+  #first-matrix .entry-grid label { border:1px solid ButtonText }
+  #first-matrix label:has(:checked) { border:4px double Highlight }
+}
 
 /* Two rows, four solid pieces per row. Em units keep the silhouette intact beside a single line of text. */
 turning-cube {
@@ -20,7 +71,6 @@ turning-cube {
   font-size:1.25rem; vertical-align:middle; perspective:5em;
   --half:.234em; animation:wait-appear 140ms step-end both;
 }
-.opening turning-cube { display:block; animation:none; font-size:clamp(4rem,19vmin,9rem); margin:0 }
 @property --wait-row { syntax:"<angle>"; inherits:true; initial-value:0deg }
 @property --wait-piece { syntax:"<angle>"; inherits:true; initial-value:0deg }
 turning-cube span { display:contents }
@@ -74,15 +124,18 @@ turning-cube i:nth-child(6) { --face:rotateX(-90deg); --normal:calc(-1 * var(--t
 }
 @keyframes wait-appear { from { visibility:hidden } to { visibility:visible } }
 
-/* The middle stays clear for both the reading link and the first playable face. */
+/* A narrow border leaves the matrix, heading and controls uncovered during enhancement. */
 .opening-tiles {
   position:fixed; inset:0; z-index:10; display:grid; overflow:clip; perspective:75rem;
+  --rim:clamp(4px,1vmin,8px); --far:calc(100% - var(--rim));
+  clip-path:polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,
+    var(--rim) var(--rim),var(--rim) var(--far),var(--far) var(--far),var(--far) var(--rim),var(--rim) var(--rim));
   grid-template-columns:9fr 13fr 17fr 21fr 16fr 15fr 9fr;
   grid-template-rows:10fr 10fr 32fr 25fr 10fr 13fr;
   gap:clamp(4px,.6vmin,8px);
 }
 .opening-tiles[hidden] { display:none }
-.opening-tiles[hidden] ~ main .opening turning-cube { visibility:hidden }
+@supports not (clip-path:polygon(evenodd,0 0,0 100%,100% 100%)) { .opening-tiles { display:none } }
 .opening-tiles i { --sweep:84deg; background:#1c3151; transform-origin:top }
 .opening-tiles i:nth-child(even) { --sweep:-84deg; transform-origin:bottom }
 .opening-tiles i:nth-child(1) { grid-area:1/1/3/3; background:var(--blue); --lag:60ms }
@@ -108,11 +161,6 @@ turning-cube i:nth-child(6) { --face:rotateX(-90deg); --normal:calc(-1 * var(--t
 @keyframes wait-exit { to { opacity:0 } }
 @media (max-width:50rem) {
   .opening-tiles { grid-template-columns:4fr 5fr 20fr 38fr 20fr 5fr 4fr }
-}
-@media (max-height:32rem), (max-width:22rem) {
-  .opening-tiles { grid-template-columns:2fr 3fr 24fr 42fr 24fr 3fr 2fr; grid-template-rows:4fr 10fr 40fr 30fr 10fr 6fr }
-  .opening { padding-block:1rem }
-  .opening turning-cube { font-size:clamp(2.5rem,17vmin,5rem) }
 }
 @media (max-height:19rem) {
   .opening-tiles { display:none }
