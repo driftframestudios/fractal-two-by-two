@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'README.md'
+      - '.agents/skills/**'
       - 'docs/**'
       - 'study/icon.svg'
       - 'study/fonts/**'

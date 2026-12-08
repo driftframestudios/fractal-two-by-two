@@ -19,6 +19,7 @@ A team can agree that AI reads a receipt well and still disagree about whether i
 
 ## Work with AI coding agents
 
+- [Choose a repository skill](skills.md) and try a request that checks what a shared link reveals.
 - [Divide a change between agents](agents.md) and see which defects independent review caught.
 - [Choose a workflow](agent-patterns.md) for parallel investigations, handoffs and approvals. Follow a save retry through two rounds of review.
 - [Measure engineering effort](measuring-ai-work.md) across implementation, review and rework.

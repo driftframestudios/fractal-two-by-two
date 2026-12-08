@@ -36,11 +36,11 @@ Keep examples rounded. Check whether the monthly estimate would change a staffin
 
 ## Leave enough context to resume
 
-A repository skill is a reusable set of instructions for a recurring task. The [maintainer runbook](maintainer-runbook.md#core-methods-and-executable-precedents) links each one to the work it supports.
+A repository skill is a reusable set of instructions for a recurring task. The [repository skills](skills.md) include examples you can try in a clone. The [maintainer runbook](maintainer-runbook.md#core-methods-and-executable-precedents) also links to specialist methods in other repositories.
 
 - **Proportionate Writing** helps an agent keep the diff and PR description focused on one observable change. A cache fix needs the old browser state and the upgrade sequence.
 - **Evidence-Bearing Test Design** asks which defect would make the check fail. A useful sharing test opens a second store and examines the figures the recipient received.
-- **Agency and Action Writing** identifies who makes a decision. “A dispatcher verifies the shipment” gives a team a role to staff.
+- The upstream **Agency and Action Writing** skill identifies who makes a decision. “A dispatcher verifies the shipment” gives a team a role to staff.
 
 For the next session, link the issue, the reviewed revision, the source of the rule and the check that exposed the fault. Separate the observations you made from work someone still needs to do. A phone-sized browser run can demonstrate layout. Record a physical-device observation separately when touch behavior drives the decision.
 

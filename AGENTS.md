@@ -2,6 +2,10 @@
 
 Build a portfolio experience that helps people decide where AI fits, what needs human review and what a change might cost. A visitor should be able to turn the cube on a shared screen, explain a choice and recover their place. Start with the [visitor journey](docs/decision-engine.md) and the issue that owns the change. The [implementation sequence](docs/backlog.md) links the active GitHub issues. Source and working examples describe current behavior.
 
+## Choose a workflow
+
+Use the [repository skills](.agents/skills/README.md) when a change calls for a repeatable investigation, test or release procedure. The [examples](docs/skills.md) show when each one fits. Follow the project rules below for every change.
+
 ## Protect the decision
 
 - Treat costs, hours, percentages and comparisons as rounded estimates. Choose whole units that preserve meaning, including a larger batch for small rates. Compute totals from the inputs, then round each displayed result. Compare useful magnitudes, direction and units in tests. Leave cent-level accounting and penny assertions out of this project. Keep technical boundaries such as expiry, permissions and contrast thresholds exact.

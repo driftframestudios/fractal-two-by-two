@@ -2,7 +2,7 @@
 
 Adjustable 2×2 is an interactive decision matrix for teams deciding where to use AI. Business and engineering leads can compare rules, traditional machine learning and generative AI, agree on who checks the results and estimate how much staff time the work will take.
 
-[Try Adjustable 2×2](https://driftframestudios.com/) · [Knowledge base](https://driftframestudios.org/) · [Browse the docs here](docs/README.md) · [Developer guide](docs/development.md) · [Working with AI coding agents](docs/agents.md)
+[Try Adjustable 2×2](https://driftframestudios.com/) · [Knowledge base](https://driftframestudios.org/) · [Browse the docs here](docs/README.md) · [Developer guide](docs/development.md) · [Working with AI coding agents](docs/agents.md) · [Repository skills](docs/skills.md)
 
 ![The cube compares four ways to check work by determinism and verification effort. Review together is selected.](docs/images/workspace.webp)
 
