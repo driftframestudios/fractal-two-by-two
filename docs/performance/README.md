@@ -16,7 +16,7 @@ Each pair alternated production builds under the phone profile below. The first 
 | Switch to Procurement | 12 | 116 | Observe |
 | Return to Customer service | 10 | 12 | Observe |
 
-The opening HTML carries the two stylesheets that previously delayed the first paint. In five additional cold gzip pairs, HTML grew from 4,524 to 19,248 bytes and finished at 101 and 127 ms. First paint moved from 320 to 180 ms. A matching document validator lets the server return 304 on the next visit. Measure both addresses after upload to isolate host and CDN effects.
+The opening HTML carries the two stylesheets that previously delayed the first paint. In five additional cold gzip pairs, HTML grew from 4,524 to 19,246 bytes and finished at 101 and 127 ms. First paint moved from 320 to 180 ms. A matching document validator lets the server return 304 on the next visit. Measure both addresses after upload to isolate host and CDN effects.
 
 The compressed shared guide delivered 315,386 and 298,066 bytes through Show on cube. A visitor now gets the menu and one scenario alongside the panel. Switching to a new scenario costs one request. Its twelve topics stay together. For S scenarios and T topics, the build still processes O(S × T) readings. The browser starts with O(S + T) records and retains O(S + K × T) after K distinct scenarios. A map keeps each scenario’s loading state and completed reading under its ID. A late response can fill its own entry while the active route chooses what to display.
 
