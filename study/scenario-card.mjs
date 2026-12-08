@@ -12,7 +12,7 @@ export function facetFor(id,contextual) {
 export function exampleRows(rows,plan) {
   if(!plan)return rows
   return rows.map(([,,id])=>{
-    const [activity,method,,,,,action]=plan.activities[id].values
+    const {values:[activity,method],action}=plan.activities[id]
     return [activity,method,id,action]
   })
 }
@@ -29,12 +29,12 @@ export const readingControls=()=>`
 
 // All prose and destinations here come from the authored, local scenario catalog.
 export function explainExample(host,example) {
-  const [activity,method,tool,,evidence,owner,action,probe]=example.values
+  const {values:[activity,method,tool,,evidence,owner],action,probe,record,responsibility}=example
   host.innerHTML='<h4>'+method+' · '+activity+'</h4><p>'+action+'</p>'+
     '<h4>Example tool · '+tool+'</h4><p>'+example.fit+'</p>'+
     '<a href="'+example.url+'" target="_blank" rel="noopener noreferrer">'+tool+' documentation</a>'+
-    '<h4>What to check</h4><p>'+probe+'</p><dl class="proof-pair"><dt>Evidence</dt><dd>'+evidence+
-    '</dd><dt>Owner</dt><dd>'+owner+'</dd></dl>'
+    '<h4>What to check</h4><p>'+probe+'</p><dl class="proof-pair"><dt>Evidence</dt><dd>'+evidence+'</dd><dt>Owner</dt><dd>'+owner+'</dd></dl>'+
+    '<p>'+record+' '+responsibility+'</p>'
 }
 
 export function compareExamples(host,plan,method,face) {
@@ -46,5 +46,5 @@ export function compareExamples(host,plan,method,face) {
   host.dataset.source=key
   host.innerHTML='<h4>'+readingNames[face]+' in other scenarios</h4>'+
     peers.map(c=>'<button type="button" data-peer="'+c.id+'" data-variant="'+c.variant+'"><span>Preview '+c.name+
-      '</span><strong>'+c.readings[method][face]+'</strong></button>').join('')
+      '</span><strong>'+c.readings[method].values[face]+'</strong></button>').join('')
 }

@@ -184,12 +184,13 @@ export function outcomeReading(area, id, turn=0, plan) {
   const local=plan?.activities[method]
   const tool=outcomeTools[key] ?? technology[method]
   const [record,person]=outcomeProof[key]
-  const [action,how,name,,evidence,owner,task]=local?.values ?? [activity,term,tool.name,null,record,person,context]
+  const [action,how,name,,evidence,owner]=local?.values ?? [activity,term,tool.name,null,record,person]
+  const task=local?.action ?? context
   return [
     {title:action,context:task},
     {title:how,context:task},
     {title:name,context:local?.fit ?? tool.fit},
-    {title:evidence,context:task},
-    {title:owner,context:plan?.why ?? description}
+    {title:evidence,context:local?.record ?? task},
+    {title:owner,context:local?.responsibility ?? description}
   ][turn-1]
 }

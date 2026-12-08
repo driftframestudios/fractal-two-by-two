@@ -4,11 +4,9 @@ export const readingNames=['Activity','Method','Tool','Check','Evidence','Owner'
 
 export function activityReadings([activity,term,id,context],example) {
   if(example) {
-    const [work,method,tool,check,evidence,owner,action,probe]=example.values
-    const details=[action,action+' '+example.fit,example.fit,probe,
-      'Use this evidence to answer the question below. '+probe,
-      'This role is responsible for the check in this example. '+probe]
-    return [work,method,tool,check,evidence,owner].map((title,i)=>({
+    const {values,action,fit,probe,record,responsibility}=example
+    const details=[action,action+' '+fit,fit,probe,record,responsibility]
+    return values.map((title,i)=>({
       title,label:readingNames[i],context:details[i]
     }))
   }

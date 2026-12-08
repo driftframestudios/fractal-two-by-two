@@ -1099,6 +1099,11 @@ export const decisionScene = {
       axes:[view.x,view.y].map(axis=>({label:axis.label,endpoints:axis.endpoints.map(([,label])=>label)})),
       matrixRows:view.cells.map(c=>({row:view.y.endpoints[c.row-1][1],column:view.x.endpoints[c.column-1][1],outcome:c.title,selected:c.id===selection()}))}
   },
+  caseActivity(method) {
+    const route=detailView.reading()
+    if(!method || route?.terms==='general')return
+    return setupTurn(selection())?.activities[method]
+  },
   engineeringReading(method) {
     const outcome=selection()
     if(method && (!outcome || !examplesFor(current(),outcome)?.some(row=>row[2]===method)))return null

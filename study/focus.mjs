@@ -212,7 +212,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     for (const btn of scene.querySelectorAll('[data-layer]')) {
       btn.setAttribute('aria-pressed',String(items.every(e=>stated(e.id)===Number(btn.dataset.layer))))
     }
-    const edges = level ? {} : {right:{label:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
+    const edges = level ? {} : {right:{label:plan()?readingNames[1]:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
     instance.paint(items,edges,move,layer===1 || Object.keys(rotations).length>0)
     explain(held ? pinned : (rowFor(readingId) ? readingId : pinned),true)
     return items
@@ -424,7 +424,9 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     // A pointer preview has no shareable ID. Explicitly opening the activity cube names its parent.
     reading() {
       if(scene.hidden)return null
-      const faceCode=authored() && encodeFaces(ids(),level?saved.rotations:rotations,level?saved.layer:layer)
+      // General detail labels can change independently of the activity cube behind them.
+      const parent=level ? saved : {layer,rotations}
+      const faceCode=authored() && encodeFaces(ids(),parent.rotations,parent.layer,level && general && parent.layer!==layer)
       return {...(faceCode?{faces:faceCode}:{}),...(general?{terms:'general'}:{}),...(level ? {activity:level,level:'implementation',...(held?{facet:pinned}:{})} : held ? {activity:pinned}:{}),
         ...((level && plan()?saved.layer:layer)===1?{labels:'technology'}:{}),...(card.querySelector('details').open && (held||level)?{technical:'open'}:{})}
     },

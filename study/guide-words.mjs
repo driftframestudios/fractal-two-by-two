@@ -15,7 +15,7 @@ export const tours = [
     steps: [
       { id: 'delivery', title: 'Open the delivery decision', caption: 'Software delivery and change control asks how the team can review and reverse a change.' },
       { id: 'review', title: 'Review the results', caption: 'Open “Review the result.” A reviewer can read the checks, replay a case or compare versions.' },
-      { id: 'pin', title: 'Keep an option in view', caption: 'Select “Review results.” Its check mark shows which explanation you’re reading. Choose “Replay a case” to switch.' },
+      { id: 'pin', title: 'Keep an option in view', caption: 'Select “Inspect the run.” Its check mark shows which explanation you’re reading. Choose “Replay a case” to switch.' },
       { id: 'implementation', title: 'Explore a release tool', caption: 'The shallow panel shows one example. Choose a tile to see how GitHub Actions runs checks or asks for approval before deployment.' },
       { id: 'harness', title: 'Compare an evaluation tool', caption: 'Inspect AI can replay a task and score the resulting record. If an agent says it saved a change, check the record itself.' }
     ]

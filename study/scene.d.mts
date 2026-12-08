@@ -6,6 +6,7 @@ export const decisionScene:DecisionScene & {
   describe(): Omit<InvestmentContext,'ruleStatus'> & {
     area:string;comparison:string;outcomeId?:string;activityId?:string;role:Role;question:string;work:Work;presenting:boolean
   }
+  caseActivity(method?:string):import('./engineering/reading-library.mjs').DecisionReading['activities'][string]|undefined
   engineeringReading(method?:string):{topic:import('./field-location.mjs').Topic;method?:string}|null
   visibleView():{presenting:boolean;projection:import('../src/production/view-url.ts').Projection;matrix:boolean;guide:string|null;choice:ChoiceReading|null}
   revealView(view:{manual?:boolean;presenting:boolean;projection:import('../src/production/view-url.ts').Projection;matrix:boolean;guide:string|null;choice?:ChoiceReading;closeChoice?:boolean}):boolean

@@ -1,10 +1,12 @@
 import {useEffect,useId,useRef} from 'react'
+import type {DecisionReading} from '../../study/engineering/reading-library.mjs'
 import {cubeActivity,engineeringPlan,guideReading,scenarios,type EngineeringPlan,type Resource} from '../../study/field-guide.mjs'
 import {isTopic,scenarioIds,topicNames,type Example,type Topic} from '../../study/field-location.mjs'
 import './field.css'
 
 type Selection={topic:Topic;example:Example}
 interface Props extends Selection {
+  local?:DecisionReading['activities'][string]
   area:string;outcome?:string;method?:string;preview:()=>void
   change:(selection:Partial<Selection>)=>void
   selected?:EngineeringPlan|null
@@ -61,12 +63,12 @@ function ScenarioPicker({example,change}:Pick<Props,'example'|'change'>) {
   </>
 }
 
-export function FieldGuide({topic,example,method,area,outcome,change,selected,select,preview}:Props) {
+export function FieldGuide({topic,example,method,local,area,outcome,change,selected,select,preview}:Props) {
   const uid=useId()
   const guide=useRef<HTMLElement>(null)
   const reading=guideReading(example,topic)
   const {scenario,question,steps,tools,checks,sources,anchor}=reading
-  const activity=cubeActivity(area,outcome,method)
+  const activity=local ? undefined : cubeActivity(area,outcome,method)
   const chosen=selected?.id===anchor
   function chooseTopic(id:Topic) {
     change({topic:id})
@@ -102,6 +104,13 @@ export function FieldGuide({topic,example,method,area,outcome,change,selected,se
           <summary>Technical details · {reading.topic}</summary>
           <Requirements rows={checks}/>
         </details>
+        {local && <details className="field-method">
+          <summary>From the cube · {local.values[0]}</summary>
+          <h4>{local.values[0]} · {local.values[1]}</h4>
+          <p>{local.action}</p><p><strong>{local.values[2]}</strong> · {local.fit}</p>
+          <p>{local.probe}</p><p>{local.record}</p><p>{local.responsibility}</p>
+          <a href={local.url} target="_blank" rel="noopener noreferrer">{local.values[2]} documentation</a>
+        </details>}
         {activity && <details className="field-method">
           <summary>From the cube · {activity.task}</summary>
           <h4>{activity.task} · {activity.term}</h4>

@@ -14,6 +14,16 @@ Volume, share checked, checking pace, loaded hourly cost and funded hours are il
 
 **Use this setup** applies the three choices and budget as one change. **Change setup** reopens the comparison from the working cube, and **Undo setup** can return to the previous accepted setup. Finish or cancel pending Human work and Cost and funding edits first. A preview is not an accepted change.
 
+## Follow a piece through a turn
+
+Apply **Actuarial and insurance** with **Actuary selects**. Open **A person decides** and select **Draft a shortlist**. A row turn takes that piece through grounded generation, the Claude API example and the quarter-end check. A column can bring dated notes or the reviewing actuary into view. Each reading also has a button in the explanation. Use the buttons in square view or to compare the same reading across activities.
+
+**See implementation and checks** opens a shallow panel. Its four tiles identify the tool, the test question, the evidence and the person responsible. Return to the cube to continue from the same positions. **Use general terms** shows how the activity fits the broader method. In the scenario reading, **Preview Procurement** shows the comparable decision before changing any assumptions. A sourcing lead checks a bid against its addendum. The actuary checks which notes were available at quarter end.
+
+The [reading catalog](../study/engineering/scenario-faces.mjs) covers two common decisions and both policy destinations per scenario. Other choices keep their general explanations. The [tool notes](../study/engineering/tool-notes.mjs) link to primary sources. For example, [Textract](https://docs.aws.amazon.com/textract/latest/dg/how-it-works-detecting.html) can extract text from a receipt. The application compares it with dispatch records. A [Camunda user task](https://docs.camunda.io/docs/components/modeler/bpmn/user-tasks/) can wait for review. The team still defines who may authorize payment.
+
+The main cube shows the decision, a representative activity, its method, one implementation, the evidence and the owner. The activity cube replaces the parent decision with a specific check. A large symbol stays with the piece and the smaller symbol follows its reading. Square, 3D and exported images use the same drawing paths.
+
 ## A path through the study
 
 1. Open **Use rules**. Switch between the action and its technology. Compare the policy lookup with a learned score. Ask which part has a correct answer before a model runs.
@@ -22,7 +32,7 @@ Volume, share checked, checking pace, loaded hourly cost and funded hours are il
 4. Open **Human work**. If the reviewer needs longer, compare the extra paid hours with the time available. **Apply** changes the accepted estimate. [The two readings](research/shared-decisions.md) show what a team lead and an engineer can do with that result.
 5. Use **Compare methods** to find “harness”, “episodic”, “parallel”, “SDLC” or “workload”. Each entry explains the fit, another approach and a check a team can actually perform. The [learning page](../study/learn.html) carries the readings in HTML.
 
-A second path starts in **Software delivery and change control**. Select **Review the result → Review results**. GitHub Actions can run checks and gate a deployment. **See implementation and checks** puts the task beside its implementation, a preview deployment and a check on who may approve. Choose **Replay a case** to compare an Inspect AI task, a unit test and a scorer that checks the resulting state. The same distinction applies to an agent that reports success while its requested edit remains unsaved.
+A second path starts in **Software delivery and change control**. Select **Review the result → Inspect the run**. GitHub Actions can run checks and gate a deployment. **See implementation and checks** puts the task beside its implementation, a preview deployment and a check on who may approve. Choose **Replay a case** to compare an Inspect AI task, a unit test and a scorer that checks the resulting state. The same distinction applies to an agent that reports success while its requested edit remains unsaved.
 
 [Choice examples](../study/activities.mjs) supply the work and its context. [Methods](../study/methods.mjs) explain the fit, alternatives and evidence. [Implementation examples](../study/technology.mjs) pair a real technology with its documented mechanism and a failure to investigate. These are authored examples. The browser runs the decision study locally.
 

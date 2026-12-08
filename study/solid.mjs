@@ -37,7 +37,7 @@ function spin(sides,move) {
 const technologyFirst = spin(opening,{axis:'y',sign:1})
 // A shared slice preserves the top as well as the front, so the next turn
 // exposes the same reading. The order of these 24 rigid orientations is stable.
-const poses=[opening]
+const poses=[opening,technologyFirst]
 for (const pose of poses) for (const axis of ['y','x']) {
   const next=spin(pose,{axis,sign:1})
   if(!poses.some(p=>p[0]===next[0] && p[4]===next[4]))poses.push(next)
@@ -45,8 +45,8 @@ for (const pose of poses) for (const axis of ['y','x']) {
 export function faceForward(ids,reading) {
   return Object.fromEntries(ids.map(id=>[id,poses.find(p=>p[0]===reading)]))
 }
-export function encodeFaces(ids,turns,layer) {
-  if(!Object.keys(turns).length)return
+export function encodeFaces(ids,turns,layer,explicit=false) {
+  if(!explicit && !Object.keys(turns).length)return
   return ids.map(id=>{
     const pose=turns[id] ?? (layer===1 ? technologyFirst : opening)
     return String.fromCharCode(97+poses.findIndex(p=>p[0]===pose[0] && p[4]===pose[4]))
@@ -56,7 +56,7 @@ export function decodeFaces(ids,code,layer) {
   const turns={}
   if(code && /^[a-x]{4}$/.test(code))ids.forEach((id,i)=>{
     const pose=poses[code.charCodeAt(i)-97]
-    if(pose!==(layer===1 ? poses[1] : opening))turns[id]=pose
+    if(pose!==(layer===1 ? technologyFirst : opening))turns[id]=pose
   })
   return turns
 }

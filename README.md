@@ -23,6 +23,8 @@ Open **Engineering guide**, choose **Freight operations**, then select **Preview
 
 Choose **Use this setup** to accept its three cube choices and assumptions together. The working cube identifies the scenario and policy. **Change setup** lets you compare the current policy with another one. **Undo setup** restores the preceding decision, even after you inspect a turn. Apply or cancel an unfinished Human work or Cost and funding edit before using another setup. The nine examples cover institutional finance, insurance, freight, enterprise search, software delivery, manufacturing quality, customer service, procurement and infrastructure.
 
+Open **Combine records**, select **Compare records**, then choose **Evidence**. The dispatcher can compare the scan with the manifest. Select **Check** to see which fields must agree. The large icon identifies the activity as you turn the cube. The smaller icon names the reading.
+
 ## Run the site
 
 Use Node 22.23.5 and npm 10.9.9. With nvm, run `nvm install` from the repository root.

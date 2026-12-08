@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {areas, comparisons} from './copy.mjs'
-import {turnReadings, sliceTurn} from './solid.mjs'
+import {turnReading} from './engineering/reading-library.mjs'
+import {turnReadings, sliceTurn, encodeFaces, decodeFaces} from './solid.mjs'
 import {examplesFor, outcomeReading} from './methods.mjs'
 import {activityReadings} from './face-readings.mjs'
 import {project, rearrange} from './matrix.mjs'
@@ -45,4 +46,24 @@ test('The activity cube keeps the selected task through a full row turn and a re
   const check=turnReadings(ids,back,row)
   assert.deepEqual(titles(check).slice(2),['Supported options','Next decision'])
   assert.deepEqual(titles(turnReadings(ids,check,row)).slice(2),['Prepare options','Pass the case'])
+})
+
+test('A shared claims shortlist keeps its quarter-end evidence when the receiver turns the adjacent piece',()=>{
+  const claim=turnReading('claims','task','lead')
+  const bid=turnReading('procurement','task','lead')
+  const rows=examplesFor(comparisons.task,'lead'),ids=rows.map(r=>r[2])
+  const read=(which,positions,id)=>activityReadings(rows.find(r=>r[2]===id),which.activities[id])[positions[id]?.[0]??0]
+  const tools=turnReadings(ids,turnReadings(ids,{},sliceTurn('bottom')),sliceTurn('bottom'))
+  const turned=turnReadings(ids,tools,sliceTurn('left',-1))
+  const received=decodeFaces(ids,encodeFaces(ids,turned,0),0)
+  const evidence=read(claim,received,'draft')
+  assert.equal(evidence.title,'Dated claim notes')
+  assert.match(evidence.context,/quarter end/)
+  assert.equal(read(bid,received,'draft').title,'Bid and addendum')
+  const adjacent=turnReadings(ids,received,sliceTurn('right'))
+  assert.deepEqual(read(claim,adjacent,'draft'),evidence)
+  assert.equal(read(claim,adjacent,'handoff').title,'Claims lead')
+  assert.equal(read(bid,received,'draft').label,'Evidence')
+  const restored=turnReadings(ids,received,sliceTurn('left'))
+  assert.equal(read(claim,restored,'draft').title,'Claude API')
 })

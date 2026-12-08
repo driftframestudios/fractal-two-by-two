@@ -13,9 +13,9 @@ export function turnReading(example,pair,outcome) {
     const variant=plan.variants.findIndex(v=>v.step.pair===pair && v.step.outcome===outcome)
     return [{id,name:plan.name,variant:Math.max(0,variant),readings:turns[key]}]
   })
-  const activities=Object.fromEntries(Object.entries(entries).map(([id,values])=>{
-    const [fit,url]=toolNotes[values[2]]
-    return [id,{values,fit,url}]
+  const activities=Object.fromEntries(Object.entries(entries).map(([id,entry])=>{
+    const [fit,url]=toolNotes[entry.values[2]]
+    return [id,{...entry,fit,url}]
   }))
   return {example,name:setups[example].name,activities,cases}
 }
