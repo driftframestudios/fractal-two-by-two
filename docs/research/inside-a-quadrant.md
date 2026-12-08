@@ -4,9 +4,9 @@ A team chooses **Review together**. Someone asks, “What would the reviewer act
 
 ## From the study to a customer case
 
-In the study, **Check a reply**, **Find sources**, **Grade a reply** and **Estimate hours** open different readings. The study uses equally sized square faces with asymmetric marks. The check mark tracks a selected example and the fine line tracks the current reading. Each choice supplies its own activities, terms and scenarios. A method can recur in different work. For example, **Review results** examines the evidence for a release while **Check services** examines the contract between services.
+In the study, **Check a reply**, **Find sources**, **Grade a reply** and **Estimate hours** open different readings. The study uses equally sized square faces with asymmetric marks. The check mark tracks a selected example and the fine line tracks the current reading. Each choice supplies its own activities, terms and scenarios. A method can recur in different work. For example, **Inspect the run** examines the evidence for a release while **Check services** examines the contract between services.
 
-Select **Review results** and move to **Replay a case**. The GitHub Actions reading stays in view until the visitor selects a different block or chooses **Resume previews**. Selecting the same block again opens a [shallow panel](zoom-and-return.md). The four readings describe one method. **Other activities** changes the example at that same depth.
+Select **Inspect the run** and move to **Replay a case**. The GitHub Actions reading stays in view until the visitor selects a different block or chooses **Resume previews**. Selecting the same block again opens a [shallow panel](zoom-and-return.md). The four readings describe one method. **Other activities** changes the example at that same depth.
 
 The following alternative gives all four actions to one person handling a refund.
 

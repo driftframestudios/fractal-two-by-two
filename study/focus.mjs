@@ -1,7 +1,9 @@
 import {readingLine} from './reading-line.mjs'
 import {lessonFor, technology} from './technology.mjs'
-import {mountSolid, turnReadings, sliceControls} from './solid.mjs'
-import {activityReadings} from './face-readings.mjs'
+import {mountSolid, turnReadings, sliceControls, faceForward, encodeFaces, decodeFaces} from './solid.mjs'
+import {activityReadings,readingNames} from './face-readings.mjs'
+import {symbolIcon} from './face-symbols.mjs'
+import {exampleRows,implementationRows,readingControls,explainExample,compareExamples,facetNames,facetFor} from './scenario-card.mjs'
 import {comparePeriods, examplesFor, methods, methodText, shelfWords as labels} from './methods.mjs'
 
 export function mountFocus(root, words, onChoose, onOpen, onBack) {
@@ -26,6 +28,13 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   }
   let layer = 0, pinned, area, selected, view, entries
   let level = null, held = false, readingId, rotations = {}, saved, colors, motionSequence = []
+  let general=false
+  const authored=()=>onOpen.plan()
+  const plan=()=>general ? undefined : authored()
+  const example=id=>plan()?.activities[id]
+  const rows=()=>exampleRows(examplesFor(area,selected),plan())
+  const ids=()=>examplesFor(area,selected).map(r=>r[2])
+  const terminal=row=>example(row[2]) ? implementationRows(row,example(row[2])) : lessonFor(row)
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   const shelf = root.querySelector('.method-shelf')
   const title = root.querySelector('.method-current')
@@ -94,12 +103,17 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
         <div class="pin-state"><small></small><button type="button" data-resume-preview hidden>${labels.resume}</button></div>
         <h3></h3><p></p>
         <div class="implementation"></div>
+        ${readingControls()}
         <div class="point-cost"></div>
         <div class="point-path">
           <button type="button" data-dive class="primary">${labels.openExample}</button>
           <button type="button" data-inside></button>
         </div>
         <details><summary>${labels.detail}</summary><div></div></details>
+        <div class="case-options" hidden>
+          <button type="button" data-terms></button>
+          <div class="case-peers"></div>
+        </div>
       </section>
     </div>`
   const grid = find('.point-grid')
@@ -111,20 +125,21 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   const stated = id => rotations[id]?.[0] ?? layer
   function visibleReading(id) {
     const row=rowFor(id)
-    if(level)return {title:row[layer],context:row[3],label:labels.facets[id]}
-    return activityReadings(row)[stated(id)]
+    if(level)return {title:row[layer],context:row[3],label:plan() ? readingNames[facetNames.indexOf(id)+2] : labels.facets[id]}
+    return activityReadings(row,example(id))[stated(id)]
   }
   const textFor = id => visibleReading(id).title
   function rotate(move) {
     rotations=turnReadings(entries.map(e=>e[2]),rotations,move,layer)
     instance.announce(move,drawPoints(move))
+    if(authored())root.dispatchEvent(new Event('decision-label-change'))
   }
   const activeMethod = () => level || readingId
   const instance = mountSolid(grid,find('.slice-tools'),{
     onTwist:rotate,
-    onReset() { switchLayer(0) },
+    onReset() { turnLayer(0) },
     onEdge:key=>turnLayer(Number(key)),
-    onOrbit:move=>level ? turnLayer(layer ? 0 : 1,move) : rotate(move),
+    onOrbit:move=>level ? (plan() ? drawPoints() : turnLayer(layer ? 0 : 1,move)) : rotate(move),
     onSettle:()=>requestAnimationFrame(connect)
   })
   function connect() {
@@ -148,6 +163,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     const [activity,term] = rowFor(id)
     const {title,context,label}=visibleReading(id)
     const method = level || id
+    const local=example(method)
     const tool = technology[method]
     for (const point of grid.querySelectorAll('[data-point]')) {
       const match = point.dataset.point === id
@@ -161,8 +177,15 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     find('[data-resume-preview]').hidden = !held
     card.querySelector('h3').textContent = title
     card.querySelector('p').textContent = context
-    find('.implementation').textContent = labels.useTool + ' · ' + tool.name
-    find('.implementation').hidden = !level && mode===2
+    find('.implementation').textContent = labels.useTool + ' · ' + (local?.values[2] ?? tool.name)
+    find('.implementation').hidden = (level ? id==='tool' : mode===2)
+    find('.case-views').hidden=Boolean(level || !local)
+    for(const btn of card.querySelectorAll('[data-reading]')) {
+      btn.setAttribute('aria-pressed',String(Number(btn.dataset.reading)===mode))
+    }
+    find('.case-options').hidden=!authored()
+    find('[data-terms]').textContent=general?'Use scenario terms':'Use general terms'
+    compareExamples(find('.case-peers'),plan(),method,level ? facetNames.indexOf(id)+2 : mode)
     find('[data-dive]').hidden = Boolean(level)
     find('[data-dive]').setAttribute('aria-description',activity)
     const next = area.choices[selected][2]
@@ -170,8 +193,11 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     if (next) find('[data-inside]').textContent = words.open(onOpen.label(next))
     if (readingId !== id || refresh) {
       const detail = card.querySelector('details div')
-      detail.innerHTML = methodText(method)
-      if (level === method && id === 'implementation') detail.querySelector('h4 + p')?.remove()
+      if(local)explainExample(detail,local)
+      else {
+        detail.innerHTML = methodText(method)
+        if (level === method && id === 'implementation') detail.querySelector('h4 + p')?.remove()
+      }
     }
     find('.point-cost').hidden = selected !== 'review'
     readingId = id
@@ -181,12 +207,12 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     const tones = ['gold','coral','tiffany','cobalt']
     const items = entries.map((row,i)=>{
       const id=row[2], {title,label,context}=visibleReading(id)
-      return {kind:'pin',id,tone:tones[i],title,kicker:label,selected:held && id===pinned,description:context}
+      return {kind:'pin',id,tone:tones[i],title,kicker:label,reading:stated(id),facet:level?id:undefined,selected:held && id===pinned,description:context}
     })
     for (const btn of scene.querySelectorAll('[data-layer]')) {
       btn.setAttribute('aria-pressed',String(items.every(e=>stated(e.id)===Number(btn.dataset.layer))))
     }
-    const edges = level ? {} : {right:{label:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
+    const edges = level ? {} : {right:{label:plan()?readingNames[1]:labels.technologies,key:'1'},top:{label:labels.activities,key:'0'}}
     instance.paint(items,edges,move,layer===1 || Object.keys(rotations).length>0)
     explain(held ? pinned : (rowFor(readingId) ? readingId : pinned),true)
     return items
@@ -198,6 +224,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     root.dispatchEvent(new Event('decision-label-change'))
   }
   function switchLayer(next,move) {
+    if(level && plan())return
     rotations = {}
     layer = next
     if (level) showChoices()
@@ -231,13 +258,16 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     grid.classList.toggle('method-panel',Boolean(level))
     grid.setAttribute('aria-label',level ? labels.panelHelp : labels.pointHelp)
     find('.slice-tools').hidden=Boolean(level)
-    const peers = level ? examplesFor(area,selected).map((r,i)=>({
+    const peers = level ? rows().map((r,i)=>({
       id:r[2],title:r[layer],tone:['gold','coral','tiffany','cobalt'][i]
     })).filter(c=>c.id!==level)
       : view.cells.filter(c=>c.id!==selected).map(c=>({...c,tone:colors[c.id]}))
-    find('.focus-name small').textContent = level ? heading : area.label
+    find('.point-mode').hidden=Boolean(plan())
+    scene.classList.toggle('with-case',Boolean(authored()))
+    const scope=plan()?.name || (onOpen.unit() ? 'General example' : '')
+    find('.focus-name small').textContent = [scope,level ? heading : area.label].filter(Boolean).join(' · ')
     find('.parent-question').textContent = level ? labels.panelHelp : area.prompt
-    find('.focus-name h2').textContent = level ? examplesFor(area,selected).find(r=>r[2]===level)[0] : heading
+    find('.focus-name h2').innerHTML = symbolIcon(level?'details':'activities')+(level ? rows().find(r=>r[2]===level)[0] : heading)
     const backLabel = level ? words.home(heading) : labels.back
     const backButton = find('[data-return]')
     backButton.textContent = '← ' + backLabel
@@ -262,7 +292,8 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     saved=null
     rotations={}
     readingId=undefined
-    entries=examplesFor(area,id)
+    general=false
+    entries=rows()
     pinned=entries[0][2]
     read(pinned)
     scene.hidden=false
@@ -278,13 +309,13 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
   }
   function dive(id,source) {
     clearReading()
-    const row = examplesFor(area,selected).find(r=>r[2]===id)
+    const row = rows().find(r=>r[2]===id)
     if (!row) return
     const origin = source.getBoundingClientRect()
     if (!level) saved = {layer,rotations,split:instance.isOpen(),detail:card.querySelector('details').open}
     level=id
-    entries=lessonFor(row)
-    pinned='implementation'
+    entries=terminal(row)
+    pinned=plan()?'tool':'implementation'
     held=true
     layer=0
     rotations={}
@@ -297,13 +328,13 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     drawPoints()
     reveal(origin)
     focusBack()
-    root.querySelector('[role=status]').textContent = row[0] + '. ' + technology[id].name + '. ' + technology[id].fit
+    root.querySelector('[role=status]').textContent = row[0] + '. ' + textFor(pinned) + '. ' + visibleReading(pinned).context
   }
   function back() {
     if (!level) {onBack();return}
     const origin = grid.getBoundingClientRect()
     cancelMotion()
-    entries=examplesFor(area,selected)
+    entries=rows()
     pinned=level
     level=null
     held=true
@@ -319,6 +350,15 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     frameChoice()
     root.querySelector('[role=status]').textContent=area.choices[selected][0] + '. ' + textFor(pinned)
   }
+  function rebuild() {
+    const current=rows()
+    entries=level ? terminal(current.find(r=>r[2]===level)) : current
+    if(level) {
+      pinned=facetFor(pinned,Boolean(plan()))
+      readingId=facetFor(readingId,Boolean(plan()))
+      if(plan())layer=0
+    }
+  }
   function select(id,lock=true) {
     pinned=id
     held=lock
@@ -332,7 +372,7 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     if (btn.hasAttribute('data-return')) back()
     else if (btn.hasAttribute('data-root')) onBack()
     else if (btn.hasAttribute('data-resume-preview')) {
-      select(level ? 'implementation' : entries[0][2],false)
+      select(level ? (plan()?'tool':'implementation') : entries[0][2],false)
       focusHere(pointById(pinned))
     }
     else if (btn.hasAttribute('data-dive')) dive(readingId,pointById(readingId))
@@ -340,6 +380,21 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     else if (btn.dataset.sibling) {
       if (level) dive(btn.dataset.sibling,btn)
       else onChoose(btn.dataset.sibling,btn)
+    }
+    else if (btn.hasAttribute('data-terms')) {
+      general=!general
+      rebuild()
+      showChoices()
+      drawPoints()
+    }
+    else if (btn.hasAttribute('data-reading')) {
+      const index=Number(btn.dataset.reading)
+      pinned=readingId
+      held=true
+      layer=index===1 ? 1 : 0
+      rotations=index<2 ? {} : faceForward(ids(),index)
+      drawPoints({axis:index>3?'x':'y',sign:index===5?-1:1,byButton:true})
+      select(pinned)
     }
     else if (btn.dataset.layer) switchLayer(Number(btn.dataset.layer))
     else if (btn.dataset.point) {
@@ -369,18 +424,38 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     // A pointer preview has no shareable ID. Explicitly opening the activity cube names its parent.
     reading() {
       if(scene.hidden)return null
-      return {...(level ? {activity:level,level:'implementation',...(held?{facet:pinned}:{})} : held ? {activity:pinned}:{}),
-        ...(layer===1?{labels:'technology'}:{}),...(card.querySelector('details').open && (held||level)?{technical:'open'}:{})}
+      // General detail labels can change independently of the activity cube behind them.
+      const parent=level ? saved : {layer,rotations}
+      const faceCode=authored() && encodeFaces(ids(),parent.rotations,parent.layer,level && general && parent.layer!==layer)
+      return {...(faceCode?{faces:faceCode}:{}),...(general?{terms:'general'}:{}),...(level ? {activity:level,level:'implementation',...(held?{facet:pinned}:{})} : held ? {activity:pinned}:{}),
+        ...((level && plan()?saved.layer:layer)===1?{labels:'technology'}:{}),...(card.querySelector('details').open && (held||level)?{technical:'open'}:{})}
     },
     showReading(target,focus=false) {
+      if(general!==Boolean(authored() && target.terms==='general')) {
+        general=!general
+        rebuild()
+        showChoices()
+        drawPoints()
+      }
       const nextLevel=target.level ? target.activity:null
       if(level!==nextLevel) {
         if(nextLevel)dive(nextLevel,pointById(nextLevel)||grid)
         else back()
       }
       const targetLayer=target.labels==='technology'?1:0
-      if(layer!==targetLayer)switchLayer(targetLayer)
-      const id=level ? target.facet||'implementation' : target.activity||entries[0][2]
+      if(authored()){
+        const turns=decodeFaces(ids(),target.faces,targetLayer)
+        if(level) {
+          saved.rotations=turns
+          saved.layer=targetLayer
+          if(!plan() && layer!==targetLayer)switchLayer(targetLayer)
+        } else {
+          layer=targetLayer
+          rotations=turns
+          drawPoints()
+        }
+      } else if(layer!==targetLayer)switchLayer(targetLayer)
+      const id=level ? facetFor(target.facet||'implementation',Boolean(plan())) : target.activity||entries[0][2]
       const lock=Boolean(level?target.facet:target.activity)
       if(held!==lock || pinned!==id)select(id,lock)
       card.querySelector('details').open=target.technical==='open'
@@ -397,6 +472,8 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
     update(viewModel) {
       if (scene.hidden) return
       view=viewModel
+      if(!authored())general=false
+      rebuild()
       showChoices()
       drawPoints()
     },
@@ -410,10 +487,13 @@ export function mountFocus(root, words, onChoose, onOpen, onBack) {
         dive(id,pointById(id) || find('[data-sibling="'+id+'"]') || grid)
       }
     },
-    capture() {return scene.hidden ? null : {level,pinned,held,layer,rotations,split:instance.isOpen(),
+    capture() {return scene.hidden ? null : {level,pinned,held,general,layer,rotations,split:instance.isOpen(),
       detail:card.querySelector('details').open, parent:saved}},
     restore(state) {
       if (scene.hidden || !state) return
+      general=Boolean(authored() && state.general)
+      rebuild()
+      showChoices()
       if (state.level && rowFor(state.level)) {
         if (state.parent) {
           layer=Number(state.parent.layer===1)

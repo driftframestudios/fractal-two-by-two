@@ -1,3 +1,5 @@
+import {faceSymbol} from './face-symbols.mjs'
+
 // Camera coordinates use right, down and toward the viewer as their positive axes.
 const directions = ['front','right','back','left','top','bottom']
 const normals = [[0,0,1],[1,0,0],[0,0,-1],[-1,0,0],[0,-1,0],[0,1,0]]
@@ -33,6 +35,31 @@ function spin(sides,move) {
   })
 }
 const technologyFirst = spin(opening,{axis:'y',sign:1})
+// A shared slice preserves the top as well as the front, so the next turn
+// exposes the same reading. The order of these 24 rigid orientations is stable.
+const poses=[opening,technologyFirst]
+for (const pose of poses) for (const axis of ['y','x']) {
+  const next=spin(pose,{axis,sign:1})
+  if(!poses.some(p=>p[0]===next[0] && p[4]===next[4]))poses.push(next)
+}
+export function faceForward(ids,reading) {
+  return Object.fromEntries(ids.map(id=>[id,poses.find(p=>p[0]===reading)]))
+}
+export function encodeFaces(ids,turns,layer,explicit=false) {
+  if(!explicit && !Object.keys(turns).length)return
+  return ids.map(id=>{
+    const pose=turns[id] ?? (layer===1 ? technologyFirst : opening)
+    return String.fromCharCode(97+poses.findIndex(p=>p[0]===pose[0] && p[4]===pose[4]))
+  }).join('')
+}
+export function decodeFaces(ids,code,layer) {
+  const turns={}
+  if(code && /^[a-x]{4}$/.test(code))ids.forEach((id,i)=>{
+    const pose=poses[code.charCodeAt(i)-97]
+    if(pose!==(layer===1 ? technologyFirst : opening))turns[id]=pose
+  })
+  return turns
+}
 export function turnReadings(ids,orientations,move,layer=0) {
   const base=layer===1 ? technologyFirst : opening
   const next={...orientations}
@@ -165,11 +192,15 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
       btn.dataset.slot = String(index)
       btn.setAttribute('aria-pressed',String(Boolean(item.selected)))
       btn.setAttribute('aria-description',item.description)
-      btn.innerHTML = (item.kicker ? '<span class="facet-label">' + item.kicker + '</span>' : '<span class="art" aria-hidden="true"></span>') +
-        '<strong>' + item.title + '</strong><span class="amount"></span><i aria-hidden="true" class="wire-origin"></i>'
+      btn.innerHTML = faceSymbol(item) +
+        '<span class="face-title"><strong>' + item.title + '</strong></span><span class="amount"></span><i aria-hidden="true" class="wire-origin"></i>'
       if (item.title.length > 15) btn.classList.add('long')
       if (item.title.length > 21) btn.classList.add('longer')
-      if (/[^\s-]{12}/u.test(item.title)) btn.classList.add('wide-word')
+      const longest = Math.max(...item.title.split(/[\s-]/u).map(word=>word.length))
+      if (longest >= 10) {
+        btn.classList.add('wide-word')
+        btn.querySelector('.face-title').style.setProperty('--word-width',String(longest * .55))
+      }
       plane.append(btn)
     } else {
       const side = neighbors[dir]

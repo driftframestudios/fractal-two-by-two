@@ -198,7 +198,7 @@ export const activities = {
     ['Pass the rollout','Handoff log','handoff','Give the operator the flag owner and a clear rollback condition.']
   ],
   reviewChange: [
-    ['Review results','CI evidence','release','Read the automated results and inspect the behavior changed by the release.'],
+    ['Inspect the run','CI evidence','release','Read the automated results and inspect the behavior changed by the release.'],
     ['Replay a case','Test harness','harness','Run a previously failing case in a clean test environment.'],
     ['Compare versions','Benchmark','benchmark','Compare both versions on the same representative tasks.'],
     ['Assign the review','Review queue','labor','Allow the reviewer time to inspect evidence and resolve questions.']
@@ -282,7 +282,7 @@ export const activities = {
     ['Check the result','Review queue','labor','Record the time needed to review and correct the trial.']
   ],
   sampleBatch: [
-    ['Spot outliers','Random Cut Forest','detect','Flag unusual batch results for investigation rather than treating them as confirmed errors.'],
+    ['Spot outliers','Anomaly detection','detect','Flag unusual batch results for investigation rather than treating them as confirmed errors.'],
     ['Inspect the sample','Review queue','labor','Assign reviewers to examine the flagged items and a comparison sample.'],
     ['Compare periods','Failure rate','workload','Show the rate and volume of failed items for each observed period.'],
     ['Test the detector','Benchmark','benchmark','Compare alerts with known incidents and false alarms.']

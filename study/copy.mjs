@@ -153,7 +153,7 @@ export const comparisons = {
 }
 
 export const words = {
-  facet:['','Activity','Technology','Example tool','Activity','Activity'],
+  facet:['','Activity','Method','Example tool','Evidence','Owner'],
   transpose: 'Swap axes', breakdown:'Read the matrix', compareBy:'Compare by',
   compareLabels:{task:'Determinism and verification effort', workload:'Daily request volume and verification effort', risk:'Determinism and error blast radius', exposure:'Daily request volume and error blast radius'},
   previewChoice:'Choose a square to compare conditions.', row:'Rows', column:'Columns',

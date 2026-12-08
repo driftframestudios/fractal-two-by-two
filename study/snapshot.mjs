@@ -98,47 +98,15 @@ function disk(ctx,x,y,r,color) {
   ctx.fill()
 }
 
-function artwork(ctx,button,art,ink,style) {
-  const x = art.offsetLeft, y = art.offsetTop, w = art.offsetWidth, h = art.offsetHeight
-  if (!w || !h || getComputedStyle(art).visibility !== 'visible') return
+function drawSymbol(ctx,svg,x,y,size,ink) {
+  if (!size) return
   ctx.save()
   ctx.translate(x,y)
-  ctx.fillStyle = ink
-  if (button.classList.contains('pin')) {
-    ctx.globalAlpha = Number(getComputedStyle(art).opacity)
-    if (button.classList.contains('tiffany')) {
-      ctx.lineWidth = Math.min(3,h/3)
-      ctx.strokeStyle = ink
-      const inset = ctx.lineWidth / 2
-      ctx.strokeRect(inset,inset,w-2*inset,h-2*inset)
-    } else if (button.classList.contains('cobalt')) {
-      ctx.fillRect(0,0,w*.28,h)
-      ctx.fillRect(w*.43,0,w*.57,h)
-    } else ctx.fillRect(0,0,w,h)
-  } else if (button.classList.contains('cobalt')) {
-    disk(ctx,w*.37,h*.5,h*.28,token(style,'tiffany'))
-    disk(ctx,w*.63,h*.5,h*.28,token(style,'gold'))
-  } else if (button.classList.contains('coral')) {
-    disk(ctx,w/2,h/2,w/2,ink)
-    ctx.fillStyle = style.backgroundColor
-    ctx.fillRect(0,h*.46,w,h*.08)
-  } else if (button.classList.contains('gold')) {
-    for (const [offset,color] of [[w*.17,ink],[0,token(style,'cobalt')]]) {
-      ctx.beginPath()
-      ctx.moveTo(offset,h)
-      ctx.arc(offset,h,w,-Math.PI/2,0)
-      ctx.closePath()
-      ctx.fillStyle = color
-      ctx.fill()
-    }
-  } else {
-    ctx.beginPath()
-    ctx.moveTo(w,h)
-    ctx.arc(w,h,w,Math.PI,Math.PI*1.5)
-    ctx.closePath()
-    ctx.clip()
-    for (let x=0; x<w; x+=w*.28) ctx.fillRect(x,0,w*.17,h)
-  }
+  ctx.scale(size/24,size/24)
+  ctx.strokeStyle = ink
+  ctx.lineWidth = pixels(getComputedStyle(svg).strokeWidth)
+  ctx.lineCap = ctx.lineJoin = 'round'
+  ctx.stroke(new Path2D(svg.querySelector('path').getAttribute('d')))
   ctx.restore()
 }
 
@@ -153,7 +121,8 @@ function drawSticker(ctx,button) {
   const title = button.querySelector('strong')
   const amount = button.querySelector('.amount')
   const facet = button.querySelector('.facet-label')
-  const art = button.querySelector('.art')
+  const sign = button.querySelector('.piece-symbol')
+  const glyph = button.querySelector('.reading-symbol')
   ctx.save()
   ctx.translate(button.offsetLeft,button.offsetTop)
   ctx.fillStyle = fill
@@ -169,7 +138,9 @@ function drawSticker(ctx,button) {
     ctx.stroke()
   }
   const mark = Math.min(w,h)*.145
-  const top = Math.max(pad,selected ? mark+h*.08 : 0)
+  const size = Math.min(pixels(getComputedStyle(sign).height),h*.24)
+  const top = pad + size + h*.025
+  drawSymbol(ctx,sign,pad,pad,size,ink)
   let floor = bottom
   if (amount?.textContent.trim()) {
     const small = fit(ctx,amount.textContent,getComputedStyle(amount),room,h*.23)
@@ -181,9 +152,12 @@ function drawSticker(ctx,button) {
   if (facet) {
     const fs = getComputedStyle(facet)
     const cap = fs.textTransform === 'uppercase' ? facet.textContent.toUpperCase() : facet.textContent
-    write(ctx,fit(ctx,cap,fs,room-(selected?mark:0),titleY-pad-h*.025),pad,pad,fs.color)
-  } else if (art && art.offsetTop + art.offsetHeight < titleY + 1) {
-    artwork(ctx,button,art,ink,style)
+    const key = glyph ? pixels(getComputedStyle(glyph).width) : 0
+    const gap = key ? pixels(fs.columnGap) : 0
+    const text = fit(ctx,cap,fs,room-key-gap,Math.max(1,titleY-top-h*.025))
+    const y = titleY - h*.025 - Math.max(key,text.height)
+    if (glyph) drawSymbol(ctx,glyph,pad,y,key,ink)
+    write(ctx,text,pad+key+gap,y,fs.color)
   }
   write(ctx,label,pad,titleY,ink)
   if (selected) {

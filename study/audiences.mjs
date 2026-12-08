@@ -12,6 +12,11 @@ export function audienceReading({area,face,id,role,work,combined,workUnit,planne
   const [,term,method,activity]=examplesFor(face,id)[0], m=methods[method], owner=owners[area]
   const result=estimate(work,workUnit)
   const estimateText=combined || result.reading || (workUnit ? 'Enter a paid-hour rate and checking pace to estimate this workload.' : 'Enter a paid-hour rate and reply checking pace to estimate this workload.')
+  if(planned?.activities && role==='engineering')return {
+    reading:planned.why,
+    title:'Acceptance check · '+workUnit.name,
+    next:workUnit.checkpoint
+  }
   if(planned && role==='business')return {
     reading:workUnit.owner+' · '+estimateText,
     title:'What to check',
