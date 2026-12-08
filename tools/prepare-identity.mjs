@@ -133,6 +133,9 @@ for (const [file, page] of Object.entries(site.pages)) {
     const tokens = Object.entries(designTokens('dark')).map(([name,value])=>'--'+name+':'+value).join(';')
     output = output.replace(/\/\* Initial design \*\/[\s\S]*?\/\* End initial design \*\//,
       ()=>'/* Initial design */\n    #decision-stage:not([data-theme]) {' + tokens + '}\n    /* End initial design */')
+      .replace(/<div class="tools" inert>.*?<\/div>/,()=>'<div class="tools" inert>' +
+        '<button type="button" data-do="guide" aria-expanded="false">' + attr(words.guide) + '</button>' +
+        '<button type="button" data-do="present" class="primary">' + attr(words.present) + '</button></div>')
       .replace(/<!-- Initial matrix -->[\s\S]*?<!-- End initial matrix -->/,firstMatrix)
   }
   if (file === 'learn.html') {

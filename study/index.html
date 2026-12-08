@@ -68,7 +68,7 @@
         if (!matrix) return
         // Keep the selected square available if the scene stopped partway through mounting.
         while (matrix.nextElementSibling) matrix.nextElementSibling.remove()
-        document.querySelector('#decision-stage header .tools').replaceChildren()
+        document.querySelector('#decision-stage header .tools').setAttribute('inert', '')
         const retry = matrix.querySelector('[data-retry]')
         retry.hidden = false
         retry.onclick = () => {
@@ -111,7 +111,7 @@
   <main id="decision-stage">
     <header>
       <h1 class="brand" data-site-name><b aria-hidden="true"></b><span><small>Driftframe Studios</small> Adjustable 2×2</span></h1>
-      <div class="tools"></div>
+      <div class="tools" inert><button type="button" data-do="guide" aria-expanded="false">Guide</button><button type="button" data-do="present" class="primary">Showcase</button></div>
     </header>
     <!-- Initial matrix -->
     <section id="first-matrix" aria-labelledby="first-question">
