@@ -4,32 +4,46 @@
 <title>Publish the knowledge base · Driftframe Studios</title><meta name="description" content="Preview and release the static knowledge base independently of the application.">
 <link rel="canonical" href="https://driftframestudios.org/publishing/"><meta property="og:title" content="Publish the knowledge base · Driftframe Studios">
 <meta property="og:url" content="https://driftframestudios.org/publishing/"><meta property="og:type" content="article">
-<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
-<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<meta property="og:site_name" content="Driftframe Studios"><meta property="og:description" content="Preview and release the static knowledge base independently of the application.">
+<meta property="og:image" content="https://driftframestudios.org/separated-cube.png"><meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adjustable 2×2 developer docs and glossary. The separated cube shows who checks a decision and where rules apply.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Publish the knowledge base · Driftframe Studios">
+<meta name="twitter:description" content="Preview and release the static knowledge base independently of the application.">
+<meta name="twitter:image" content="https://driftframestudios.org/separated-cube.png"><meta name="twitter:image:alt" content="Adjustable 2×2 developer docs and glossary. The separated cube shows who checks a decision and where rules apply.">
+<link rel="icon" type="image/png" sizes="48x48" href="../icon-48.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="describedby" type="text/plain" href="../llms.txt">
 <link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
 </head><body><a class="skip" href="#article">Skip to article</a>
 <header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
 <div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
 <a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
-<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/" aria-current="page">Publish the docs</a></details></nav>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../skills/">Repository skills</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/" aria-current="page">Publish the docs</a></details></nav>
 <main id="article" tabindex="-1"><div class="context">Contribute / Adjustable 2×2</div>
 <h1 id="publish-the-knowledge-base">Publish the knowledge base</h1>
 <p>The application runs on GoDaddy. GitHub Pages serves the articles, images and text downloads. Both use the same repository. Releasing the documentation leaves the Node application and MySQL workspace unchanged.</p>
 <h2 id="preview-a-change">Preview a change</h2>
-<p>From the repository root, use the Node and npm versions in the <a href="../development/">developer guide</a>.</p>
+<p>From the repository root, use the Node and npm versions in the <a href="../development/">developer guide</a>. Preview the files you are editing, including any new articles. Check the change in the rendered page. Source links in a local preview can point to the last published version while edits are still in progress.</p>
 <pre><code class="language-sh">npm ci --prefix docs/site --ignore-scripts
 npm run build --prefix docs/site
 python3 -m http.server 4080 --bind 127.0.0.1 --directory .cache/pages
 </code></pre>
 <p>Open <a href="http://127.0.0.1:4080/">the preview</a>. Follow a receipt into the developer guide, open an article directly on a narrow screen and change appearance. Check the article source, a screenshot and the full text download.</p>
 <h2 id="choose-what-ships">Choose what ships</h2>
-<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/site/articles.mjs">The article list</a> sets the navigation order, paths and summaries. Add a Markdown file with a single title and link to it from the <a href="../">knowledge base</a>. Use relative paths. The build connects articles to one another and sends other source links to the repository revision. The text edition includes the listed articles and identifies the original file for each.</p>
-<p>For new screenshots, run the built app with the bundled example and a clean browser profile. Capture the decision that the caption describes. The current images use a 1280 × 910 viewport at 1.5× pixel density. Encode the capture as WebP with metadata removed, inspect the result and update the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/site/build.mjs">asset list</a>. Verify the visible policy and amounts against the example before publication.</p>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/docs/site/articles.mjs">The article list</a> sets the navigation order, paths and summaries. Add a Markdown file with a single title and link to it from the <a href="../">knowledge base</a>. Use relative paths. The build connects articles to one another and sends other source links to the repository revision. The text edition includes the listed articles and identifies the original file for each.</p>
+<p>For new screenshots, run the built app with the bundled example and a clean browser profile. Capture the decision that the caption describes. The current images use a 1280 × 910 viewport at 1.5× pixel density. Encode the capture as WebP with metadata removed, inspect the result and update the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/docs/site/build.mjs">asset list</a>. Verify the visible policy and amounts against the example before publication.</p>
+<p>When you share a page, its title and summary travel with a <a href="../separated-cube.png">1200 × 630 PNG</a>. The image shows the opening cube after <strong>Separate</strong>, alongside the words <strong>Developer docs &amp; glossary</strong>. Check the preview, SVG and PNG favicons and Apple touch icon from both the home page and a nested article. Use the published image URL to check the file a social platform can fetch.</p>
 <h2 id="release-the-reviewed-revision">Release the reviewed revision</h2>
-<p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages</a> publishes the root of the <strong>docs</strong> branch at <a href="https://driftframestudios.org/">driftframestudios.org</a>. The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/.github/workflows/pages.yml">Documentation workflow</a> checks the sources on pull requests. The repository owner manages the domain in Settings → Pages.</p>
-<p>Start in a clean checkout of the approved main revision. Install the documentation dependency as above. Build again with the commit ID so every article links to the reviewed source. Use a separate worktree for the publication branch.</p>
+<p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages</a> publishes the root of the <strong>docs</strong> branch at <a href="https://driftframestudios.org/">driftframestudios.org</a>. The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.github/workflows/pages.yml">Documentation workflow</a> checks the sources on pull requests. The repository owner manages the domain in Settings → Pages.</p>
+<p>Fetch both branches and compare the main commit with the approved revision. Use separate worktrees for the clean source and the publication branch. Choose unused directories and a fresh branch name for each release.</p>
 <pre><code class="language-sh">git fetch origin main docs
-git switch --detach origin/main
+git rev-parse origin/main
+</code></pre>
+<p>Once you confirm the revision, build the site with that commit ID so every article links to its source.</p>
+<pre><code class="language-sh">git worktree add --detach ../pages-source origin/main
+cd ../pages-source
 npm ci --prefix docs/site --ignore-scripts
 DOCS_REVISION=$(git rev-parse HEAD) npm run build --prefix docs/site
 git worktree add -b publish/knowledge-base ../pages-release origin/docs
@@ -37,10 +51,10 @@ cp -R .cache/pages/. ../pages-release/
 git -C ../pages-release status --short
 </code></pre>
 <p>Review the changed files in the publication worktree. Keep the existing CNAME, license and repository files. Remove retired generated paths explicitly when an article moves. Check that the article source links point to the approved commit and that the output includes <code>.nojekyll</code>. The site uses relative navigation. For a project-path preview, set <code>PAGES_URL</code> to the full project URL before building.</p>
-<p>Commit the reviewed files on the publication branch and open a pull request <strong>into docs</strong>. Use a fresh branch name for each subsequent release. Merging that PR starts GitHub’s Pages deployment. Verify the domain root, a direct article address, its images and the text index after the deployment succeeds. Check the source link against the approved revision.</p>
+<p>Commit the reviewed files on the publication branch and open a pull request <strong>into docs</strong>. Merging that PR starts GitHub’s Pages deployment. Verify the domain root, a direct article address, its images and the text index after the deployment succeeds. Check the source link against the approved revision.</p>
 <p>For rollback, revert the publication merge through another reviewed pull request into docs. Verify the earlier article and source revision after Pages publishes it. The application stays on its current release.</p>
 <p><a href="../">Knowledge base</a> · <a href="../maintenance/">Maintainer runbook</a></p>
 
-<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/publishing.md">Article source</a>
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/docs/publishing.md">Article source</a>
 <a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
 <a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

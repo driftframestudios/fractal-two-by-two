@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repository skills for AI coding agents · Driftframe Studios</title><meta name="description" content="Choose a skill and try examples for investigating failures, checking decisions and preparing releases.">
+<link rel="canonical" href="https://driftframestudios.org/skills/"><meta property="og:title" content="Repository skills for AI coding agents · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/skills/"><meta property="og:type" content="article">
+<meta property="og:site_name" content="Driftframe Studios"><meta property="og:description" content="Choose a skill and try examples for investigating failures, checking decisions and preparing releases.">
+<meta property="og:image" content="https://driftframestudios.org/separated-cube.png"><meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adjustable 2×2 developer docs and glossary. The separated cube shows who checks a decision and where rules apply.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Repository skills for AI coding agents · Driftframe Studios">
+<meta name="twitter:description" content="Choose a skill and try examples for investigating failures, checking decisions and preparing releases.">
+<meta name="twitter:image" content="https://driftframestudios.org/separated-cube.png"><meta name="twitter:image:alt" content="Adjustable 2×2 developer docs and glossary. The separated cube shows who checks a decision and where rules apply.">
+<link rel="icon" type="image/png" sizes="48x48" href="../icon-48.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../skills/" aria-current="page">Repository skills</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">AI-assisted coding / Adjustable 2×2</div>
+<h1 id="repository-skills-for-ai-coding-agents">Repository skills for AI coding agents</h1>
+<p>A repository skill gives a coding agent a repeatable way to handle a task, such as finding out why a cube selection disappears or checking what a colleague receives in a shared link.</p>
+<h2 id="try-a-skill">Try a skill</h2>
+<p>Open a clone of <a href="https://github.com/driftframestudios/fractal-two-by-two">Adjustable 2×2</a> in Codex. The repository includes the instructions in <code>.agents/skills</code>. In the CLI or IDE extension, type <code>$</code> to choose a skill, or describe the task and let Codex match it to a skill description. <a href="https://developers.openai.com/codex/skills">Codex explains how discovery works</a>.</p>
+<p>For a first exercise, give the agent this request.</p>
+<blockquote>
+<p>Use $evidence-bearing-test-design to check whether a freight decision link could reveal my hourly rate. Show me what a colleague sees before and after I choose to share the figures. Use the existing payment test.</p>
+</blockquote>
+<p>Compare what the recipient sees when they open each link. With sharing off, the colleague sees the example rate. With sharing on, they see the sender’s accepted rate. Both decisions still require payment approval.</p>
+<p>Each skill below links to its instructions. You can follow the steps yourself or give the example to an agent. The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/AGENTS.md">project rules</a> apply across tasks, including how to round estimates and protect a visitor’s work.</p>
+<h2 id="investigate-a-problem">Investigate a problem</h2>
+<h3 id="find-out-what-caused-a-failure">Find out what caused a failure</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/practitioner-probe/SKILL.md">Practitioner Probe</a> helps you choose an observation that separates two plausible explanations. When the old <strong>Technical lab</strong> heading appeared after an upgrade, a fresh browser could open the Engineering guide. The earlier browser profile held the clue.</p>
+<blockquote>
+<p>Use $practitioner-probe to compare the scripts requested by a returning visitor and a new visitor. Preserve the old cache and tell me which request explains the difference.</p>
+</blockquote>
+<h3 id="check-an-engineering-claim">Check an engineering claim</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/evidence-grounded-research-spike/SKILL.md">Evidence-Grounded Research Spike</a> traces a claim to its source and checks whether the same conditions apply here. A receipt with one correct shipment and a claim with several relevant policy sections call for different interpretations of a search result.</p>
+<blockquote>
+<p>Use $evidence-grounded-research-spike to explain when recall at N equals hit rate at N. Check the definitions against the <a href="../glossary/#did-search-find-the-right-records">glossary example</a> and cite the source.</p>
+</blockquote>
+<h2 id="protect-the-visitors-work">Protect the visitor’s work</h2>
+<h3 id="keep-the-selected-square-in-view">Keep the selected square in view</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/responsive-intent-handoff/SKILL.md">Responsive Intent Handoff</a> follows the visitor’s choice through startup, camera motion and changes in screen size. A fresh visit begins with the visitor’s tap. A shared decision arrives with a choice already made.</p>
+<blockquote>
+<p>Use $responsive-intent-handoff to delay navigation and tap Review together. Which reading survives startup? Repeat with a link to Audit the rule and check where Back takes me.</p>
+</blockquote>
+<h3 id="keep-a-policy-and-its-costs-together">Keep a policy and its costs together</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/stateful-artifact-behavior-contracts/SKILL.md">Stateful Artifact Behavior Contracts</a> identifies what Preview, Apply, Undo and export should preserve. A team can inspect another turn without losing the ability to undo an entire setup.</p>
+<blockquote>
+<p>Use $stateful-artifact-behavior-contracts to apply Release payment, inspect Combine records and undo the setup. Compare the decision and the budget with the values I started with.</p>
+</blockquote>
+<h3 id="recover-an-interrupted-save">Recover an interrupted save</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/async-draft-recovery/SKILL.md">Async Draft Recovery</a> checks whether a delayed response still belongs to the active editor. A visitor can close a panel and retry the same save before the first reply arrives.</p>
+<blockquote>
+<p>Use $async-draft-recovery to deliver the original reply while the reopened panel is retrying. Interrupt the retry and show whether the visitor can still submit the same request.</p>
+</blockquote>
+<h2 id="choose-evidence-for-review">Choose evidence for review</h2>
+<h3 id="catch-the-mistake-that-would-change-a-decision">Catch the mistake that would change a decision</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/evidence-bearing-test-design/SKILL.md">Evidence-Bearing Test Design</a> starts with a realistic mistake and an answer you can work out independently. A calculation can look plausible even if it charges twice for time away from a task.</p>
+<blockquote>
+<p>Use $evidence-bearing-test-design to check the <a href="../freight/#compare-two-policies">Release payment estimate</a>. A reviewer checks every one of the 12,000 monthly receipts at a pace of 30 checks per paid hour. Explain how the test would catch a second adjustment for breaks.</p>
+</blockquote>
+<p>The expected monthly workload is 400 paid hours. The observed pace already includes breaks.</p>
+<h3 id="check-what-someone-can-see-and-operate">Check what someone can see and operate</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/visual-contract-receipt-design/SKILL.md">Visual Contract Receipt Design</a> helps you decide when to inspect a screenshot, measure the layout or try an interaction. A screenshot can show the first columns of a wide table. A keyboard check tells you whether a reader can reach the rest.</p>
+<blockquote>
+<p>Use $visual-contract-receipt-design to check the <a href="../performance/">performance table</a> at phone width in WebKit. Reach the table by keyboard, reveal the budget column and return to the first column.</p>
+</blockquote>
+<h2 id="explain-and-deliver-a-change">Explain and deliver a change</h2>
+<h3 id="write-for-the-person-who-acts-next">Write for the person who acts next</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/proportionate-writing/SKILL.md">Proportionate Writing</a> matches the explanation to the reader’s task. A visitor needs a safe next action. A reviewer also needs the sequence that produced the failure.</p>
+<blockquote>
+<p>Use $proportionate-writing to explain an interrupted save in the panel and in the PR. Preserve the possibility that the server already saved the change.</p>
+</blockquote>
+<h3 id="prepare-the-right-release">Prepare the right release</h3>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/adjustable-release/SKILL.md">Adjustable Release</a> separates the <a href="../publishing/">GitHub Pages publication</a> from the <a href="../hosting/">GoDaddy application upload</a>. Each has its own source revision, checks and rollback procedure. The person responsible for release decides when to publish.</p>
+<blockquote>
+<p>Use $adjustable-release to prepare a preview of a glossary correction. Show which files belong on the docs branch and how to verify the live definition after publication. Stop at the preview.</p>
+</blockquote>
+<p><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/.agents/skills/README.md">Skill sources and licenses</a> · <a href="../agents/">Working with agents</a> · <a href="../maintenance/">Maintainer runbook</a></p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/b337d4040de7f271432bf53c91af4381fb57687d00aaf69d0ed7e33209f0a789/docs/skills.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

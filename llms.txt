@@ -11,6 +11,7 @@
 - [Adjustable 2×2 performance record](https://driftframestudios.org/performance/) — Compare live timing samples with local builds and performance budgets.
 - [GoDaddy visitor workspace](https://driftframestudios.org/hosting/) — Install the MySQL workspace, deploy the Node app and check a rollback.
 - [Organize work with AI coding agents](https://driftframestudios.org/agents/) — Divide work, agree on interfaces and review a change against the original failure.
+- [Repository skills for AI coding agents](https://driftframestudios.org/skills/) — Choose a skill and try examples for investigating failures, checking decisions and preparing releases.
 - [How to choose a workflow for coding agents](https://driftframestudios.org/agent-patterns/) — Compare parallel agents, handoffs and tool approvals against a save retry bug.
 - [Did the coding agent save time?](https://driftframestudios.org/measuring-ai-work/) — Evaluate engineering effort, review time, quality and delivery costs.
 - [Maintainer runbook](https://driftframestudios.org/maintenance/) — Find the relevant skill, source module and check for a proposed change.
