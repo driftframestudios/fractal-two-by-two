@@ -8,17 +8,17 @@ Each pair alternated production builds under the phone profile below. The first 
 
 | Action | v0.5.3 | v0.5.4 | Limit |
 | --- | ---: | ---: | ---: |
-| See the opening choices | 448 | 320 | 550 |
-| Tap Review together | 1,112 | 1,015 | 1,200 |
-| Follow a shared link to Show on cube | 2,191 | 1,991 | 2,400 |
-| Open the guide from Workspace | 379 | 347 | 500 |
-| Reopen it | 32 | 31 | Observe |
-| Switch to Procurement | 13 | 109 | Observe |
-| Return to Customer service | 11 | 10 | Observe |
+| See the opening choices | 452 | 316 | 550 |
+| Tap Review together | 1,118 | 1,017 | 1,200 |
+| Follow a shared link to Show on cube | 2,201 | 1,988 | 2,400 |
+| Open the guide from Workspace | 376 | 348 | 500 |
+| Reopen it | 31 | 31 | Observe |
+| Switch to Procurement | 12 | 116 | Observe |
+| Return to Customer service | 10 | 12 | Observe |
 
-The opening HTML carries the two stylesheets that previously delayed the first paint. In five additional cold gzip pairs, HTML grew from 4,524 to 19,248 bytes and finished at 95 and 122 ms. First paint moved from 312 to 172 ms. A matching document validator lets the server return 304 on the next visit. Measure both addresses after upload to isolate host and CDN effects.
+The opening HTML carries the two stylesheets that previously delayed the first paint. In five additional cold gzip pairs, HTML grew from 4,524 to 19,248 bytes and finished at 101 and 127 ms. First paint moved from 320 to 180 ms. A matching document validator lets the server return 304 on the next visit. Measure both addresses after upload to isolate host and CDN effects.
 
-The compressed shared guide delivered 315,386 and 298,059 bytes through Show on cube. A visitor now gets the menu and one scenario alongside the panel. Switching to a new scenario costs one request. Its twelve topics stay together. For S scenarios and T topics, the build still processes O(S × T) readings. The browser starts with O(S + T) records and retains O(S + K × T) after K distinct scenarios. The map indexes each request by scenario ID. A late response can fill its own entry while the active route chooses what to display.
+The compressed shared guide delivered 315,386 and 298,066 bytes through Show on cube. A visitor now gets the menu and one scenario alongside the panel. Switching to a new scenario costs one request. Its twelve topics stay together. For S scenarios and T topics, the build still processes O(S × T) readings. The browser starts with O(S + T) records and retains O(S + K × T) after K distinct scenarios. A map keeps each scenario’s loading state and completed reading under its ID. A late response can fill its own entry while the active route chooses what to display.
 
 Use the scenarioPairs series for this comparison. For switch timings, reopen the guide, tap Next scenario and then Previous scenario. Measure from each click to the first animation frame with the requested question laid out. Check the question and requested files each time. The Node and gzip series keep the uncompressed control separate.
 
