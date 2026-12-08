@@ -13,12 +13,16 @@ A shared setup retains the scenario, policy and accepted cube choices. By defaul
 | Rule editor or sharing controls | `/?view=rules&pane=rule` or `/?view=rules&pane=share` |
 | Engineering guide | `/?view=engineering&topic=recall&example=receipts` |
 | Scenario preview | `/?view=engineering&topic=recall&example=receipts&setup=alternative` |
+| Show the payment decision on the cube | `/?view=engineering&topic=recall&example=receipts&setup=alternative&demo=alternative` |
+| Demonstrate a change in review pace | `/?view=cost&demo=work` |
 | Cost and funding | `/?view=cost&pane=funding` or `/?view=cost&pane=report` |
 | Guide questions | `/?view=guide` or `/?view=guide&question=work` |
 
 The optional projection is `cube`, `square` or `isometric`. A tool or Guide opened from Showcase can carry `stage=showcase`. The other cost panes are `receipt`, `brief` and `proposals`. A tool opened from a close-up can carry `from=choice` and the pinned activity or implementation facet. The three Guide questions are `areas`, `release` and `work`. A Guide link opens the question for manual reading.
 
 The Engineering guide’s `example` names a workflow and `topic` names the technical reading. Visitors can change either one while keeping the other. A preview adds `setup=primary` or `setup=alternative`. The decision changes when a visitor chooses **Use this setup**. A cube activity can also carry its authored `method`, such as `method=retrieval`. Closing the guide restores the originating reading. Older `?view=lab&case=sources` links reopen as Engineering guide readings. [Allowed examples and topics](../study/field-location.mjs) load with the cube. The full text loads when a visitor opens the guide.
+
+**Show on cube** adds `demo=primary` or `demo=alternative` to a scenario reading. A preview and demonstration must identify the same policy. `demo=work` opens the separate AI reply example from Cost and funding. A shared link starts on the first decision and waits for input. Closing a demonstration returns to the source view. Within the same tab, the source keeps its open sections and unfinished amounts.
 
 The versioned `#scenario=` fragment identifies accepted decisions and their return route. Unapplied edits, camera motion, pointer focus, passwords, unknown query parameters, private report files and Guide playback are excluded from a copied view. A report link opens the current scenario summary. Export a frozen report when a colleague needs that particular record. Version 2 of the report JSON carries the selected proposal as `engineeringPlan`. The versioned decision link and saved workspace keep their own formats. Unknown view choices reopen Workspace and explain the recovery. Canonical and social-preview links continue to identify the public site.
 

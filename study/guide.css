@@ -39,7 +39,7 @@
 #decision-stage .guide-return { margin-top:var(--s4); color:var(--muted); font-size:.9rem }
 #decision-stage .guide-return button { border-color:transparent; color:var(--link); padding-inline:var(--s4) }
 #decision-stage.guiding > header { position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%); overflow:hidden }
-#decision-stage.guiding > header .tools, #decision-stage.tour-layout :is(.grips,.slice-tools,.arrange,.bar,.thread,.field aside) {display:none}
+#decision-stage.guiding :is(header .tools,.lab-tools,[data-tool]), #decision-stage.tour-layout :is(.grips,.slice-tools,.arrange,.bar,.thread,.field aside) {display:none}
 #decision-stage.tour-layout .field { padding-block-start:var(--s12); grid-template-columns:32% minmax(0,1fr); --size:min(36cqi,360px) }
 #decision-stage.tour-layout.browsing .field { grid-template-columns:29% minmax(0,1fr); --size:min(29cqi,330px) }
 #decision-stage.tour-layout .point-card {margin-top:var(--s8)}
@@ -106,6 +106,7 @@
   #decision-stage .guide-caption p { font-size:.97rem }
   #decision-stage.tour-layout.browsing .field { --size:min(69cqi,33svh,276px) }
   #decision-stage.tour-layout .field { --size:min(69cqi,276px) }
+  #decision-stage.tour-layout:has(.guide-shell[data-scenario]) .field { --size:min(69cqi,max(200px,35svh),276px) }
   #decision-stage .guide-heading { gap:var(--s4) }
   #decision-stage.tour-layout:not(.presenting) .scene-book .space:has(.method-panel) {
     --size:min(83cqi,46svh,360px)
@@ -152,4 +153,45 @@
 @container (max-width:19rem) {
   #decision-stage.tour-layout .world .map, #decision-stage.tour-layout.browsing .world .map { height:auto;grid-template-rows:auto }
   #decision-stage .directory-head { flex-wrap:wrap }
+}
+
+#decision-stage .guide-practice button, #decision-stage .guide-actions [data-turn-action] {
+  background:var(--tiffany); color:var(--on-light); border-color:var(--tiffany); font-weight:680;
+}
+#decision-stage .guide-practice button::before { content:"↻ " / "" }
+#decision-stage .guide-shell[data-scenario] .guide-caption small { display:block; grid-column:1/-1 }
+@container (max-width:365px) {
+  #decision-stage .guide-transport .guide-actions:has([data-turn-action]) button { padding-inline:var(--s4) }
+}
+
+/* Each button shows the selected corner on its own decision, in the same order as the cube. */
+#decision-stage .guide-path {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s8); width:min(100%,53rem);
+  margin-inline:auto; padding:var(--s8) var(--s12) var(--s16); align-self:start;
+}
+#decision-stage .guide-path button {
+  display:flex; align-items:center; text-align:start; padding:var(--s8); gap:var(--s12);
+  overflow-wrap:anywhere; font-size:1rem; line-height:1.16;
+}
+#decision-stage .guide-path button[aria-current=step] {
+  border-color:var(--link); box-shadow:inset 0 -3px 0 var(--link); font-weight:690;
+}
+#decision-stage .guide-path span {
+  display:grid; grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap:2px; flex:none; width:2.125rem; aspect-ratio:1;
+}
+#decision-stage .guide-path i {
+  display:grid; min-width:0; min-height:0; place-items:center; border-radius:2px; background:var(--paint); color:var(--face-ink);
+  font:760 .81rem/1 var(--display);
+}
+#decision-stage .guide-path i:empty { opacity:.46 }
+@container (max-width:600px) {
+  #decision-stage .guide-path button { flex-direction:column; align-items:start; gap:var(--s8); font-size:.92rem; padding-bottom:var(--s12) }
+}
+@media (min-width:561px) and (max-width:1024px) and (max-height:604px) and (min-aspect-ratio:3/2) {
+  #decision-stage .guide-path { grid-area:2/1; padding:var(--s8); gap:var(--s4) }
+  #decision-stage .guide-path button { flex-direction:column; align-items:start; gap:var(--s4); font-size:.87rem; padding:var(--s4) var(--s4) var(--s8) }
+}
+@media (forced-colors:active) {
+  #decision-stage .guide-path button[aria-current=step] { outline:3px solid Highlight; outline-offset:-3px }
+  #decision-stage .guide-path i { border:1px solid ButtonText }
 }

@@ -18,7 +18,7 @@ function scenarioSection(id) {
   })
   return ['<section id="example-'+id+'"><h3>'+esc(s.area)+' · '+esc(s.action)+'</h3>',
     '<p><strong>'+esc(s.question)+'</strong> '+esc(s.context)+'</p><p>Decision owner · '+esc(s.owner)+'</p>',
-    '<p><a href="./?view=engineering&amp;topic=methods&amp;example='+id+'&amp;setup=primary">Preview this scenario on the cube</a> · Compare two policies and adjust the example workload and funding.</p>',
+    '<p><a href="./?view=engineering&amp;topic=methods&amp;example='+id+'&amp;demo=primary">Show on cube</a> · Follow the decisions for this scenario. <a href="./?view=engineering&amp;topic=methods&amp;example='+id+'&amp;setup=primary">Preview setup and funding</a> to compare policies and adjust the workload.</p>',
     ...examples,'<h4>Practitioner Registry, skill and repository example</h4>',links(s.paths),
     '<h4>Scenario references</h4>',links(s.sources),'<a href="#field-tools">Back to Engineering guide</a></section>'].join('\n')
 }

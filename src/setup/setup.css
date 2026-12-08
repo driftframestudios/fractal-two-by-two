@@ -32,6 +32,7 @@
 .setup-preview [role=alert],.setup-inputs label span {color:var(--focus);font-weight:620}
 .setup-preview input[aria-invalid=true] {outline:2px solid var(--focus);outline-offset:1px}
 .setup-nav,.setup-between,.setup-action,.setup-money dl>div,.setup-policy p {display:flex;align-items:center;justify-content:space-between;gap:var(--s12)}
+.setup-nav {flex-wrap:wrap}
 .setup-nav,.setup-action {border-block-start:1px solid var(--line);padding-block-start:var(--s16)}
 .setup-picker {display:grid;grid-template-columns:var(--s44) minmax(0,1fr) var(--s44);gap:var(--s8);width:min(26rem,100%);min-width:0}
 .setup-picker label {position:relative;display:grid;border:1px solid var(--line);border-radius:var(--s8);padding:var(--s8) var(--s44) var(--s8) var(--s12);background:var(--panel);line-height:1.25}
@@ -117,6 +118,7 @@
 @container (max-width:42rem) {
   .setup-nav {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s8)}
   .setup-picker {grid-column:1/-1;grid-row:2;width:100%}
+  .setup-nav [data-show-cube] {grid-column:1/-1}
   #production-tools .setup-nav button {padding-inline:var(--s8)}
   .setup-range input {min-height:var(--s44)}
 }

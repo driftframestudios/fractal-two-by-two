@@ -34,6 +34,7 @@ export default function SetupPanel(){
       const next=scenarioIds.find(item=>item===id)
       if(next)requestView({...route,example:next,setup:v?'alternative':'primary'})
     }}
+    show={opener=>requestView({...route,demo:route.setup},opener)}
     back={()=>requestView({...route,setup:undefined})}
     apply={inputs=>{
       const issue=blocked()

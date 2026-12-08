@@ -7,7 +7,7 @@ import './field.css'
 type Selection={topic:Topic;example:Example}
 interface Props extends Selection {
   local?:DecisionReading['activities'][string]
-  area:string;outcome?:string;method?:string;preview:()=>void
+  area:string;outcome?:string;method?:string;preview:()=>void;show:(opener:HTMLElement)=>void
   change:(selection:Partial<Selection>)=>void
   selected?:EngineeringPlan|null
   select:(plan:EngineeringPlan|null)=>void
@@ -63,7 +63,7 @@ function ScenarioPicker({example,change}:Pick<Props,'example'|'change'>) {
   </>
 }
 
-export function FieldGuide({topic,example,method,local,area,outcome,change,selected,select,preview}:Props) {
+export function FieldGuide({topic,example,method,local,area,outcome,change,selected,select,preview,show}:Props) {
   const uid=useId()
   const guide=useRef<HTMLElement>(null)
   const reading=guideReading(example,topic)
@@ -90,7 +90,8 @@ export function FieldGuide({topic,example,method,local,area,outcome,change,selec
       <h3 id={uid}>{scenario.question}</h3><p>{scenario.context}</p>
       <div className="engineering-actions">
         <span>Decision owner · {scenario.owner}</span>
-        <button type="button" onClick={preview}>Preview on cube</button>
+        <button type="button" data-show-cube="" onClick={e=>show(e.currentTarget)}>Show on cube</button>
+        <button type="button" onClick={preview}>Preview setup and funding</button>
       </div>
     </div>
     <div className="engineering-layout">

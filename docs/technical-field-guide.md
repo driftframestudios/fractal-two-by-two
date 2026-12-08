@@ -4,7 +4,9 @@ Open **Engineering guide** from a cube activity or the Workspace controls. Compa
 
 On a phone, use the arrows to change scenario or open **Scenario** to choose one directly. The engineering topic stays selected. **Technical details** explains how the method works and what a team should verify. The Registry entry, skill and repository example connect that work to a public precedent. [Research and sources](research/field-tools.md) explain the choices and their limits.
 
-Choose **Add plan to report**, then open **Cost and funding → Scenario summary**. The plan belongs to this visit. Changing readings leaves that plan in place until you replace or remove it. A frozen report keeps its copy. The scenario in the Engineering guide supplies a proposed approach. Reading it or adding its plan does not change your accepted cube choices or work estimate. Choose **Preview on cube** to try a setup. Choose **Use this setup** to accept the choices and assumptions together.
+Choose **Add plan to report**, then open **Cost and funding → Scenario summary**. The plan belongs to this visit. Changing readings leaves that plan in place until you replace or remove it. A frozen report keeps its copy. **Show on cube** follows the scenario’s decisions one at a time. Jump to a decision using its miniature 2×2 or let the Guide advance. **Done** brings you back to the same reading.
+
+Choose **Preview setup and funding** to compare policies and change the assumptions. **Show on cube** here follows the policy you selected and keeps the amounts you’re editing in the preview. **Use this setup** applies the choices and assumptions together.
 
 ## Compare a setup
 

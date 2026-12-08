@@ -92,6 +92,7 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
     }
   })
   return {
+    suspend(hidden){host.hidden=hidden},
     reveal(id,opener) {
       if(!id){pending=undefined;host.hidden=true;activate?.(null);return}
       if(opener)open({id,opener})

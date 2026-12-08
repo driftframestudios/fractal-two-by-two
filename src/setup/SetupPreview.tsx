@@ -12,6 +12,7 @@ interface Props {
   variant:Variant
   change:(example:string,variant:Variant)=>void
   back:()=>void
+  show:(opener:HTMLElement)=>void
   apply:(inputs:SetupInputs)=>string|undefined
   current?:CurrentSetup
   blocked?:string
@@ -126,7 +127,7 @@ function Budget({c,variant,draft,estimate:result,edit}:{c:SetupDefinition;varian
   </section>
 }
 
-export default function SetupPreview({example,topic,variant,change,back,apply,current,blocked}:Props) {
+export default function SetupPreview({example,topic,variant,change,back,show,apply,current,blocked}:Props) {
   const host=useRef<HTMLElement>(null)
   const [drafts,setDrafts]=useState(()=>startingDrafts(current))
   const [problem,setProblem]=useState('')
@@ -160,6 +161,7 @@ export default function SetupPreview({example,topic,variant,change,back,apply,cu
       <button type="button" onClick={back}><span aria-hidden="true">← </span>Back to guide</button>
       <Picker example={example} change={change}/>
       <button type="button" onClick={play.toggle}>{play.label}</button>
+      <button type="button" data-show-cube="" onClick={e=>{play.seek(play.step);show(e.currentTarget)}}>Show on cube</button>
     </div>
     <div className="setup-question"><span>{c.owner} · <span>{isTopic(topic)?topicNames[topic]:topic}</span></span><h3>{c.q}</h3></div>
     <div className="setup-columns">
