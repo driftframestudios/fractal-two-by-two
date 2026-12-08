@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {defineConfig} from 'vite'
+import {guideAssets} from './src/field/guide-assets'
 
 const repo = fileURLToPath(new URL('.', import.meta.url))
 const study = resolve(repo, 'study')
@@ -35,7 +36,7 @@ export default defineConfig(({command}) => ({
       }
     }
   },
-  plugins: [{
+  plugins: [guideAssets(), {
     name: 'production-cube',
     transform(source, id) {
       if (id === resolve(study, 'scene.mjs')) {

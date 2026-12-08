@@ -23,8 +23,8 @@ export function topicReading(topic) {
   return {name:topicNames[topic],checks:entry.checks,sources:entry.sources.map(key=>fieldSources[key])}
 }
 export function scenarioReading(example) {
-  const item=scenarios[example]
-  return {...item,paths:paths[example],sources:item.references.map(([title,url,use])=>({title,url,use,standing:'Scenario reference'}))}
+  const {references,...item}=scenarios[example]
+  return {...item,paths:paths[example],sources:references.map(([title,url,use])=>({title,url,use,standing:'Scenario reference'}))}
 }
 export function guideReading(example,topic) {
   const scenario=scenarioReading(example), reading=topicReading(topic)

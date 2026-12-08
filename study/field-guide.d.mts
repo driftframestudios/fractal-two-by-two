@@ -2,7 +2,8 @@ import type {Topic,Example} from './field-location.mjs'
 type Item=[string,string]
 export interface Resource {title:string;url:string;use:string;standing:string}
 interface Scenario {id:Example;area:string;action:string;question:string;context:string;owner:string}
-interface ScenarioReading extends Scenario {paths:Resource[];sources:Resource[]}
+export interface ScenarioReading extends Scenario {paths:Resource[];sources:Resource[];topics:Record<Topic,[string,Item,Item,Item,string]>}
+export function scenarioReading(example:Example):ScenarioReading
 export interface EngineeringPlan {
   id:string;title:string;question:string;owner:string;context:string;action:string
   steps:Item[];tools:string;standing:string;reading:string;sources:Resource[]

@@ -13,7 +13,7 @@ const media = {
   '.woff2': 'font/woff2'
 }
 const rootFiles = new Set(['index.html', 'learn.html', 'robots.txt', 'llms.txt', 'adjustable-2x2-preview.png', 'bundle-manifest.json'])
-const bundled = /^assets\/[A-Za-z0-9_-]+\.(?:css|js|png|svg|txt|woff2)$/
+const bundled = /^assets\/[A-Za-z0-9_-]+\.(?:css|js|json|png|svg|txt|woff2)$/
 
 function scriptPolicy(home) {
   const hashes = [...home.matchAll(/<script>([\s\S]*?)<\/script>/g)]
@@ -59,7 +59,7 @@ export async function staticSite(root, release) {
       const body = file === 'index.html' ? check?.body ?? home :
         file === 'release.json' ? JSON.stringify(release) :
         await readFile(new URL(file,root))
-      const immutable = bundled.test(file) && /-[\w-]{8}\.[^.]+$/.test(file)
+      const immutable = bundled.test(file) && /-[\w-]{8,}\.[^.]+$/.test(file)
       response.writeHead(200,{
         'Content-Type': media[extname(file)],
         'Cache-Control': check ? 'no-store' : immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
