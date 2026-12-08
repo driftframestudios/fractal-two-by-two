@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share a view · Driftframe Studios</title><meta name="description" content="Choose a view and decide which assumptions to send.">
+<link rel="canonical" href="https://driftframestudios.org/sharing/"><meta property="og:title" content="Share a view · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/sharing/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/" aria-current="page">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">Explore / Adjustable 2×2</div>
+<h1 id="share-a-view">Share a view</h1>
+<p>Copy the address from your browser or use its Share menu. The link opens the current reading and the accepted cube choice. In <strong>Rules and sharing</strong>, <strong>Copy decision link</strong> opens the underlying decision on the cube. Paste either kind of link into <strong>Open a decision link</strong> to use it in this tab.</p>
+<p>A shared setup retains the scenario, policy and accepted cube choices. By default, recipients see that setup’s example rates and workload. Choose <strong>Include accepted work and investment assumptions</strong> in <strong>Rules and sharing</strong> to include your figures in both links. When someone opens a link with figures, the tab keeps them through reload and browser history. The recipient can choose to include them again before forwarding the address. Anyone with the link can read what it contains. Include figures only when suitable to share.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="share-a-view"><table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Address example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Workspace</td>
+<td><code>/</code> or <code>/?view=workspace</code></td>
+</tr>
+<tr>
+<td>Showcase</td>
+<td><code>/?view=showcase&amp;projection=square</code></td>
+</tr>
+<tr>
+<td>Selected quadrant</td>
+<td><code>/?view=choice</code> or <code>/?view=choice&amp;activity=harness&amp;level=implementation&amp;facet=check</code> with its scenario fragment</td>
+</tr>
+<tr>
+<td>Matrix</td>
+<td><code>/?view=matrix&amp;projection=isometric</code></td>
+</tr>
+<tr>
+<td>Rule editor or sharing controls</td>
+<td><code>/?view=rules&amp;pane=rule</code> or <code>/?view=rules&amp;pane=share</code></td>
+</tr>
+<tr>
+<td>Engineering guide</td>
+<td><code>/?view=engineering&amp;topic=recall&amp;example=receipts</code></td>
+</tr>
+<tr>
+<td>Scenario preview</td>
+<td><code>/?view=engineering&amp;topic=recall&amp;example=receipts&amp;setup=alternative</code></td>
+</tr>
+<tr>
+<td>Show the payment decision on the cube</td>
+<td><code>/?view=engineering&amp;topic=recall&amp;example=receipts&amp;setup=alternative&amp;demo=alternative</code></td>
+</tr>
+<tr>
+<td>Demonstrate a change in review pace</td>
+<td><code>/?view=cost&amp;demo=work</code></td>
+</tr>
+<tr>
+<td>Cost and funding</td>
+<td><code>/?view=cost&amp;pane=funding</code> or <code>/?view=cost&amp;pane=report</code></td>
+</tr>
+<tr>
+<td>Guide questions</td>
+<td><code>/?view=guide</code> or <code>/?view=guide&amp;question=work</code></td>
+</tr>
+</tbody></table>
+</div><p>The optional projection is <code>cube</code>, <code>square</code> or <code>isometric</code>. A tool or Guide opened from Showcase can carry <code>stage=showcase</code>. The other cost panes are <code>receipt</code>, <code>brief</code> and <code>proposals</code>. A tool opened from a close-up can carry <code>from=choice</code> and the pinned activity or implementation facet. The three Guide questions are <code>areas</code>, <code>release</code> and <code>work</code>. A Guide link opens the question for manual reading.</p>
+<p>The Engineering guide’s <code>example</code> names a workflow and <code>topic</code> names the technical reading. Visitors can change either one while keeping the other. A preview adds <code>setup=primary</code> or <code>setup=alternative</code>. The decision changes when a visitor chooses <strong>Use this setup</strong>. A cube activity can also carry its authored <code>method</code>, such as <code>method=retrieval</code>. Closing the guide restores the originating reading. Older <code>?view=lab&amp;case=sources</code> links reopen as Engineering guide readings. <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/field-location.mjs">Allowed examples and topics</a> load with the cube. The full text loads when a visitor opens the guide.</p>
+<p><strong>Show on cube</strong> adds <code>demo=primary</code> or <code>demo=alternative</code> to a scenario reading. A preview and demonstration must identify the same policy. <code>demo=work</code> opens the separate AI reply example from Cost and funding. A shared link starts on the first decision and waits for input. Closing a demonstration returns to the source view. Within the same tab, the source keeps its open sections and unfinished amounts.</p>
+<p>The versioned <code>#scenario=</code> fragment identifies accepted decisions and their return route. Unapplied edits, camera motion, pointer focus, passwords, unknown query parameters, private report files and Guide playback are excluded from a copied view. A report link opens the current scenario summary. Export a frozen report when a colleague needs that particular record. Version 2 of the report JSON carries the selected proposal as <code>engineeringPlan</code>. The versioned decision link and saved workspace keep their own formats. Unknown view choices reopen Workspace and explain the recovery. Canonical and social-preview links continue to identify the public site.</p>
+<p>A choice link opens the accepted quadrant. Choose an activity to keep its explanation in view. <strong>See implementation and checks</strong> opens the final panel. General examples support the task, implementation, alternative and verification readings. Applied examples support tool, check, evidence and owner. The link can also keep <strong>Technical details</strong> open.</p>
+<p>On a planned choice, <code>faces</code> records the four activity pieces in authored order. Each letter from <code>a</code> through <code>x</code> identifies one rigid orientation, including the top face so the next turn matches on another device. The return from a detail panel keeps those same orientations. <code>terms=general</code> switches the wording while preserving the accepted example. The labels and owner names come from the local catalog. Unrelated choices, pointer previews and unfinished edits stay local. Browser Back retraces selections and implementation readings. An unavailable activity returns to the accepted decision.</p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/view-links.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>

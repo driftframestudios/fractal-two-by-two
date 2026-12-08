@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintainer runbook · Driftframe Studios</title><meta name="description" content="Find the relevant skill, source module and check for a proposed change.">
+<link rel="canonical" href="https://driftframestudios.org/maintenance/"><meta property="og:title" content="Maintainer runbook · Driftframe Studios">
+<meta property="og:url" content="https://driftframestudios.org/maintenance/"><meta property="og:type" content="article">
+<meta property="og:image" content="https://driftframestudios.org/workspace.webp">
+<link rel="icon" href="../icon.svg"><link rel="describedby" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css"><script src="../reading.js"></script>
+</head><body><a class="skip" href="#article">Skip to article</a>
+<header><a class="brand" href="../"><img width="40" height="40" src="../icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
+<div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>
+<a href="https://driftframestudios.com/">Open the app <span aria-hidden="true">↗</span></a></header>
+<div class="layout"><nav aria-label="Documentation"><details open><summary>Documentation</summary><h2>Explore</h2><a href="../">Knowledge base</a><a href="../glossary/">AI engineering glossary</a><a href="../freight/">Follow a freight receipt</a><a href="../axes/">Read the axes</a><a href="../scenarios/">Explore the scenarios</a><a href="../sharing/">Share a decision</a><h2>Develop</h2><a href="../development/">Run and change the app</a><a href="../engineering/">Engineering notes</a><a href="../performance/">Performance budgets</a><a href="../hosting/">Host and recover</a><h2>AI-assisted coding</h2><a href="../agents/">Work with AI agents</a><a href="../agent-patterns/">Choose a workflow</a><a href="../measuring-ai-work/">Measure the work</a><h2>Contribute</h2><a href="../maintenance/" aria-current="page">Maintainer runbook</a><a href="../publishing/">Publish the docs</a></details></nav>
+<main id="article" tabindex="-1"><div class="context">Contribute / Adjustable 2×2</div>
+<h1 id="maintainer-runbook">Maintainer runbook</h1>
+<p>Start with the receiving issue, the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/decision-engine.md">product contract</a>, and source ownership. Confirm the branch, proposed change, active contract version and relevant fixture. Leave the result, remaining evidence boundary and next action in the issue or PR. Use the short PR template for small changes. Explain recovery when the change affects saved work, several views or a hosting decision. Use one reviewable outcome per PR.</p>
+<h2 id="core-methods-and-executable-precedents">Core methods and executable precedents</h2>
+<p>Open the named upstream method where the trigger fits. These pointers keep the method and related examples with their upstream owners. Record an immutable revision and applicable notices for reused code. First confirm the package and host dependencies of the exact module. The receiving repository owns changed semantics and its tests.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="core-methods-and-executable-precedents"><table>
+<thead>
+<tr>
+<th>When the change affects</th>
+<th>Open and apply</th>
+<th>Minimum receiving observation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Issue sequencing and language</td>
+<td><a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/issue-chain-stewardship/SKILL.md">Issue Chain Stewardship</a>, <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/proportionate-writing/SKILL.md">Proportionate Writing</a>, <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/semantic-attractor-design/SKILL.md">Semantic Attractor Design</a></td>
+<td>Reader finds the wanted state, owned action, exact boundary and next receiver</td>
+</tr>
+<tr>
+<td>Labels, errors and explanations</td>
+<td><a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/agency-and-action-writing/SKILL.md">Agency and Action Writing</a>, <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/supportive-change-writing/SKILL.md">Supportive Change Writing</a></td>
+<td>A reader can name the change, its effect and the next available action.</td>
+</tr>
+<tr>
+<td>Axis mappings and comparison tables</td>
+<td><a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/data-visualization-foundations/SKILL.md">Data Visualization Foundations</a>, <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/web-data-visualization/SKILL.md">Web Data Visualization</a></td>
+<td>Confirm the same outcome under the right conditions on the face, in the detail and in the native table.</td>
+</tr>
+<tr>
+<td>Scenario snapshots, URLs or interchange</td>
+<td><a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/stateful-artifact-behavior-contracts/SKILL.md">Stateful Artifact Behavior Contracts</a>, <a href="https://github.com/driftframestudios/prototype-exemplars/tree/main/core-architectures-chimeric-prototype-current-pack-v0.1/strategy-canvas-system-v0.2">Strategy Canvas source and checks</a></td>
+<td>One valid round-trip, one failing admission, and an independent expected identity or total</td>
+</tr>
+<tr>
+<td>A cube, guide or viewport handoff</td>
+<td><a href="https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/.agents/skills/responsive-intent-handoff/SKILL.md">Responsive Intent Handoff</a>, <a href="https://github.com/driftframestudios/source-of-truth-systems/blob/4f9f3d345d6b9ed97f2e3b6ff1a7ba69a55a9182/src/app/components/plate/PlateScene3D.tsx">Systems Plate camera</a>, <a href="https://github.com/driftframestudios/source-of-truth-systems/blob/4f9f3d345d6b9ed97f2e3b6ff1a7ba69a55a9182/scripts/check-3d-flattening.mjs">3D flattening check</a></td>
+<td>A different selection takes control during a pending scene, and the intended result stays usable in its new layout</td>
+</tr>
+<tr>
+<td>Visual states and verification</td>
+<td><a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/.agents/skills/evidence-bearing-test-design/SKILL.md">Evidence-Bearing Test Design</a>, <a href="https://github.com/driftframestudios/gist-registry/tree/12bf53f50dabfc906fa7c9fa9e4bd8c3337752c7/snippets/cross-browser-visual-contract-observer">Cross-Browser Visual Contract Observer</a>, <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/.agents/skills/test-suite-composition/SKILL.md">Test Suite Composition</a></td>
+<td>Name the owned behavior and plausible fault first. Exercise the smallest layer that can distinguish them.</td>
+</tr>
+<tr>
+<td>Competing approaches</td>
+<td><a href="https://github.com/driftframestudios/gist-registry/blob/12bf53f50dabfc906fa7c9fa9e4bd8c3337752c7/.agents/skills/controlled-context-comparison/SKILL.md">Controlled Context Comparison</a>, <a href="https://github.com/driftframestudios/lims-eln-comparative-evidence/blob/7176d310f0c4cfc4319c8d076d67cc7fe9919a51/.agents/skills/deterministic-comparison-report-projection/SKILL.md">Deterministic Comparison Report Projection</a></td>
+<td>Hold input and control tasks constant. Preserve simulation, observation, and accepted interpretation with their own standing.</td>
+</tr>
+<tr>
+<td>Change lenses and investment</td>
+<td><a href="https://github.com/driftframestudios/human-ai-systems-exemplars/blob/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/collaboration/native-investment-studio/development/architecture/README.md">Native Investment Studio architecture</a>, <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/tree/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/tests/native-investment-studio">Studio tests</a></td>
+<td>Compare an accepted snapshot, explicit change proposal, actual/known money, and baseline return.</td>
+</tr>
+<tr>
+<td>Sandbox and delivery</td>
+<td><a href="https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/docs/visitor-workspaces.md">Visitor workspace protocol</a>, <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/docs/runbooks/godaddy-source-delivery.md">GoDaddy source delivery</a>, <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/blob/fc86666d8a4b01e0624b3231aa42546632b8fa95/tests/README.md">Test harness index</a></td>
+<td>Run focused HTTP and disposable MySQL proof, build the exact source artifacts, and bind receiving observations to a release.</td>
+</tr>
+</tbody></table>
+</div><h2 id="carry-a-technical-example-into-a-component">Carry a technical example into a component</h2>
+<p>Read the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/exemplar-map.md">exemplar map</a> for the receiving behavior and the <a href="../scenarios/">technical field guide</a> for the surface. Trace one task through the source controller or working example. Check which assumptions, license and recovery conditions transfer. Edit the canonical record and regenerate the static readings. For a method change, open the outcome, change vocabulary and state which alternative or failure the visitor can now identify.</p>
+<p>For a benchmark, capture the revision, task population, system, harness, scorer and observed limits beside the decision. Use the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/evaluation-evidence.md">evaluation examples</a> to pick a counterexample. For a public release check the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/research/site-identity.md">identity and icon guide</a>.</p>
+<h2 id="earlier-prs-to-inspect">Earlier PRs to inspect</h2>
+<ul>
+<li><strong>Scene and camera.</strong> Study <a href="https://github.com/driftframestudios/source-of-truth-systems/pull/45">Systems #45</a> for selected WebKit scene proof. Study <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/pull/188">Life Sciences #188</a> for the upright camera in a guided scene, and <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/pull/191">#191</a> for pending Guide generations and a recoverable rule preview.</li>
+<li><strong>Persistence and docs.</strong> Study <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/pull/129">Life Sciences #129</a> for bounded storage, <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/pull/218">#218</a> for hosted parity and selected real-engine checks, and <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/pull/220">#220</a> for separating the static summary from retry copy.</li>
+<li><strong>Business presentation and data tables.</strong> Study <a href="https://github.com/driftframestudios/source-of-truth-life-sciences/pull/62">Life Sciences #62</a> for one content record with three reading formats. Study <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/pull/896">Studio #896</a> for compact comparison, <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/pull/953">#953</a> for retained change emphasis and exact controls, and <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/pull/958">#958</a> for readable control spacing.</li>
+<li><strong>Registry learning links.</strong> Study <a href="https://github.com/driftframestudios/prototype-exemplars/pull/114">Prototype Exemplars #114</a> for an operational atlas with an explicit Registry-facing route. Read the <a href="https://github.com/driftframestudios/prototype-exemplars/tree/main/core-architectures-chimeric-prototype-current-pack-v0.1/strategy-canvas-system-v0.2">canonical Strategy Canvas source</a> for one model with distinct receivers and versioned snapshots. The Driftframe Constellation&#39;s <a href="https://github.com/driftframestudios/driftframe-constellation/tree/main/cross-package">cross-package ledger</a> illustrates a transfer record that the receiving owner can explicitly accept.</li>
+</ul>
+<h2 id="studio-reuse-route">Studio reuse route</h2>
+<p>Start at the pure domain and scenario projection. Inspect <code>work-sessions.mjs</code>, <code>people-capacity.mjs</code>, <code>investment-projection.mjs</code>, <code>investment-financials.mjs</code> and the neighboring <code>investment-analysis/core.js</code>. Reuse the funding logic where the time basis matches. Show rounded estimates throughout this app. The standalone Initiative Costing Calculator is a source specimen. Its <a href="https://github.com/driftframestudios/human-ai-systems-exemplars/tree/c16a4b5748424c98be5b5ff1b47bd5c4557f5208/collaboration/investment-analysis">shared investment-analysis package</a> owns the editable, dependency-free calculation, validation, versioned exchange and semantic table projection. Read its <code>staffing-adapter.mjs</code> for sampled quality and recovery assumptions, and <code>studio.js</code> and <code>studio.css</code> for a native table receiver. Use activity-based costing for repeated human tasks and three-branch comparison for initiative options. Qualify the remaining methods through their own inputs and evidence. A small adapter owns throughput, time basis, review fraction and visitor carryover. Compare independent fixture values including partial pricing, loaded rates, funded capacity, and an accepted work edit.</p>
+<p>Adapt <code>time-controls.mjs</code>, <code>rate-controls.mjs</code>, <code>investment-controls.mjs</code> and <code>reel-control.mjs</code> as DOM interaction specimens or small reusable adapters. For table style, start with <code>investment-workbench.mjs</code>, <code>investment-deck-views.mjs</code>, the <code>studio-investment.css</code> route, and <code>reports.mjs</code>. The on-screen Investment receiver provides comparison layout and tabular alignment, and the report supplies explicit rows. Give the receiving application a native table and clear source ownership. Read <code>change-models.mjs</code> and <code>change-proposals.mjs</code> for versioned interpretation and atomic plan effects.</p>
+<h2 id="check-the-build">Check the build</h2>
+<p>The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/.github/workflows/study.yml">Decision cube workflow</a> checks the production build for review-ready changes. Follow the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/README.md#run-the-site">README</a> to reproduce it. Compare the generated pages with their tracked sources after <code>npm run build</code>.</p>
+<pre><code class="language-sh">git diff --exit-code -- study/index.html study/learn.html study/llms.txt
+</code></pre>
+<p>The browser follows Models into Delivery and checks the returning choice and focus. It interrupts an image capture with a second turn and saves a labeled picture after the cube settles. On a phone-sized screen it opens a decision while the Guide request waits, then retries the Guide after the request fails.</p>
+<p>For a review copy, select <strong>Actions → Decision cube → Run workflow</strong> on the desired revision. Extract the artifact and run <code>python3 -m http.server 8000 --bind 127.0.0.1 --directory dist</code> from the extraction directory. The job retains the built preview with its license for seven days.</p>
+<h2 id="attach-a-production-tool">Attach a production tool</h2>
+<p>Vite serves <code>study/index.html</code> at <code>/</code> and bundles the same scene that runs under <code>/study/</code>. The root holds the initial question, reading link and footprint while the interactive scene starts. Keep those routes available when updating the entry or generated pages.</p>
+<p>Register a React tool in <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/src/production/tools.tsx">tools.tsx</a> with an ID, a label and a loader returning a default component. Trigger it from the live scene with <code>new CustomEvent(&#39;decision-tool&#39;, {bubbles: true, detail: {id, opener: button}})</code>. Dispatch from the scene or one of its controls. The shell loads React on the first request and the registration loads that tool. Start independent code and data requests together inside the tool loader. It receives an attempt number starting at zero. Use a fresh module address on retry if a failed request can remain in the browser&#39;s module cache.</p>
+<p>The component receives <code>scene</code>, the live stage element, and <code>close()</code>, which returns focus to the opener. Connect accepted changes through the scene owner&#39;s API. Keep component state for drafts and ephemeral controls. Use the same registration ID from Workspace and Showcase.</p>
+<h2 id="check-and-hand-back">Check and hand back</h2>
+<p>For the interaction study, run <code>node --test study/*.test.mjs</code> with a current Node.js installation. Follow the <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/README.md">README</a> to run the browser study. Ask which decision would change if a check failed. Use the nearest existing example that catches the fault. The <a href="https://kindlight.systems/human-ai-collaboration-field-guide/goal-fidelity-under-partial-context-proportionate-structure-material-evidence-calm-recovery">goal fidelity guide</a> and <a href="https://kindlight.systems/field-watch/field-watch-signal-room/material-verification-connect-checks-to-behavior-fault-observable-evidence">material verification</a> explain this choice.</p>
+<ul>
+<li><strong>Unit behavior.</strong> Start with the smallest useful examples. Reverse an asymmetric pair and follow the chosen outcome back. Compare paid and productive time to catch a second utilization adjustment. At $100 an hour, a person checking 16 AI replies per hour costs about $6 per reply and about $62,500 for 10,000 replies. A check on the rounded monthly amount catches premature rounding. For rules, keep an unmatched condition editable through a view change. Add a case when it distinguishes a new material fault. Count-based assertions and penny-level comparisons have no role in this suite.</li>
+<li><strong>In the browser.</strong> Keep a short desktop journey for presenting a change, canceling it and returning to the right tile. Use a compact touch journey for interruption, the longest selector label, drawer reflow and focus. Reuse these paths where they reach the affected behavior. Choose the theme, motion setting or engine that exposes the specific risk. Inspect a physical phone when touch or startup performance drives a release decision. Avoid a permanent cross-product of configurations.</li>
+<li><strong>Hosted behavior.</strong> When a change touches storage, exercise the responsible HTTP or real MySQL boundary. Follow the <a href="../hosting/">hosting plan</a> for installation, expiry, concurrency and redeploy observations. Keep these checks off the ordinary visual editing path.</li>
+<li><strong>Hand back.</strong> Say what someone could do, the fault the check could have caught and the remaining decision if there is one. Use the latest accepted example to recover and change the smallest part carrying the fault.</li>
+</ul>
+<p>The initial shell is tagged <code>baseline-v0.0.0</code>. Tag an accepted milestone on the default branch when a release needs a stable reference.</p>
+<h2 id="technical-claim-review">Technical claim review</h2>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="technical-claim-review"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What the evidence supports</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What does token exchange establish?</td>
+<td>The cited OAuth 2.1 document remains an IETF draft at this review. RFC 8693 defines token exchange. Application approval and provider support require their own observed contract.</td>
+</tr>
+<tr>
+<td>Where does skill distribution fit?</td>
+<td>The governing Skills Over MCP charter identifies SEP-2640 as a finalized extension. Record the tested protocol/extension and interoperability before assigning capability to a particular client.</td>
+</tr>
+<tr>
+<td>What does an evaluation show?</td>
+<td>A fixture or sampled run supports the named behavior and conditions. Calibrate the rubric, name the sample and failure cases, and distinguish success in any attempt from success across all attempts.</td>
+</tr>
+<tr>
+<td>Which thresholds apply?</td>
+<td>Treat them as local workload constraints or empirical distributions with a population, date and method. Show the release and review outcome the threshold serves.</td>
+</tr>
+<tr>
+<td>How does patch coverage relate to cost?</td>
+<td>Report observed coverage and estimated impact through different evidence fields. State the annual horizon, event and assumptions before calculating a conditional cost.</td>
+</tr>
+<tr>
+<td>When does access end?</td>
+<td>Access ends at the server-enforced expiry. Cleanup and retention describe separate measured operations.</td>
+</tr>
+<tr>
+<td>How does projection affect a square?</td>
+<td>The flat layout and 3D face use a square before projection. The isometric rendering shows a rhombus.</td>
+</tr>
+<tr>
+<td>Which recovery path applies?</td>
+<td>Check a square and follow its comparison link with scripts disabled. Interrupt the entry script, choose a square and retry. Confirm the cube keeps that choice and the address reopens it.</td>
+</tr>
+</tbody></table>
+</div><p><a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/">IETF OAuth 2.1 draft</a> · <a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693</a> · <a href="https://modelcontextprotocol.io/community/working-groups/skills-over-mcp">MCP Skills charter</a> · <a href="https://html.spec.whatwg.org/multipage/scripting.html#the-noscript-element">HTML noscript</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html">MySQL locking reads</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html">MySQL implicit commits</a> · <a href="https://www.godaddy.com/help/deploy-a-nodejs-app-using-godaddy-hosting-43134">GoDaddy Node deployment</a></p>
+<h2 id="scenario-setups">Scenario setups</h2>
+<p>The <a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/study/engineering/setups.mjs">setup catalog</a> is the shared source for the nine examples, their policy choices and illustrative inputs. Preserve stable scenario and outcome IDs. The <a href="../scenarios/#compare-a-setup">technical field guide</a> describes how to check preview, acceptance and recovery together when a policy or estimate changes.</p>
+
+<footer><a href="https://github.com/driftframestudios/fractal-two-by-two/blob/26fb277ffe3f1d6199a6ebcbc9df528f72d033e8073d322749b2eeecf741a700/docs/maintainer-runbook.md">Article source</a>
+<a href="../llms.txt">Documentation index</a><a href="../llms-full.txt">Full text</a>
+<a href="https://github.com/driftframestudios/fractal-two-by-two">GitHub ↗</a></footer></main></div></body></html>
