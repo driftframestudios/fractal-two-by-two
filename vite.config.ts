@@ -5,6 +5,8 @@ import {defineConfig} from 'vite'
 
 const repo = fileURLToPath(new URL('.', import.meta.url))
 const study = resolve(repo, 'study')
+// The opening matrix needs its layout immediately. Load the control styles with the interactive cube.
+const controls = ['rack.css', 'guide.css', 'guide-camera.css']
 const publicFiles = ['adjustable-2x2-preview.png', 'llms.txt', 'robots.txt']
 const optionalEntries = {
   guide: resolve(study, 'guide.mjs'),
@@ -35,11 +37,17 @@ export default defineConfig(({command}) => ({
   },
   plugins: [{
     name: 'production-cube',
+    transform(source, id) {
+      if (id === resolve(study, 'scene.mjs')) {
+        return controls.map(file => `import './${file}'`).join('\n') + '\n' + source
+      }
+    },
     transformIndexHtml: {
       order: 'pre',
       handler(html, context) {
         if (context.filename !== resolve(study, 'index.html')) return html
         const boot = command === 'serve' ? '/@fs' + resolve(repo, 'src/production/main.tsx') : '../src/production/main.tsx'
+        for (const file of controls) html = html.replace(`<link rel="stylesheet" href="${file}">`, '')
         return html
           .replace('<link rel="modulepreload" href="scene.mjs">', '')
           .replace(/<script type="module">[\s\S]*?<\/script>/, '<script type="module" src="' + boot + '"></script>')

@@ -95,6 +95,19 @@ try {
   assert.deepEqual(errors,[])
   const retryTab=await browser.newPage({reducedMotion:'reduce'})
   retryTab.setDefaultTimeout(8000)
+  const sessionGate=Promise.withResolvers()
+  await retryTab.route('**/assets/session-*.js',async route=>{
+    await sessionGate.promise
+    await route.continue()
+  },{times:1})
+  await retryTab.goto(address.href,{waitUntil:'domcontentloaded'})
+  try {
+    await retryTab.locator('.lab-tools [data-tool=field]').click()
+    await retryTab.locator('#production-tools').getByRole('button',{name:'Close',exact:true}).click()
+  } finally {sessionGate.resolve()}
+  await retryTab.locator('.view-route-notice').waitFor({state:'attached'})
+  assert.equal(new URL(retryTab.url()).searchParams.get('view'),null,'Finishing startup respects Close.')
+  await retryTab.locator('#production-tools').waitFor({state:'hidden'})
   let available=false
   const labAsset=url=>/^\/assets\/FieldPanel-[\w-]+\.js$/.test(url.pathname)
   // Keep the guide module unavailable through module preloading and the subsequent import.
@@ -109,6 +122,9 @@ try {
   await again.click()
   await retryTab.locator('[data-field-case=access]').waitFor()
   assert.equal(new URL(retryTab.url()).search,'?view=engineering&topic=access&example=procurement')
+  await retryTab.locator('#production-tools > section > button').click()
+  await retryTab.locator('.lab-tools [data-tool=field]').click()
+  await retryTab.locator('.field-guide [data-show-cube]').waitFor()
   await retryTab.close()
   await checkViewLinks(browser,address)
 } finally {await browser.close()}

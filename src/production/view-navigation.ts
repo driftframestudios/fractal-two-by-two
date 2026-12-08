@@ -11,7 +11,7 @@ export function initialTool(url:URL) {
   return !route.demo && routeTool(route)
 }
 export interface ToolHost {
-  prepare():void
+  prepare(id:string):void
   reveal(id:string|null,opener?:HTMLElement):void
   connect(fn:(id:string,opener:HTMLElement)=>void):void
   suspend(hidden:boolean):void

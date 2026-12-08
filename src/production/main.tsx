@@ -1,3 +1,4 @@
+import {fieldPanel} from './field-loader'
 import type {OpenTool, mountTools} from './tools'
 import type {ToolHost} from './view-navigation'
 
@@ -11,7 +12,8 @@ if (scene) {
       const [active, navigation]=await Promise.all([
         import('./session').then(module=>module.session()),
         host && import('./view-navigation').then(module=>{
-          if (module.initialTool(new URL(location.href))) host.prepare()
+          const id=module.initialTool(new URL(location.href))
+          if (id) host.prepare(id)
           return module
         })
       ])
@@ -56,7 +58,13 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
   const load = (url:URL):Promise<{mountTools:typeof mountTools}> => import(/* @vite-ignore */ url.href)
   let prepared:ReturnType<typeof load>|undefined
 
+  function preparePanel(id:string) {
+    // The panel owns the error message and can retry with a fresh asset URL.
+    if (id==='field') void fieldPanel().catch(()=>{})
+  }
+
   function open(request: OpenTool) {
+    preparePanel(request.id)
     if (activate) return activate(request)
     pending = request
     if (loading && !host.hidden) return
@@ -87,7 +95,10 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
   }
 
   retry.addEventListener('click', () => { if (pending) open(pending) })
+  // Close can come from the loading shell or the mounted panel before navigation connects.
+  host.addEventListener('view-close', () => { early = undefined })
   close.addEventListener('click', () => {
+    early = undefined
     if(choose){document.dispatchEvent(new Event('view-close'));return}
     host.hidden = true
     pending?.opener.focus({preventScroll: true})
@@ -101,7 +112,8 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
     }
   })
   return {
-    prepare(){
+    prepare(id){
+      preparePanel(id)
       // A shared panel needs the renderer. Opening and retry still belong to open().
       if (loading || activate) return
       prepared = load(moduleUrl)

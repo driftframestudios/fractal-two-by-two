@@ -1,3 +1,4 @@
+import {fieldPanel} from './field-loader'
 import {createElement, Component, useEffect, useRef, useState, type ComponentType, type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
 
@@ -18,8 +19,9 @@ type BundleEntry = {file:string; css?:string[]}
 
 // Browsers remember failed module imports. Retry the same build's entry with a fresh URL.
 function panelLoader(name:PanelFile, first:()=>Promise<PanelModule>):ProductionTool['load'] {
+  let recovered: PanelModule | undefined
   return async attempt=>{
-    if (!attempt) return first()
+    if (!attempt) return recovered ?? first()
     let url:URL
     if (import.meta.env.DEV) {
       url=new URL(name+'.tsx',import.meta.url)
@@ -47,16 +49,17 @@ function panelLoader(name:PanelFile, first:()=>Promise<PanelModule>):ProductionT
       }
     }
     url.searchParams.set('retry',String(attempt))
-    return import(/* @vite-ignore */ url.href) as Promise<PanelModule>
+    recovered = await import(/* @vite-ignore */ url.href) as PanelModule
+    return recovered
   }
 }
 
-export const tools: readonly ProductionTool[] = [
+const tools = new Map<string, ProductionTool>([
   {id:'decision',label:'Rules and sharing',load:panelLoader('DecisionPanel',()=>import('./DecisionPanel'))},
   {id:'investment',label:'Cost and funding',load:panelLoader('InvestmentPanel',()=>import('./InvestmentPanel'))},
   {id:'setup',label:'Scenario preview',load:panelLoader('SetupPanel',()=>import('./SetupPanel'))},
-  {id:'field',label:'Engineering guide',load:panelLoader('FieldPanel',()=>import('./FieldPanel'))}
-]
+  {id:'field',label:'Engineering guide',load:panelLoader('FieldPanel',fieldPanel)}
+].map(tool => [tool.id, tool]))
 
 export type OpenTool = {id: string; opener: HTMLElement}
 type PanelState = {status: 'loading'} | {status: 'failed'} |
@@ -127,7 +130,7 @@ export function mountTools(scene: HTMLElement, host: HTMLElement) {
   return (request: OpenTool|null) => {
     if(!request){root.render(null);host.hidden=true;return}
     const {id,opener}=request
-    const tool = tools.find(item => item.id === id)
+    const tool = tools.get(id)
     if (!tool) return
     function close() {
       const event=new Event('view-close',{bubbles:true,cancelable:true})
