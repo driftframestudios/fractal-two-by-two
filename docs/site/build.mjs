@@ -1,7 +1,7 @@
 import {copyFileSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import {dirname, relative, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {Marked} from 'marked'
+import {Marked, Renderer} from 'marked'
 import {groups} from './articles.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -46,12 +46,18 @@ for (const name of ['workspace','engineering','funding']) assets.set('docs/image
 
 const fragments = []
 function render(article, prefix) {
+  let heading
+  const targets = new Map()
   const markdown = new Marked({
     renderer: {
+      table(token) {
+        return '<div class="scroll" tabindex="0" role="region" aria-labelledby="'+heading+'">'+Renderer.prototype.table.call(this,token)+'</div>'
+      },
       html() { throw Error('Use Markdown in '+article.path) },
       heading({tokens, text, depth}) {
         const id = text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-')
         if (!id || article.ids.has(id)) throw Error('Ambiguous heading: '+text)
+        heading = id
         article.ids.add(id)
         return '<h'+depth+' id="'+id+'">'+this.parser.parseInline(tokens)+'</h'+depth+'>\n'
       },
@@ -78,9 +84,13 @@ function render(article, prefix) {
         const kind = statSync(source(path)).isDirectory() ? 'tree' : 'blob'
         token.href = repo+'/'+kind+'/'+revision+'/'+path+hash
       }
+      targets.set(href,new URL(token.href,new URL(article.route,base)).href)
     },
   })
-  return markdown.parse(article.text)
+  const html = markdown.parse(article.text)
+  // Preserve examples and code. Only Markdown destinations resolved above travel as absolute links.
+  article.download = article.text.replace(/\]\(([^)]+)\)/g, (match,href) => targets.has(href) ? ']('+targets.get(href)+')' : match)
+  return html
 }
 
 function page(a) {
@@ -124,6 +134,6 @@ for (const {article,other,id} of fragments) {
 for (const [from,to] of assets) copyFileSync(source(from),resolve(out,to))
 const list = [...articles.values()]
 write('llms.txt','# Adjustable 2×2\n\n'+list.map(a=>'- ['+a.title+']('+new URL(a.route,base).href+') — '+a.description).join('\n')+'\n\n[Full text]('+new URL('llms-full.txt',base).href+')\n')
-write('llms-full.txt',list.map(a=>a.text.trim()+'\n\nSource: '+repo+'/blob/'+revision+'/'+a.path+'\n').join('\n---\n\n'))
+write('llms-full.txt',list.map(a=>a.download.trim()+'\n\nSource: '+repo+'/blob/'+revision+'/'+a.path+'\n').join('\n---\n\n'))
 write('404.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page unavailable</title><h1>Page unavailable</h1><a href="'+base.href+'">Open the Adjustable 2×2 knowledge base</a></html>')
 console.log('Built '+base.href+' in '+out)
