@@ -79,15 +79,22 @@ export async function checkStaticEntry(browser, url) {
     }
 
     const footer = scriptsOff.getByRole('contentinfo')
+    const docs = footer.getByRole('link',{name:'Developer docs & glossary',exact:true})
+    const checkDocs = async () => {
+      assert.equal(await docs.getAttribute('href'),'https://driftframestudios.org/')
+      assert.ok(await docs.evaluate(link=>link.hasAttribute('data-offsite')))
+    }
     const relatedSites = () => footer.getByRole('navigation',{name:'Related sites'})
       .locator('a[data-offsite]').evaluateAll(links => links.map(link => link.href))
     const destinations = ['https://vik.guru/','https://kindlight.systems/','https://schemas.radiantnull.com/','https://github.com/driftframestudios']
+    await checkDocs()
     assert.deepEqual(await relatedSites(),destinations)
     const credit = await footer.locator('span').allTextContents()
-    await footer.getByRole('link',{name:'Learning and developer notes'}).click()
+    await footer.getByRole('link',{name:'How to read the cube'}).click()
     await scriptsOff.getByRole('heading',{name:'Terms and implementation'}).waitFor()
     assert.match(await footer.innerText(),/Created by Vikrant Varun Kudesia/)
     assert.deepEqual(await footer.locator('span').allTextContents(),credit)
+    await checkDocs()
     assert.deepEqual(await relatedSites(),destinations)
     await scriptsOff.getByRole('link',{name:main.title,exact:true}).waitFor()
     const learning = await metadata(scriptsOff)
