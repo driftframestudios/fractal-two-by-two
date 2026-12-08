@@ -91,9 +91,13 @@ export function FieldGuide(props:Props) {
       ? <Reading {...props} scenario={scenario} uid={uid} chooseTopic={chooseTopic}/>
       : <div className="engineering-intro">
           <h3 id={uid}>{scenarios[example].area}</h3>
-          {entry==='failed' ? <>
+          {entry==='failed' || entry==='retry-failed' ? <>
             <p role="alert">The scenario couldn’t load. Try again or choose another scenario.</p>
             <button type="button" onClick={()=>loadScenario(example,true)}>Try again</button>
+            {entry==='retry-failed' && <>
+              <p>Reopening this link loads the latest version and clears unfinished edits and the plan in your report.</p>
+              <button type="button" onClick={()=>window.location.reload()}>Reopen view</button>
+            </>}
           </> : <p role="status">Loading scenario…</p>}
         </div>}
   </section>
