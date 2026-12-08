@@ -1,6 +1,6 @@
 import {activities} from './activities.mjs'
 import {implementationText, technology} from './technology.mjs'
-import {outcomeTools} from './outcome-tools.mjs'
+import {outcomeProof,outcomeTools} from './outcome-tools.mjs'
 
 // The same readings supply the inspector and the static learning page.
 const method = (name, fit, alternative, proof, reference, url) =>
@@ -171,17 +171,25 @@ export function methodText(id, interactive = true) {
 }
 
 // Two comparisons use the local ID “trace”. The underlying task is different.
-const activityKey = (area,id) => area.x.id === 'determinism' && id === 'trace' ? 'traceStep' : id
+export const activityKey = (area,id) => area.x.id === 'determinism' && id === 'trace' ? 'traceStep' : id
 export function examplesFor(area,id) {
   return activities[activityKey(area,id)]
 }
 
-export function outcomeReading(area, id, turn=0) {
+export function outcomeReading(area, id, turn=0, plan) {
   const key=activityKey(area,id)
   const [activity,term,method,context]=activities[key][0]
-  const tool=outcomeTools[key] ?? technology[method]
   const [title,description]=area.choices[id]
-  const other=index=>({title:activities[key][index][0],context:activities[key][index][3]})
-  return [{title,context:description},{title:activity,context},{title:term,context},
-    {title:tool.name,context:tool.fit},other(1),other(2)][turn]
+  if(!turn)return {title,context:plan?.why ?? description}
+  const local=plan?.activities[method]
+  const tool=outcomeTools[key] ?? technology[method]
+  const [record,person]=outcomeProof[key]
+  const [action,how,name,,evidence,owner,task]=local?.values ?? [activity,term,tool.name,null,record,person,context]
+  return [
+    {title:action,context:task},
+    {title:how,context:task},
+    {title:name,context:local?.fit ?? tool.fit},
+    {title:evidence,context:task},
+    {title:owner,context:plan?.why ?? description}
+  ][turn-1]
 }

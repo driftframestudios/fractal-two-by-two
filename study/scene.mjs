@@ -2,7 +2,7 @@ import {readingLine} from './reading-line.mjs'
 import {saveSnapshot} from './snapshot.mjs'
 import {mountSolid, sliceControls, turnReadings} from './solid.mjs'
 import {mountFocus} from './focus.mjs'
-import {examplesFor,methodText, shelfWords, outcomeReading} from './methods.mjs'
+import {examplesFor,methodText, shelfWords, outcomeReading, activityKey} from './methods.mjs'
 import {guideTopic} from './field-location.mjs'
 import {mountRack} from './rack.mjs'
 import {project, rearrange} from './matrix.mjs'
@@ -182,6 +182,7 @@ const incoming = () => paths[state.area] || []
 const previousArea = () => incoming().at(-1)?.area || current().parent
 const connectChoice = readingLine(get('.thread'))
 const detailView = mountFocus(root, w, choose, {
+  plan:()=>setupTurn(selection()),unit:activeUnit,
   enter:() => perform('child'),
   label:key => areas[key].label
 }, () => {
@@ -292,8 +293,8 @@ function paintMain(view,move) {
   const labels = labelTurns[keyOf()] || {}
   const values = view.cells.map(c=>{
     const type = labels[c.id]?.[0] ?? 0
-    const {title,context} = outcomeReading(entries,c.id,type)
-    return {kind:'tile',id:c.id,title,kicker:w.facet[type],tone:swatches[order.indexOf(c.id)],
+    const {title,context} = outcomeReading(entries,c.id,type,setupTurn(c.id))
+    return {kind:'tile',id:c.id,title,symbolId:activityKey(entries,c.id),reading:type,kicker:w.facet[type],tone:swatches[order.indexOf(c.id)],
       selected:c.id === selection(),description:(type ? c.title + '. ' + context+' ' : '') + c.conditions}
   })
   const edges = {}
@@ -365,7 +366,7 @@ function inspect(id) {
   get('aside small').textContent = choice() ? (id === undefined || id === selection() ? w.select : w.look) : w.area
   get('aside h3').textContent = title
   const active=id ?? selection(), side=labelTurns[keyOf()]?.[active]?.[0]
-  const reading=side && outcomeReading(current(),active,side)
+  const reading=side && outcomeReading(current(),active,side,setupTurn(active))
   get('aside p').textContent = reading ? reading.title+' · '+reading.context : setupTurn(active)?.why ?? description
   const actions = (presenting && selection() ? action('open-selected',w.deeper,'primary') : '') + (next ? action('child', w.open(areas[next].short)) : '') +
     (parent ? action('parent',w.home(areas[parent].short)) : '') +
@@ -1051,6 +1052,7 @@ export const decisionScene = {
     return ()=>subscribers.delete(listener)
   },
   restore(snapshot) {
+    const followInitialChoice=setupIdentity===undefined && document.activeElement===activeTile()
     const changedFace = state.area !== snapshot.area || state.comparison !== snapshot.comparison ||
       selection() !== snapshot.selections[snapshot.area==='use' ? snapshot.comparison : snapshot.area]
     const identity=unitKey(snapshot)
@@ -1081,6 +1083,7 @@ export const decisionScene = {
       prior=undefined
       if (panel==='work') for (const key of fieldKeys) if (changedUnit || Object.is(draft[key],state.work[key])) get('[name='+key+']').value=Number.isFinite(draft[key])?draft[key]:''
       draw()
+      if(followInitialChoice && changedFace)focusChoice()
     } finally { restoring = false }
   },
   describe() {
@@ -1111,7 +1114,7 @@ export const decisionScene = {
       // The accepted snapshot already owns the outcome. Restoring a view must not commit another selection.
       const priorReading=detailView.reading()
       if(!priorReading)choose(selected,undefined,false)
-      const same=priorReading && ['activity','level','facet','labels','technical'].every(key=>priorReading[key]===reading[key])
+      const same=priorReading && ['activity','level','facet','labels','technical','faces','terms'].every(key=>priorReading[key]===reading[key])
       if(manual || !same)detailView.showReading(reading,manual)
     } else if(closeChoice && detailView.active()) {
       detailView.close();hideReading();draw()

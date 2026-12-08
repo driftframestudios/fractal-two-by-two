@@ -19,3 +19,31 @@ export const outcomeTools = {
   automate:{name:'scikit-learn',fit:'Train and evaluate a classifier on labeled examples before screening a batch.'},
   traceStep:{name:'OPA decision logs',fit:'Keep the decision and its inputs so a reviewer can reconstruct a consequential rule.'}
 }
+
+// A column exposes the record to inspect and the person who can act on it.
+export const outcomeProof = {
+  batch:['Completed batch log','Batch operator'], call:['Request receipt','API owner'],
+  group:['Batch manifest','Scheduling lead'], reserve:['Peak load trace','Capacity planner'],
+  budget:['Per-task usage','Platform owner'], share:['Cache entry scope','Data owner'],
+  coalesce:['Joined request IDs','Service engineer'], protect:['Queue depth','On-call lead'],
+  snapshot:['Effective revision','Policy owner'], brief:['Source extracts','Case reviewer'],
+  lookup:['Matched record ID','Records owner'], combine:['Reconciliation log','Data steward'],
+  sample:['Rated answers','Evaluation lead'], replay:['Replay results','Test maintainer'],
+  trace:['Outcome history','Quality analyst'], stage:['Canary metrics','Release lead'],
+  record:['Access log','Record owner'], limit:['View definition','Data steward'],
+  preview:['Proposed changes','Case owner'], approve:['Signed decision','Approver'],
+  find:['Retrieved passages','Search engineer'], cite:['Cited clause','Policy reviewer'],
+  filter:['Eligible records','Access owner'], rank:['Relevance labels','Evaluation lead'],
+  policy:['Published version','Policy owner'], inspect:['Validation report','Input reviewer'],
+  scope:['Query permissions','Data steward'], isolate:['Sandbox policy','Platform engineer'],
+  split:['Flag settings','Feature owner'], reviewChange:['Test run log','Maintainer'],
+  join:['Contract results','API owner'], plan:['Deployment plan','Release manager'],
+  rules:['Applied rule version','Policy owner'], review:['Reviewed reply','Support lead'],
+  audit:['Calculation trace','Audit lead'], lead:['Decision brief','Decision maker'],
+  specialist:['Expert assessment','Domain expert'], route:['Exception queue','Triage lead'],
+  spot:['Corrected drafts','Reviewer'], automate:['Validation sample','Quality lead'],
+  traceStep:['Step history','Process analyst'], decide:['Approval record','Approver'],
+  rule:['Rule inputs','Policy owner'], suggest:['Edited draft','Author'],
+  signoff:['Case sign-off','Named approver'], gate:['Rollout cohort','Release owner'],
+  trial:['Paired drafts','Trial lead'], sampleBatch:['Sample findings','Batch reviewer']
+}

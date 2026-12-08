@@ -1,4 +1,6 @@
 import {catalog,catalogSource,projectFrame} from '../decision/catalog'
+import {symbolIcon} from '../../study/face-symbols.mjs'
+import {activityKey} from '../../study/methods.mjs'
 import {swatches} from '../../study/copy.mjs'
 import type {SetupTurn} from '../../study/engineering/setups.mjs'
 
@@ -9,6 +11,7 @@ export function turnFace(turn:SetupTurn) {
   const order=Object.keys(entries.choices),colors=cells.map(c=>swatches[order.indexOf(c.outcome.id)])
   const index=cells.findIndex(cell=>cell.outcome.id===turn.outcome)
   return {area:catalog.areas.get(pair.area)!.label,columns,rows,index,colors,why:turn.why,
+    signs:cells.map(cell=>activityKey(entries,cell.outcome.id)),
     title:cells[index].outcome.title,tiles:cells.map(cell=>cell.outcome.title)}
 }
 export type Face=ReturnType<typeof turnFace>
@@ -47,7 +50,10 @@ function planes(host:HTMLElement,from:Face,to:Face,axis:Axis) {
       const tile=i===1?side:i===2?top:2*row+col
       const panel=document.createElement('span')
       panel.className='setup-plane'+(face?face.index===tile?' setup-mark':'':' setup-shade')
-      if(face)panel.textContent=face.tiles[tile]
+      if(face){
+        panel.innerHTML=symbolIcon('outcome-'+face.signs[tile])
+        panel.append(face.tiles[tile])
+      }
       const color=(face??to).colors[tile]
       panel.style.setProperty('--tile','var(--'+(outside?color:'on-light')+')')
       panel.style.setProperty('--shade',i===2?'69%':'51%')

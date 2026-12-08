@@ -131,3 +131,39 @@
   #decision-stage .brand b { width:28px; height:28px }
   #decision-stage header .tools button { padding-inline:var(--s8) }
 }
+
+/* The large sign names the depth. A smaller sign on each piece changes with its reading. */
+#decision-stage .focus-name .face-icon { vertical-align:-.09em; margin-inline-end:.28em; color:var(--link); width:.9em; height:.9em }
+#decision-stage .case-views {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s4); margin:var(--s12) 0;
+}
+#decision-stage .case-views button {
+  display:flex; align-items:center; justify-content:start; gap:var(--s8); min-width:0; min-height:var(--hit);
+  padding:var(--s8); font-size:.94rem; line-height:1.15;
+}
+#decision-stage .case-views svg { flex:none; width:1.15em; height:1.15em }
+#decision-stage .case-views [aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--stage); font-weight:700 }
+#decision-stage .case-views [aria-pressed=true]::after { content:'✓'; margin-inline-start:auto }
+#decision-stage .case-options { margin-top:var(--s12); border-top:1px solid var(--line); padding-top:var(--s12) }
+#decision-stage [data-terms] { color:var(--link); padding-inline:var(--s12) }
+#decision-stage .case-peers button { display:grid; width:100%; gap:var(--s4); padding:var(--s12); text-align:left; margin-top:var(--s8); line-height:1.25 }
+#decision-stage .case-peers span { font-size:.9rem; color:var(--link) }
+#decision-stage .proof-pair { display:grid; grid-template-columns:auto 1fr; gap:var(--s8) var(--s12) }
+#decision-stage .proof-pair dt { color:var(--muted) }
+#decision-stage .proof-pair dd { margin:0 }
+#decision-stage .with-case .inspection { align-items:start }
+#decision-stage .with-case .inspection .parked { margin-top:var(--s48) }
+#decision-stage .with-case .focus-name { flex:1 }
+#decision-stage .with-case .close-top:has(.point-mode[hidden]) .focus-name { margin-inline-end:min(12rem,17cqi) }
+@container (max-width:950px) {
+  #decision-stage .with-case .inspection .parked { margin-top:0 }
+  #decision-stage .with-case .focus-name { flex:auto }
+  #decision-stage .with-case .close-top:has(.point-mode[hidden]) .focus-name { margin:0 }
+  #decision-stage .closeup.with-case .close-top:has([data-root][hidden]) .focus-name small { display:block }
+}
+@container (max-width:390px) {
+  #decision-stage .case-views button { gap:var(--s4); padding-inline:var(--s4); font-size:.875rem }
+}
+@media (forced-colors:active) {
+  #decision-stage .case-views [aria-pressed=true] { border:3px double Highlight }
+}

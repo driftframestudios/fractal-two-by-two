@@ -87,29 +87,36 @@
   touch-action:pan-y pinch-zoom; -webkit-tap-highlight-color:transparent;
 }
 #decision-stage .sticker > * { pointer-events:none }
-#decision-stage .sticker strong { max-width:100%; font-stretch:90%; line-height:1.09; text-wrap:balance }
-#decision-stage .sticker.long strong { font-size:clamp(.96rem,1.9cqi,1.35rem) }
-#decision-stage .sticker.longer strong { font-size:clamp(.92rem,1.77cqi,1.23rem) }
-/* The fallback face needs about 6.8 em for Elasticsearch, including the side bearings. */
+/* Size the type against the actual text column, including the narrower tiles on the detail panel. */
+#decision-stage .face-title { align-self:stretch; container-type:inline-size; --line-width:5.9 }
+#decision-stage .sticker.long .face-title { --line-width:6.5 }
+#decision-stage .sticker.longer .face-title { --line-width:7 }
+#decision-stage[data-projection=isometric] .solid .sticker {
+  --face-pad:clamp(5px,calc(var(--size) * .028),var(--s12));
+}
 #decision-stage[data-projection=isometric] .solid .sticker.wide-word {
-  --face-pad:clamp(4px,calc(var(--size) * .025),var(--s12));
+  --face-pad:clamp(4px,calc(var(--size) * .02),var(--s8));
 }
-#decision-stage .solid .sticker.wide-word strong {
-  --line-room:calc(var(--size) / 2 - var(--joint) - 2 * var(--face-pad));
-  font-size:clamp(.8rem,calc(var(--line-room) / 6.8),2rem);
-  letter-spacing:-.015em;
+#decision-stage .solid .sticker .face-title strong {
+  display:block; font-stretch:90%; line-height:1.09; text-wrap:balance;
+  font-size:clamp(.75rem,calc(100cqi / max(var(--line-width),var(--word-width,0))),var(--title-ceiling,1.5rem));
 }
+#decision-stage.presenting .face-title { --title-ceiling:2.15rem }
+#decision-stage .sticker.wide-word strong { letter-spacing:-.02em }
 #decision-stage .sticker .wire-origin { position:absolute; height:0; width:0; right:4px; top:48% }
 #decision-stage .solid .pin.tracking, #decision-stage .solid .tile:hover { box-shadow:inset 0 0 0 3px var(--face-ink),inset 0 0 0 5px var(--paint) }
-#decision-stage .solid .pin .art { width:21%; height:6%; background:currentColor; border-radius:0; opacity:.6; clip-path:none; box-shadow:none }
-#decision-stage .solid .pin.coral .art { width:6%; height:19% }
-#decision-stage .solid .pin.cobalt .art { width:32%; background:linear-gradient(90deg,currentColor 28%,transparent 28% 43%,currentColor 43%) }
-#decision-stage .solid .pin.tiffany .art { width:16%; height:16%; background:none; border:3px solid currentColor }
-#decision-stage .facet-label {
-  align-self:stretch; margin-bottom:auto; font:560 clamp(.79rem,1.27cqi,.95rem)/1.1 var(--display);
-  font-stretch:90%; text-wrap:balance; color:inherit;
+#decision-stage .piece-symbol {
+  --sign:clamp(1.25rem,calc(var(--size) * .092),2.75rem);
+  flex:0 1 var(--sign); min-height:1rem; width:var(--sign); height:var(--sign);
+  margin-bottom:auto; pointer-events:none;
 }
-#decision-stage .sticker[aria-pressed=true] .facet-label { padding-inline-end:1.3rem }
+#decision-stage .facet-label {
+  display:flex; align-items:center; gap:var(--s4); align-self:stretch;
+  margin-block:2px var(--s4); color:inherit;
+  font:560 clamp(.79rem,1.27cqi,.95rem)/1.1 var(--display);
+  font-stretch:90%; text-wrap:balance;
+}
+#decision-stage .reading-symbol { flex:none; width:1.08em; height:1.08em; stroke-width:2.2 }
 #decision-stage .solid:is(.steering,.rolling) :is(.sticker,.plane) { pointer-events:none }
 #decision-stage .field:has(.solid:is(.steering,.rolling)) .thread,
 #decision-stage .closeup:has(.solid:is(.steering,.rolling)) .leader { visibility:hidden }
@@ -219,14 +226,7 @@
   #decision-stage:not([data-projection=isometric]) .zoom-box:has(.method-panel) {
     width:calc(var(--size)*1.1); height:calc(var(--size)*1.12)
   }
-  #decision-stage .method-panel .sticker .facet-label {
-    font-weight:650; display:flex; flex-wrap:wrap;
-    justify-content:space-between; align-items:center; gap:var(--s4);
-  }
-  #decision-stage .method-panel .pin[aria-pressed=true]::after { content:none }
-  #decision-stage .method-panel .pin[aria-pressed=true] .facet-label::after {
-    content:"✓" / ""; font:720 1.15rem/1 var(--display); margin-inline-start:auto;
-  }
+  #decision-stage .method-panel .sticker .facet-label { font-weight:650 }
 }
 @container (19rem < width <= 905px) {
   #decision-stage:not(.presenting,[data-projection=isometric]) .space:has(.method-panel) { --size:min(83cqi,392px) }
@@ -264,13 +264,9 @@
   #decision-stage .space { --size:min(76cqi,276px); --yaw:-10deg; --tilt:-8deg }
   #decision-stage .zoom-box { width:calc(var(--size) * 1.17); height:calc(var(--size) * 1.18) }
   #decision-stage .solid .sticker { --face-pad:var(--s8) }
-  #decision-stage .solid .pin strong { font-size:clamp(1rem,4.7cqi,1.23rem) }
-  #decision-stage .solid .long strong, #decision-stage .solid .longer strong { font-size:.97rem }
   #decision-stage .edge-word { display:none }
-  #decision-stage .solid .pin .art { height:5%; width:22% }
   #decision-stage .slice-tools button { font-size:.88rem }
   #decision-stage .sticker .facet-label { font-size:.8rem }
-  #decision-stage .solid .tile[aria-pressed=true] .facet-label { padding-inline-end:1.1rem }
   #decision-stage .closeup h2 { font-size:1.5rem }
   #decision-stage .return-tools { flex-wrap:wrap }
   #decision-stage .return-tools button { font-size:.94rem }
@@ -280,8 +276,7 @@
     width:100%; max-width:100%; height:auto; aspect-ratio:auto; transform:none; display:grid;
     grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:var(--s8);
   }
-  #decision-stage .solid .cubie:not(.fore),#decision-stage .plane:not(.front),#decision-stage .slice-tools,
-  #decision-stage .solid .pin .art { display:none }
+  #decision-stage .solid .cubie:not(.fore),#decision-stage .plane:not(.front),#decision-stage .slice-tools { display:none }
   #decision-stage .solid .cubie.fore,#decision-stage .solid .block,#decision-stage .solid .plane.active,
   #decision-stage .solid .sticker {
     position:relative; inset:auto; height:auto; width:100%; transform:none !important; min-width:0;

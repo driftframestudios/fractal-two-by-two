@@ -1,6 +1,17 @@
 import {technology} from './technology.mjs'
 
-export function activityReadings([activity,term,id,context]) {
+export const readingNames=['Activity','Method','Tool','Check','Evidence','Owner']
+
+export function activityReadings([activity,term,id,context],example) {
+  if(example) {
+    const [work,method,tool,check,evidence,owner,action,probe]=example.values
+    const details=[action,action+' '+example.fit,example.fit,probe,
+      'Use this evidence to answer the question below. '+probe,
+      'This role is responsible for the check in this example. '+probe]
+    return [work,method,tool,check,evidence,owner].map((title,i)=>({
+      title,label:readingNames[i],context:details[i]
+    }))
+  }
   const tool=technology[id], r=readingByMethod[id]
   return [
     {title:activity,context},

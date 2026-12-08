@@ -137,7 +137,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     const action=native?.dataset.do, current=currentView(), beforeGuide=current.view==='guide'
     const escape=event.type==='keydown' && (event as KeyboardEvent).key==='Escape'
     const projection=action==='flat'||(event.type==='change' && native?.dataset.pick==='projection')
-    const choice=Boolean(el.closest('[data-square],[data-point],[data-resume-preview],[data-dive],[data-inside],[data-sibling],[data-layer],[data-return],[data-root]')) ||
+    const choice=Boolean(el.closest('[data-square],[data-point],[data-resume-preview],[data-dive],[data-inside],[data-sibling],[data-layer],[data-reading],[data-terms],[data-return],[data-root]')) ||
       ['select','open-selected','up-level','toggle-layer'].includes(action??'') || (event.type==='keydown' && current.view==='choice')
     const guide=action==='guide'||action==='close-guide-loading'||native?.hasAttribute('data-guide')||el.matches('.guide-seek input')||beforeGuide
     if (!escape&&!projection&&!guide&&!choice&&current.view!=='choice'&&action!=='present'&&action!=='exit')return

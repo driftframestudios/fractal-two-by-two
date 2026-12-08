@@ -1,11 +1,11 @@
 import {setups} from '../../study/engineering/setups.mjs'
-import {topicNames} from '../../study/field-location.mjs'
+import {topicNames,scenarioIds} from '../../study/field-location.mjs'
 import {catalog,cellFor} from '../decision/catalog'
 import {frameAt} from '../decision/reducer'
 import {setupTurns} from '../decision/setup'
 import type {DecisionStore} from '../decision/store'
 import type {Command,Scenario,SetupRef} from '../decision/types'
-import {baseView,readingView} from './view-url'
+import {baseView,readingView,choiceReading} from './view-url'
 import {currentView,requestView} from './view-state'
 import './setup-navigation.css'
 
@@ -31,6 +31,15 @@ function button(label:string) {
 }
 
 export function mountSetupNavigation(root:HTMLElement,store:DecisionStore) {
+  root.addEventListener('click',e=>{
+    const opener=(e.target as Element).closest<HTMLButtonElement>('[data-peer]')
+    if(!opener)return
+    const example=scenarioIds.find(id=>id===opener.dataset.peer)
+    const active=store.getSnapshot().setup,route=currentView()
+    if(!example || !active || route.view!=='choice')return
+    requestView({...readingView(route,'engineering'),from:'choice',...choiceReading(route),
+      example,topic:active.topic,setup:opener.dataset.variant==='1'?'alternative':'primary'},opener)
+  })
   const bar=document.createElement('section')
   bar.className='accepted-setup'
   bar.setAttribute('aria-label','Applied scenario')
