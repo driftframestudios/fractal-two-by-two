@@ -1,6 +1,8 @@
-import {useEffect,useId,useRef} from 'react'
+import {useEffect,useId,useRef,useSyncExternalStore} from 'react'
 import type {DecisionReading} from '../../study/engineering/reading-library.mjs'
-import {cubeActivity,engineeringPlan,guideReading,scenarios,type EngineeringPlan,type Resource} from '../../study/field-guide.mjs'
+import type {EngineeringPlan,Resource,ScenarioReading} from '../../study/field-guide.mjs'
+import {cubeActivity,engineeringPlan,guideReading} from '../../study/field-reading.mjs'
+import {scenarios,loadScenario,readingFor,watchReadings} from './scenario'
 import {isTopic,scenarioIds,topicNames,type Example,type Topic} from '../../study/field-location.mjs'
 import './field.css'
 
@@ -63,13 +65,12 @@ function ScenarioPicker({example,change}:Pick<Props,'example'|'change'>) {
   </>
 }
 
-export function FieldGuide({topic,example,method,local,area,outcome,change,selected,select,preview,show}:Props) {
+export function FieldGuide(props:Props) {
+  const {example,topic,change}=props
   const uid=useId()
   const guide=useRef<HTMLElement>(null)
-  const reading=guideReading(example,topic)
-  const {scenario,question,steps,tools,checks,sources,anchor}=reading
-  const activity=local ? undefined : cubeActivity(area,outcome,method)
-  const chosen=selected?.id===anchor
+  const entry=useSyncExternalStore(watchReadings,()=>readingFor(example))
+  const scenario=typeof entry==='object'?entry:undefined
   function chooseTopic(id:Topic) {
     change({topic:id})
     const question=guide.current?.querySelector('article h4')
@@ -79,13 +80,36 @@ export function FieldGuide({topic,example,method,local,area,outcome,change,selec
     // The tools mount below a full-height cube. Reveal the controls once, after the guide has height.
     guide.current?.parentElement?.scrollIntoView({block:'start'})
   },[])
-  return <section className="field-guide" ref={guide} aria-labelledby={uid} data-field-case={topic} data-example={example}>
+  return <section className="field-guide" ref={guide} aria-labelledby={uid} data-field-case={scenario && topic} data-example={example}>
     <ScenarioPicker example={example} change={change}/>
     <div className="engineering-mobile engineering-label"><label htmlFor={uid+'-topic'}>Engineering topic</label>
       <select id={uid+'-topic'} value={topic} onChange={e=>{const id=e.currentTarget.value;if(isTopic(id))change({topic:id})}}>
         {topicIds.map(id=><option key={id} value={id}>{topicNames[id]}</option>)}
       </select>
     </div>
+    {scenario
+      ? <Reading {...props} scenario={scenario} uid={uid} chooseTopic={chooseTopic}/>
+      : <div className="engineering-intro">
+          <h3 id={uid}>{scenarios[example].area}</h3>
+          {entry==='failed' || entry==='retry-failed' ? <>
+            <p role="alert">The scenario couldn’t load. Try again or choose another scenario.</p>
+            <button type="button" onClick={()=>loadScenario(example,true)}>Try again</button>
+            {entry==='retry-failed' && <>
+              <p>Reopening this link loads the latest version and clears unfinished edits and the plan in your report.</p>
+              <button type="button" onClick={()=>window.location.reload()}>Reopen view</button>
+            </>}
+          </> : <p role="status">Loading scenario…</p>}
+        </div>}
+  </section>
+}
+
+function Reading({scenario,topic,method,local,area,outcome,selected,select,preview,show,uid,chooseTopic}:
+  Props & {scenario:ScenarioReading;uid:string;chooseTopic:(id:Topic)=>void}) {
+  const reading=guideReading(scenario,topic)
+  const {question,steps,tools,checks,sources,anchor}=reading
+  const activity=local ? undefined : cubeActivity(area,outcome,method)
+  const chosen=selected?.id===anchor
+  return <>
     <div className="engineering-intro">
       <h3 id={uid}>{scenario.question}</h3><p>{scenario.context}</p>
       <div className="engineering-actions">
@@ -124,7 +148,7 @@ export function FieldGuide({topic,example,method,local,area,outcome,change,selec
         </section>
         <details className="field-refs"><summary>Sources for {reading.topic} and {scenario.area}</summary><References items={sources}/></details>
         <div className="engineering-report">
-          <button type="button" onClick={()=>select(chosen?null:engineeringPlan(example,topic))}>
+          <button type="button" onClick={()=>select(chosen?null:engineeringPlan(reading))}>
             {chosen?'Remove plan from report':selected?'Replace plan in report':'Add plan to report'}
           </button>
           <p role="status">{selected?'In Cost and funding → Scenario summary · '+selected.title:'The report keeps your chosen plan for this visit.'}</p>
@@ -132,5 +156,5 @@ export function FieldGuide({topic,example,method,local,area,outcome,change,selec
         <a href={'./learn.html#'+anchor} target="_blank" rel="noopener noreferrer">Read this topic on the learning page</a>
       </article>
     </div>
-  </section>
+  </>
 }

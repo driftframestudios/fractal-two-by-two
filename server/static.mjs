@@ -13,7 +13,7 @@ const media = {
   '.woff2': 'font/woff2'
 }
 const rootFiles = new Set(['index.html', 'learn.html', 'robots.txt', 'llms.txt', 'adjustable-2x2-preview.png', 'bundle-manifest.json'])
-const bundled = /^assets\/[A-Za-z0-9_-]+\.(?:css|js|png|svg|txt|woff2)$/
+const bundled = /^assets\/[A-Za-z0-9_-]+\.(?:css|js|json|png|svg|txt|woff2)$/
 
 function scriptPolicy(home) {
   const hashes = [...home.matchAll(/<script>([\s\S]*?)<\/script>/g)]
@@ -35,6 +35,8 @@ export async function staticSite(root, release) {
   try {home = await readFile(new URL('index.html',root),'utf8')}
   catch (error) {throw new Error('Run npm run build before npm start.',{cause:error})}
   const policy = scriptPolicy(home)
+  // The host can compress the HTML. A weak validator works across those encodings.
+  const homeTag = '"' + createHash('sha256').update(home).digest('base64url') + '"'
   // Only the explicit check loads the local timer. Ordinary visits keep the same HTML and script policy.
   let measured
   async function phonePage() {
@@ -59,14 +61,18 @@ export async function staticSite(root, release) {
       const body = file === 'index.html' ? check?.body ?? home :
         file === 'release.json' ? JSON.stringify(release) :
         await readFile(new URL(file,root))
-      const immutable = bundled.test(file) && /-[\w-]{8}\.[^.]+$/.test(file)
-      response.writeHead(200,{
+      const immutable = bundled.test(file) && /-[\w-]{8,}\.[^.]+$/.test(file)
+      const revalidate = file === 'index.html' && !check
+      const unchanged = revalidate && request.headers['if-none-match']?.split(',').some(value =>
+        value.trim() === '*' || value.trim().replace(/^W\//, '') === homeTag)
+      response.writeHead(unchanged ? 304 : 200,{
+        ...(revalidate && {ETag:'W/' + homeTag}),
         'Content-Type': media[extname(file)],
         'Cache-Control': check ? 'no-store' : immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
         'Content-Security-Policy': check?.policy ?? policy,
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'X-Content-Type-Options': 'nosniff'
-      }).end(request.method === 'HEAD' ? undefined : body)
+      }).end(unchanged || request.method === 'HEAD' ? undefined : body)
     } catch (error) {
       response.writeHead(error.code === 'ENOENT' ? 404 : 500).end()
     }

@@ -172,7 +172,9 @@ function admit(raw: Record<string, unknown>, opts: StoreOptions): Result<Scenari
   s.area = f.area
   if (f.area === 'use') s.comparison = f.pair
   putFrame(s,f)
-  s.paths[f.area] = trail.value.length ? trail.value : s.paths[f.area] ?? canonicalPath(s,f.area)
+  // Keep an absent root path absent. A view-only Back compares the serialized decision.
+  const route = trail.value.length ? trail.value : s.paths[f.area] ?? canonicalPath(s,f.area)
+  if (route.length) s.paths[f.area] = route
   if (raw.assumptions !== undefined) {
     const a = raw.assumptions
     if (!isRecord(a) || !isRecord(a.rateCard) || a.rateCard.id !== rateCard.id || a.rateCard.version !== rateCard.version) return bad('assumptions.rateCard','These assumptions use an unavailable rate card.',f.area)

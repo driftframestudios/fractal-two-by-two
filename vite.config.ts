@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {defineConfig} from 'vite'
+import {guideAssets} from './src/field/guide-assets'
 
 const repo = fileURLToPath(new URL('.', import.meta.url))
 const study = resolve(repo, 'study')
@@ -35,7 +36,7 @@ export default defineConfig(({command}) => ({
       }
     }
   },
-  plugins: [{
+  plugins: [guideAssets(), {
     name: 'production-cube',
     transform(source, id) {
       if (id === resolve(study, 'scene.mjs')) {
@@ -70,6 +71,12 @@ export default defineConfig(({command}) => ({
         if (!chunk) throw new Error('Missing production entry for ' + name)
         return '/' + chunk.fileName
       }
+      // Keep Vite’s cascade and hashed font URLs. The first choice can paint without a stylesheet round trip.
+      if (bundle) html = html.replace(/<link rel="stylesheet" crossorigin href="\/(assets\/[^"]+\.css)">/g, (_, path) => {
+        const css = bundle[path]
+        if (css?.type !== 'asset') throw new Error('Missing opening styles for ' + path)
+        return '<style>' + Buffer.from(css.source).toString('utf8') + '</style>'
+      })
       return html.replace('<main id="decision-stage">',
         `<main id="decision-stage" data-guide-module="${entry('guide')}" data-tool-module="${entry('tools')}">`)
     }
