@@ -124,6 +124,7 @@ for (const [file, page] of Object.entries(site.pages)) {
   if (!footer.test(output)) throw new Error('Restore the footer in ' + file)
   const credits = [site.creator,site.collaboration,site.copyright].map(line=>'<span>' + attr(line) + '</span>')
   if (file === 'index.html') credits.push('<a href="learn.html">' + attr(words.learn) + '</a>')
+  credits.push('<a href="' + attr(site.docs.url) + '">' + attr(site.docs.label) + '</a>')
   const links = site.portfolio.map(([name,url])=>'<a href="' + attr(url) + '">' + attr(name) + '</a>')
   credits.push('<nav aria-label="Related sites">' + links.join(' ') + '</nav>')
   output = output.replace(footer,()=>'<footer id="credit">' + credits.join(' ') + '</footer>')
@@ -163,4 +164,5 @@ for (const [file, page] of Object.entries(site.pages)) {
 }
 await writeFile(new URL('../study/llms.txt',import.meta.url),
   '# ' + site.title + '\n\n> ' + site.description + '\n\n- [Explore a decision](' + site.origin +
-  ')\n- [Engineering guide, decision matrix and glossary](' + asset(site.pages['learn.html'].path) + ')\n')
+  ')\n- [Engineering guide, decision matrix and glossary](' + asset(site.pages['learn.html'].path) +
+  ')\n- [' + site.docs.label + '](' + site.docs.url + ')\n')

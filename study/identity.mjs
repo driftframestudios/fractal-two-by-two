@@ -7,6 +7,7 @@ export const site = {
   creator:'Created by Vikrant Varun Kudesia',
   collaboration:'Developed with Codex',
   copyright:'© 2026 ' + studio,
+  docs:{label:'Developer docs & glossary',url:'https://driftframestudios.org/'},
   portfolio:[
     ['vik.guru','https://vik.guru/'],['kindlight.systems','https://kindlight.systems/'],
     ['schemas.radiantnull.com','https://schemas.radiantnull.com/'],['GitHub','https://github.com/driftframestudios']

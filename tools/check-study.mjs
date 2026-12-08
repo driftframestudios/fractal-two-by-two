@@ -15,7 +15,7 @@ try {
   await page.goto(url.href)
   await page.locator('.rig [data-square=review]').waitFor()
   const footer = page.getByRole('contentinfo')
-  await footer.getByRole('link',{name:'Learning and developer notes'}).waitFor()
+  await footer.getByRole('link',{name:'How to read the cube'}).waitFor()
   await page.getByRole('heading',{level:1,name:await page.title(),exact:true}).waitFor()
   const click = selector => page.locator(selector + ':visible').click()
   const command = name => click('[data-do=' + name + ']')

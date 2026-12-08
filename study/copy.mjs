@@ -181,7 +181,7 @@ export const words = {
   rows: 'Swap rows', cols: 'Swap columns', view: 'Appearance',
   modes: { dark: 'Dark', light: 'Light', contrast: 'High contrast' },
   guideBody: 'Choose a square to open its activity cube. Turn a row for the method, example tool and check. Turn a column for evidence and an owner. Four turns bring the same side back. Choose an activity to keep its explanation in view. Select a different tile to change the reading. Choose See implementation and checks to open the final panel. Each tile changes the reading in place. Back returns to your activity. In Showcase, swipe to turn the cube or use Controls.',
-  learn: 'Learning and developer notes',
+  learn: 'How to read the cube',
   work: 'Human work', sample: 'Checking AI replies', apply: 'Apply', cancel: 'Cancel',
   rack:'Time and cost to check AI replies', previousControl:'Previous control', nextControl:'Next control',
   rateStep:n => '$' + n + ' steps', paceStep:n => n === 1 ? '1 at a time' : 'Steps of ' + n,
