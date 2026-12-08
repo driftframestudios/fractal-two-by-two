@@ -54,7 +54,7 @@ Each skill below links to its instructions. You can follow the steps yourself or
 
 [Evidence-Bearing Test Design](../.agents/skills/evidence-bearing-test-design/SKILL.md) starts with a realistic mistake and an answer you can work out independently. A calculation can look plausible even if it charges twice for time away from a task.
 
-> Use $evidence-bearing-test-design to check the estimate for 12,000 receipts at 30 checks per paid hour. Explain how the test would catch a second adjustment for breaks.
+> Use $evidence-bearing-test-design to check the [Release payment estimate](freight.md#compare-two-policies). A reviewer checks every one of the 12,000 monthly receipts at a pace of 30 checks per paid hour. Explain how the test would catch a second adjustment for breaks.
 
 The expected monthly workload is 400 paid hours. The observed pace already includes breaks.
 

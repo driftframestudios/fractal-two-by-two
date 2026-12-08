@@ -6,6 +6,8 @@ on:
       - '.agents/skills/**'
       - 'docs/**'
       - 'study/icon.svg'
+      - 'study/icon-48.png'
+      - 'study/apple-touch-icon.png'
       - 'study/fonts/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

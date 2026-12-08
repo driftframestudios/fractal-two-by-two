@@ -20,6 +20,8 @@ Open [the preview](http://127.0.0.1:4080/). Follow a receipt into the developer 
 
 For new screenshots, run the built app with the bundled example and a clean browser profile. Capture the decision that the caption describes. The current images use a 1280 × 910 viewport at 1.5× pixel density. Encode the capture as WebP with metadata removed, inspect the result and update the [asset list](site/build.mjs). Verify the visible policy and amounts against the example before publication.
 
+When you share a page, its title and summary travel with a [1200 × 630 PNG](images/separated-cube.png). The image shows the opening cube after **Separate**, alongside the words **Developer docs & glossary**. Check the preview, SVG and PNG favicons and Apple touch icon from both the home page and a nested article. Use the published image URL to check the file a social platform can fetch.
+
 ## Release the reviewed revision
 
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) publishes the root of the **docs** branch at [driftframestudios.org](https://driftframestudios.org/). The [Documentation workflow](../.github/workflows/pages.yml) checks the sources on pull requests. The repository owner manages the domain in Settings → Pages.
