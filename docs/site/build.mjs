@@ -36,7 +36,7 @@ for (const [group, entries] of Object.entries(groups)) {
 }
 
 const assets = new Map([
-  ['docs/site/style.css','style.css'], ['docs/site/appearance.js','appearance.js'], ['study/icon.svg','icon.svg'],
+  ['docs/site/style.css','style.css'], ['docs/site/reading.js','reading.js'], ['study/icon.svg','icon.svg'],
   ['docs/performance/performance.v1.json','performance.v1.json'],
 ])
 for (const name of ['bricolage','newsreader']) {
@@ -110,7 +110,7 @@ function page(a) {
 <meta property="og:url" content="${canonical}"><meta property="og:type" content="article">
 <meta property="og:image" content="${new URL('workspace.webp',base).href}">
 <link rel="icon" href="${prefix}icon.svg"><link rel="describedby" type="text/plain" href="${prefix}llms.txt">
-<link rel="stylesheet" href="${prefix}style.css"><script src="${prefix}appearance.js"></script>
+<link rel="stylesheet" href="${prefix}style.css"><script src="${prefix}reading.js"></script>
 </head><body><a class="skip" href="#article">Skip to article</a>
 <header><a class="brand" href="${prefix}"><img width="40" height="40" src="${prefix}icon.svg" alt=""><span>Adjustable 2×2<small>Driftframe Studios</small></span></a>
 <div role="group" aria-label="Appearance" hidden><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="contrast">High contrast</button></div>

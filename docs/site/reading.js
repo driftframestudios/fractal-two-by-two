@@ -22,3 +22,12 @@ document.addEventListener('DOMContentLoaded', () => {
     try { localStorage.setItem('docs-appearance',mode) } catch {}
   })
 })
+
+// WebKit can focus a scroll region and still leave the comparison columns off screen.
+document.addEventListener('keydown', event => {
+  if (!event.target.matches('.scroll') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const box = event.target
+  if (box.scrollWidth <= box.clientWidth || !['ArrowLeft','ArrowRight'].includes(event.key)) return
+  event.preventDefault()
+  box.scrollLeft += (event.key === 'ArrowRight' ? 1 : -1) * Math.round(box.clientWidth / 2)
+})
