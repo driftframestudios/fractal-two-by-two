@@ -258,6 +258,9 @@
 #decision-stage.browsing:not(.presenting) .thread { display:none }
 #decision-stage.presenting .directory, #decision-stage.tour-layout .directory { order:1 }
 @container (min-width:906px) {
+  /* A tall reading can grow below the workspace without pushing the cube out from under the pointer. */
+  #decision-stage:not(.presenting,.tour-layout,.browsing,.in-focus)[data-projection=cube] .world,
+  #first-matrix .world { align-self:start }
   #decision-stage.browsing:not(.presenting) .slice-tools { display:none }
   #decision-stage.browsing:not(.presenting) .scene-book { display:grid;grid-template-columns:minmax(0,1fr) min(30cqi,360px);align-items:start }
   #decision-stage.browsing:not(.presenting) .directory { order:1; border-inline-start:1px solid var(--line); padding-top:0 }
@@ -287,9 +290,11 @@
   #decision-stage:not(.tour-layout) .mast .topic { display:none }
 }
 @container (560px < width <= 905px) and (width >= 150svh) {
+  #first-matrix .field,
   #decision-stage:not(.presenting,.tour-layout)[data-projection=cube] :is(.field,.space:not(:has(.method-panel))) {
     --size:clamp(238px,60svh,300px);
   }
+  #first-matrix .map,
   #decision-stage:not(.presenting,.tour-layout)[data-projection=cube] .map { --depth:1.29 }
   #decision-stage:not(.presenting,.tour-layout) .solid:not(.method-panel) .sticker { --face-pad:var(--s8) }
   #decision-stage:not(.presenting,.tour-layout) .solid:not(.method-panel) .sticker:not(.wide-word) strong { font-size:clamp(.96rem,calc(var(--size)*.064),1.2rem) }

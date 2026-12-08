@@ -1,10 +1,11 @@
 // Run from the repository root after changing the site record. Crawlers receive complete HTML.
 import {readFile, writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {areas,swatches,words} from '../study/copy.mjs'
+import {areas,estimate,swatches,words} from '../study/copy.mjs'
 import {designTokens} from '../study/design.mjs'
 import {project} from '../study/matrix.mjs'
 import {symbolIcon} from '../study/face-symbols.mjs'
+import {tours} from '../study/guide-words.mjs'
 import {methods, methodText} from '../study/methods.mjs'
 import {site} from '../study/identity.mjs'
 import {isOffsite} from '../study/offsite.mjs'
@@ -18,36 +19,71 @@ const {x,y,cells} = project(areas.use)
 const outcomeText = cell => attr(areas.use.choices[cell.id][1])
 const choiceNote = cell => `<section id="choice-${cell.id}"><h3>${attr(cell.title)}</h3><p>${outcomeText(cell)}</p></section>`
 
-// Native radios keep the example usable while the scene arrives, including with scripts disabled.
+// Project only the visible planes. Native radios stay usable through a slow start or with scripts off.
 function firstMatrix() {
-  const choices = cells.map(cell => {
-    const tone = swatches[Object.keys(areas.use.choices).indexOf(cell.id)]
-    return `<label class="${tone}">
-          <input type="radio" name="first-choice" value="${cell.id}" aria-describedby="hint-${cell.id}"${cell.id==='review'?' checked':''}>
-          ${symbolIcon('outcome-'+cell.id,'entry-symbol')}<strong>${attr(cell.title)}</strong>
-        </label>`
-  })
+  const paint = (area, cell) => swatches[Object.keys(area.choices).indexOf(cell.id)]
+  const cost = words.perMonth(estimate({rate:100, pace:20, monthly:10000}).total)
+  const front = cell => {
+    const review = cell.id === 'review'
+    return `<div class="plane front exterior active">
+                    <label class="sticker tile ${paint(areas.use,cell)}${cell.title.length>15?' long':''}">
+                      <input type="radio" name="first-choice" value="${cell.id}" aria-label="${attr(cell.title)}" aria-describedby="conditions-${cell.id} hint-${cell.id}"${review?' checked':''}>
+                      ${symbolIcon('outcome-'+cell.id,'piece-symbol')}
+                      <span class="face-title"><strong>${attr(cell.title)}</strong></span><span class="amount">${review?cost:''}</span>
+                    </label>
+                  </div>`
+  }
+  const side = (dir,area,index,caption) => {
+    const tone = paint(area,project(area).cells[index])
+    return `<div class="plane ${dir} exterior ${tone}" aria-hidden="true">${caption?`<span class="edge-word">${attr(area.short)}</span>`:''}</div>`
+  }
+  // Keep the resting camera, piece centres and paint order in step with mountSolid.
+  const pieces = [1,-1].flatMap(z => cells.map((cell,i) => {
+    const u = i%2 ? 1 : -1, v = i<2 ? -1 : 1
+    const planes = [
+      z===1 && front(cell),
+      u===1 && side('right',areas.model,(v+1)+(1-z)/2,v===-1 && z===1),
+      v===-1 && side('top',areas.eval,(z+1)+(u+1)/2,u===1 && z===1)
+    ].filter(Boolean)
+    if (!planes.length) return ''
+    const position = [u,v,z].map(value=>`calc(var(--size) * ${value/4})`).join(',')
+    return `<div class="cubie${z===1?' fore':''}" style="z-index:${4+2*z+u+(1-v)/2}">
+                <div class="block" style="--offset:translate3d(${position})">
+                  ${planes.join('\n                  ')}
+                </div>
+              </div>`
+  })).filter(Boolean)
   const answers = cells.map(cell =>
     `<div data-reading="${cell.id}">
-          <h3>${attr(cell.title)}</h3>
-          <p id="hint-${cell.id}"><span class="visually">${attr(cell.conditions)}. </span>${outcomeText(cell)}</p>${cell.id==='review'?'\n          <p>Checking 10,000 replies at 20 per paid hour takes about 500 hours a month.</p>':''}
-          <a href="learn.html#choice-${cell.id}">Compare all four choices</a>
-        </div>`)
-  const axis = a => `<strong>${attr(a.label)}</strong><span>${attr(a.endpoints[0][1])}</span><span>${attr(a.endpoints[1][1])}</span>`
+            <small>${attr(words.select)}</small>
+            <h3>${attr(cell.title)}</h3>
+            <div class="conditions" id="conditions-${cell.id}">${attr(cell.conditions)}</div>
+            <p id="hint-${cell.id}">${outcomeText(cell)}</p>${cell.id==='review'?'\n            <p>Checking 10,000 replies at 20 per paid hour takes about 500 hours a month.</p>':''}
+            <a href="learn.html#choice-${cell.id}">Compare all four choices</a>
+          </div>`)
+  const axis = (name,a) => `<div class="entry-axis" data-do="${name}"><i class="direction">${name==='rows'?'Rows · ↓':'Columns · →'}</i><strong>${attr(a.label)}</strong><span class="first">${attr(a.endpoints[0][1])}</span><span>${attr(a.endpoints[1][1])}</span></div>`
   return `<!-- Initial matrix -->
     <section id="first-matrix" aria-labelledby="first-question">
-      <div class="entry-intro">
-        <p>${attr(areas.use.label)}</p>
-        <h2 id="first-question">${attr(areas.use.prompt)}</h2>
-      </div>
-      <div class="entry-grid" role="radiogroup" aria-labelledby="first-question">
-        <div class="entry-columns">${axis(x)}</div>
-        <div class="entry-rows">${axis(y)}</div>
-        ${choices.join('\n        ')}
-      </div>
-      <div class="entry-notes">
-        ${answers.join('\n        ')}
-        <button type="button" data-retry hidden>Try the 3D view again</button>
+      <div class="navigator"><strong>${attr(areas.use.short)}</strong></div>
+      <div class="field">
+        <div class="mast">
+          <div class="topic">${attr(areas.use.label)}</div>
+          <h2 id="first-question">${attr(areas.use.prompt)}</h2>
+        </div>
+        <div class="world">
+          <div class="grips">Choose a square</div>
+          <div class="map">
+            <div class="orbit" aria-hidden="true"></div>
+            <div class="rig solid entry-grid" role="radiogroup" aria-labelledby="first-question">
+              ${pieces.join('\n              ')}
+            </div>
+            <div class="rails">${axis('rows',y)}${axis('cols',x)}</div>
+          </div>
+        </div>
+        <aside class="entry-notes">
+          ${answers.join('\n          ')}
+          <button type="button" data-retry hidden>Try the 3D view again</button>
+        </aside>
       </div>
     </section>
     <!-- End initial matrix -->`
@@ -100,6 +136,9 @@ for (const [file, page] of Object.entries(site.pages)) {
       .replace(/<!-- Initial matrix -->[\s\S]*?<!-- End initial matrix -->/,firstMatrix)
   }
   if (file === 'learn.html') {
+    const questions = tours.map(t=>'<a href="./?view=guide&amp;question='+encodeURIComponent(t.id)+'">'+attr(t.question)+'</a>')
+    output = output.replace(/<!-- Guide links -->[\s\S]*?<!-- End guide links -->/,
+      ()=>['<!-- Guide links -->',...questions,'<!-- End guide links -->'].join('\n      '))
     output = output.replace(/<!-- Choice notes -->[\s\S]*?<!-- End choice notes -->/,
       ()=>['<!-- Choice notes -->','<h2>How do the choices differ?</h2>',...cells.map(choiceNote),'<!-- End choice notes -->'].join('\n    '))
     const readings = /<!-- Method readings -->[\s\S]*?<!-- End method readings -->/

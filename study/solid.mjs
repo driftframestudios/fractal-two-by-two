@@ -389,6 +389,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
       return
     }
     if (commit && Math.abs(g.travel) >= g.threshold) {
+      rig.dispatchEvent(new Event('decision-turn',{bubbles:true}))
       const finish = g.orbit ? onOrbit : onTwist
       finish({...g.move,offset:g.angle})
     } else if (!withoutMotion() && !flat()) {

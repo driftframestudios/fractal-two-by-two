@@ -6,7 +6,13 @@
 #decision-stage .guide-heading, #decision-stage .guide-return {
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--s8);
 }
-#decision-stage .invitation { display:grid; gap:var(--s12) }
+#decision-stage :is(.invitation,#guide-topics) { display:grid; gap:var(--s12) }
+#decision-stage :is(.guide-compact,.guide-position) { display:none }
+#decision-stage .guide-transport { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s4) }
+#decision-stage #guide-options, #decision-stage .guide-extra { display:contents }
+#decision-stage .guide-transport :is(.reading-track,.guide-seek,.guide-return) { flex-basis:100% }
+#decision-stage .reading-track { order:1 }
+#decision-stage .guide-return { order:2 }
 #decision-stage .invitation nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s12) }
 #decision-stage .invitation nav button {
   text-align:left; padding:var(--s16); display:flex; gap:var(--s12); justify-content:space-between;
@@ -48,11 +54,45 @@
 #decision-stage.tour-layout.open .drawer-head {padding-block:var(--s4)}
 #decision-stage.tour-layout.open .drawer { padding-top:0 }
 @container (max-width:905px) {
-  #decision-stage .guide-player {grid-template-columns:minmax(0,1fr);gap:var(--s12)}
-  #decision-stage .guide-caption {gap:var(--s4)}
+  #decision-stage .guide-compact { display:inline-block; min-width:var(--hit) }
+  #decision-stage .invitation .guide-actions { gap:var(--s8) }
+  #decision-stage .invitation .guide-actions button { flex:auto; padding-inline:var(--s8) }
+  #decision-stage .invitation [data-guide=own], #decision-stage .invitation:has([data-guide=topics][aria-expanded=false]) #guide-topics { display:none }
+  #decision-stage .guide-player { grid-template-columns:minmax(0,1fr); gap:var(--s8) }
+  #decision-stage .guide-caption { gap:var(--s4) var(--s8); grid-template-columns:minmax(0,1fr) auto; align-items:baseline }
+  #decision-stage .guide-caption small { display:none }
+  #decision-stage .guide-position { display:block; color:var(--link); font:600 .91rem/1.3 var(--display); font-variant-numeric:tabular-nums }
+  #decision-stage .guide-caption p { grid-column:1/-1; line-height:1.33 }
+  #decision-stage .guide-transport { display:grid; gap:var(--s8) }
+  #decision-stage .guide-transport .guide-actions button { flex:auto; min-width:var(--hit) }
+  #decision-stage .guide-transport [data-guide=exit] { flex:0 0 var(--hit); line-height:1; font-size:1.55rem; color:var(--muted) }
+  #decision-stage .guide-transport [data-guide=rejoin] { background:var(--ink); color:var(--stage) }
+  #decision-stage .reading-track { order:0 }
+  #decision-stage .guide-extra { display:flex; gap:var(--s8); flex-wrap:wrap }
+  #decision-stage.guiding:not(.following) .guide-extra [data-guide=take] { display:none }
+  #decision-stage #guide-options { display:block }
+  #decision-stage .guide-transport:has([data-guide=more][aria-expanded=false]) #guide-options { display:none }
+  #decision-stage.guiding .guide-shell:has([data-guide=more][aria-expanded=false]) {
+    position:sticky; top:calc(var(--s4) - var(--caption-height,0px)); padding-block:var(--s8)
+  }
+  #decision-stage.guiding :is(.scene-book,.drawer,.bar,.arrange) :focus {
+    scroll-margin-block-start:calc(var(--guide-controls,var(--s44)) + var(--s24))
+  }
+  #decision-stage.guiding .guide-shell[data-playing] ~ .scene-book .solid:not(.method-panel),
+  #decision-stage.guiding .guide-shell[data-playing] ~ .scene-book .solid:not(.method-panel) :is(.sticker,[data-edge]) {
+    touch-action:pan-y pinch-zoom
+  }
+  #decision-stage.tour-layout.browsing .scene-book { display:flex; flex-direction:column }
+  #decision-stage.tour-layout .directory { width:min(100%,38rem); align-self:center }
+  #decision-stage.tour-layout .field { padding-block-start:0 }
+  #decision-stage.tour-layout :is(.edge-station,.rails,.orbit) { display:none }
+  #decision-stage.tour-layout .map { margin:0; height:calc(var(--size)*var(--depth)); grid-template-rows:1fr }
+  #decision-stage.tour-layout .mast h2 { margin-block:var(--s12) var(--s4); font-size:1.35rem }
+  #decision-stage.tour-layout.following .close-top .return-tools { display:none }
+  #decision-stage.tour-layout .close-top :is(.focus-name small,.focus-name p) { display:none }
+  #decision-stage.tour-layout .parked { padding-top:var(--s8) }
   #decision-stage.tour-layout .field, #decision-stage.tour-layout.browsing .field {grid-template-columns:minmax(0,1fr);--size:min(57cqi,306px)}
   #decision-stage.tour-layout .mast .topic {display:none}
-  #decision-stage.tour-layout .mast h2 {margin-top:var(--s12);font-size:1.4rem}
   #decision-stage.tour-layout.open .field {--size:min(64cqi,244px)}
   #decision-stage.tour-layout .world {padding-block:var(--s8)}
   #decision-stage.tour-layout .close-top { gap:var(--s8) }
@@ -62,12 +102,52 @@
   #decision-stage .invitation nav { grid-template-columns:minmax(0,1fr);gap:var(--s8) }
   #decision-stage .invitation nav button { padding:var(--s12);font-size:1rem }
   #decision-stage .guide-shell { padding-block:var(--s12) }
-  #decision-stage .guide-player { gap:var(--s8) }
   #decision-stage .guide-transport button { padding:var(--s8);font-size:.91rem }
-  #decision-stage .guide-transport .guide-actions { gap:var(--s4) }
   #decision-stage .guide-caption p { font-size:.97rem }
-  #decision-stage.tour-layout.browsing .world .map { grid-template-rows:calc(var(--depth)*var(--size)) auto; gap:var(--s8) }
-  #decision-stage.tour-layout.browsing .field { --size:min(61cqi,260px) }
+  #decision-stage.tour-layout.browsing .field { --size:min(69cqi,33svh,276px) }
+  #decision-stage.tour-layout .field { --size:min(69cqi,276px) }
+  #decision-stage .guide-heading { gap:var(--s4) }
+  #decision-stage.tour-layout:not(.presenting) .scene-book .space:has(.method-panel) {
+    --size:min(83cqi,46svh,360px)
+  }
+  #decision-stage.tour-layout .field .world { padding-block-end:var(--s12) }
+  #decision-stage .guide-heading button { padding-inline:var(--s8) }
+  #decision-stage .guide-heading h2 { font-size:1.13rem }
+  #decision-stage .guide-transport .guide-actions [data-guide=exit] { padding-inline:0; font-size:1.45rem; flex:0 0 var(--hit) }
+}
+/* A phone held sideways has more room for the Guide beside the current decision. */
+@media (min-width:561px) and (max-width:1024px) and (max-height:604px) and (min-aspect-ratio:3/2) {
+  #decision-stage:has(.guide-shell:not([hidden])) { max-width:905px; margin-inline:auto }
+  #decision-stage .invitation:has([data-guide=topics][aria-expanded=false]) {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--s4)
+  }
+  #decision-stage .guide-heading { gap:var(--s8) }
+  #decision-stage.tour-layout {
+    display:grid; grid-template-columns:minmax(min(50%,18rem),41%) minmax(0,1fr);
+    grid-template-rows:auto 1fr; align-items:start
+  }
+  #decision-stage.tour-layout .guide-shell { grid-area:1/1; padding-inline:var(--s8) }
+  #decision-stage.tour-layout .guide-shell:has([data-guide=more]) { position:relative; top:auto }
+  #decision-stage.tour-layout .guide-actions button { padding-inline:var(--s4); font-size:.91rem }
+  #decision-stage.tour-layout .guide-actions [data-guide=exit] { padding-inline:0 }
+  #decision-stage.tour-layout .guide-caption h2 { font-size:1.12rem }
+  #decision-stage.tour-layout.browsing .scene-book { display:contents }
+  #decision-stage.tour-layout .directory { grid-area:2/1; min-width:0; padding-inline:var(--s8) }
+  #decision-stage.tour-layout .area-list button { flex-basis:90% }
+  #decision-stage.tour-layout :is(.closeup,.field) { grid-area:1/2/3/3; min-width:0; padding-inline:var(--s8) }
+  #decision-stage.tour-layout .scene-book .field { --size:min(40cqi,62svh,302px) }
+  #decision-stage.tour-layout .scene-book .mast h2 { margin-block:var(--s8); font-size:1.25rem }
+  #decision-stage.tour-layout .scene-book .world { padding-block:var(--s4) }
+  #decision-stage.tour-layout .scene-book .space { --size:min(39cqi,57svh,302px) }
+  #decision-stage.tour-layout .solid .sticker { --face-pad:var(--s8) }
+  #decision-stage.tour-layout .method-panel { grid-template-columns:47fr 6fr 47fr }
+  #decision-stage.tour-layout .method-panel .sticker { --face-pad:clamp(var(--s4),1.7svh,var(--s8)) }
+  #decision-stage.tour-layout .method-panel .facet-label { font-size:clamp(.75rem,calc(var(--size)*.055),.88rem); letter-spacing:-.02em }
+  #decision-stage.tour-layout:not(.presenting) .scene-book .space:has(.method-panel) { --size:min(45cqi,66svh,310px) }
+  #decision-stage.tour-layout .close-top { gap:var(--s8) }
+  #decision-stage.tour-layout .close-top .focus-name { width:auto; flex-basis:100% }
+  #decision-stage.tour-layout .point-mode button { padding-inline:var(--s8) }
+  #decision-stage.tour-layout .drawer { grid-column:1/-1 }
 }
 @container (max-width:19rem) {
   #decision-stage.tour-layout .world .map, #decision-stage.tour-layout.browsing .world .map { height:auto;grid-template-rows:auto }

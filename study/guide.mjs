@@ -9,6 +9,8 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   const host = root.querySelector('.guide-shell')
   const find = selector => host.querySelector(selector)
   const control = (id,label,style='') => '<button type="button" data-guide="'+id+'" class="'+style+'">'+label+'</button>'
+  const disclosure = (id,label,region) =>
+    '<button type="button" class="guide-compact" data-guide="'+id+'" aria-controls="'+region+'" aria-expanded="false">'+label+'</button>'
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const doc = host.ownerDocument
   const triggers = [...root.querySelectorAll('[data-do=guide]')]
@@ -21,33 +23,51 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
   host.innerHTML = `
     <div class="invitation">
       <div class="guide-heading"><h2>${g.title}</h2>${control('close',g.close)}</div>
-      <p>${g.introduction}</p>
-      <nav aria-label="${g.questions}">${tours.map(t=>control(t.id,t.question)).join('')}</nav>
-      <div class="guide-actions">${control('start',g.start,'primary')}${control('own',g.takeover)}</div>
-      <details><summary>${g.move}</summary><p>${words.guideBody}</p><p>${words.axisHelp}</p></details>
-      <div class="guide-links"><a href="learn.html" target="_blank" rel="noopener">${words.learn}</a>
-        <a href="https://kindlight.systems/practitioner-probes" target="_blank" rel="noopener noreferrer">${words.source}</a></div>
+      <div class="guide-actions">${control('start',g.start,'primary')}${disclosure('topics',g.select,'guide-topics')}${control('own',g.takeover)}</div>
+      <div id="guide-topics">
+        <p>${g.introduction}</p>
+        <nav aria-label="${g.questions}">${tours.map(t=>control(t.id,t.question)).join('')}</nav>
+        <details><summary>${g.move}</summary><p>${words.guideBody}</p><p>${words.axisHelp}</p></details>
+        <div class="guide-links"><a href="learn.html" target="_blank" rel="noopener">${words.learn}</a>
+          <a href="https://kindlight.systems/practitioner-probes" target="_blank" rel="noopener noreferrer">${words.source}</a></div>
+      </div>
     </div>
     <div class="guide-player" hidden>
       <div class="guide-caption" aria-live="polite" aria-atomic="true">
-        <small></small><h2></h2><p></p>
+        <small></small><h2></h2><span class="guide-position"></span><p></p>
       </div>
       <div class="guide-transport">
         <div class="guide-actions">
-          ${control('back',g.back)}${control('play',g.play,'primary')}${control('next',g.forward)}
-          ${control('take',g.continueHere)}${control('questions',g.select)}
+          ${control('back',g.back)}${control('play',g.play,'primary')}
+          ${control('rejoin',g.rejoinShort,'guide-compact')}${control('next',g.forward)}
+          ${disclosure('more',g.options,'guide-options')}
+          <button type="button" class="guide-compact" data-guide="exit" aria-label="${g.exit}">×</button>
         </div>
-        <label class="guide-seek"><span>${g.playhead}</span><output></output>
-          <input type="range" min="1" max="${scenes.length}" step="1" value="1" aria-label="${g.playhead}">
-        </label>
         <div class="reading-track" aria-hidden="true"><i></i></div>
-        <div class="guide-return"><span></span>${control('adopt',g.adopt)}${control('return',g.restore)}</div>
+        <div id="guide-options">
+          <div class="guide-extra">${control('take',g.continueHere)}${control('questions',g.select)}</div>
+          <label class="guide-seek"><span>${g.playhead}</span><output></output>
+            <input type="range" min="1" max="${scenes.length}" step="1" value="1" aria-label="${g.playhead}">
+          </label>
+          <div class="guide-return"><span></span>${control('adopt',g.adopt)}${control('return',g.restore)}</div>
+        </div>
       </div>
     </div>`
   const invitation = find('.invitation'), player = find('.guide-player')
   const scrub = find('input'), caption = find('.guide-caption')
   const command = id=>find('[data-guide="'+id+'"]')
   const resumeButton = command('play')
+  const expanded = id => command(id).getAttribute('aria-expanded')==='true'
+  const expand = (id,value) => command(id).setAttribute('aria-expanded',String(value))
+  // Only the transport row stays at the top once the caption scrolls out of view.
+  const transport = find('.guide-transport')
+  const observe = new ResizeObserver(()=>{
+    if (!transport.offsetWidth) return
+    const fold = transport.getBoundingClientRect().top-host.getBoundingClientRect().top
+    host.style.setProperty('--caption-height',fold+'px')
+    root.style.setProperty('--guide-controls',find('.guide-transport .guide-actions').offsetHeight+'px')
+  })
+  observe.observe(player)
   let origin, source, index=0, serial=0, playing=false, detached=false, complete=false
   let free=false
   let duration=0, remaining=0, started, timer, progress, ready=false
@@ -60,6 +80,8 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     scrub.value=String(index+1)
     scrub.setAttribute('aria-valuetext',progressLabel+' · '+step.title)
     find('output').textContent=progressLabel
+    find('.guide-position').textContent=progressLabel
+    command('rejoin').hidden=!detached
     command('back').disabled=index===0
     command('next').textContent=index===scenes.length-1 ? g.done : g.forward
     command('start').textContent=motion.matches ? g.manual : g.start
@@ -70,6 +92,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     find('.guide-return span').textContent=detached ? g.paused : g.demo
     root.classList.toggle('following',active() && !detached)
     root.classList.toggle('guiding',active())
+    host.toggleAttribute('data-playing',playing)
     root.classList.toggle('tour-layout',active() && !free)
     host.dataset.step=step.id
     for (const trigger of triggers) trigger.setAttribute('aria-expanded',String(!host.hidden))
@@ -93,7 +116,7 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
       if (own!==serial || started==null || !playing || detached) return
       const delay=remaining-(performance.now()-started)
       if(delay>0) {timer=setTimeout(tick,Math.ceil(delay));return}
-      if(index+1<scenes.length) go(index+1,true)
+      if(index+1<scenes.length) go(index+1,{play:true,automatic:true})
       else {stopClock();complete=true;playing=false;render()}
     }
     timer=setTimeout(tick,Math.ceil(remaining))
@@ -103,15 +126,20 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     playing=false
     render()
   }
-  function take(expand=false) {
+  function take(showWorkspace=false) {
     if (!active() || detached) return
     detached=true
-    free=expand
+    free=showWorkspace
     serial++
     pause()
   }
-  async function go(next,play=false) {
-    if (!origin) origin=capture()
+  async function go(next,{play=false,automatic=false,seeking=false}={}) {
+    if (!origin) {
+      if (host.hidden) source=triggers.find(b=>b.offsetWidth)
+      origin=capture()
+    }
+    const priorFocus=doc.activeElement
+    if (!seeking) expand('more',false)
     const own=++serial
     stopClock()
     index=Math.max(0,Math.min(next,scenes.length-1))
@@ -124,14 +152,16 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     host.hidden=false
     find('.reading-track i').style.transform='scaleX(0)'
     render()
-    const priorFocus=host.contains(doc.activeElement) ? doc.activeElement : null
     caption.querySelector('small').textContent=step.tour.question
     caption.querySelector('h2').textContent=step.title
     caption.querySelector('p').textContent=step.caption
     receive(step)
-    const target=priorFocus?.offsetWidth && !priorFocus.disabled ? priorFocus : scrub
-    focus(target)
-    if (host.getBoundingClientRect().top < -2) host.scrollIntoView({block:'start'})
+    const priorAvailable=priorFocus?.isConnected && priorFocus.offsetWidth && !priorFocus.disabled
+    const landing=resumeButton.offsetWidth ? resumeButton : command('next')
+    if (seeking) focus(scrub)
+    else if (priorAvailable && (host.contains(priorFocus) || automatic)) focus(priorFocus)
+    else focus(landing)
+    if (!automatic && !seeking && root.getBoundingClientRect().top < -2) root.scrollIntoView({block:'start'})
     // A late completion belongs to the command that requested that exact scene.
     await new Promise(resolve=>requestAnimationFrame(resolve))
     if(own!==serial) return
@@ -143,15 +173,17 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     ready=true
     runClock()
   }
-  function open() {
+  function open(showQuestions=false) {
     if (host.hidden) source=triggers.find(b=>b.offsetWidth)
+    expand('topics',showQuestions)
+    expand('more',false)
     serial++
     pause()
     player.hidden=true
     invitation.hidden=false
     host.hidden=false
     render()
-    focus(command('areas'))
+    focus(command('areas').offsetWidth ? command('areas') : command('start'))
     if(host.getBoundingClientRect().top<0) host.scrollIntoView({block:'start'})
   }
   function close() {
@@ -174,35 +206,56 @@ export function mountGuide(root, {capture, restore, receive, matches, propose}) 
     const id=event.target.closest('button')?.dataset.guide
     if(!id)return
     if(firstScene(id)>=0) go(firstScene(id))
-    else if(id==='start') go(0,true)
-    else if(id==='questions') open()
+    else if(id==='start') go(0,{play:true})
+    else if(id==='topics') expand(id,!expanded(id))
+    else if(id==='more') {
+      const opening=!expanded(id)
+      if (opening && playing) pause()
+      expand(id,opening)
+      if (host.getBoundingClientRect().top<0) root.scrollIntoView({block:'start'})
+    }
+    else if(id==='questions') open(true)
     else if(id==='adopt' && propose) {const example=capture();close();propose(example)}
-    else if(id==='take') detached ? go(index) : take(true)
+    else if(id==='rejoin' || (id==='take' && detached)) go(index)
+    else if(id==='take') {
+      expand('more',false)
+      take(true)
+      if (command('rejoin').offsetWidth) focus(command('rejoin'))
+    }
     else if(id==='play') {
-      if(complete) go(0,true)
+      if(complete) go(0,{play:true})
       else if(playing) pause()
-      else {playing=true;render();runClock()}
+      else {expand('more',false);playing=true;render();runClock()}
     }
     else if(id==='back') go(index-1)
     else if(id==='next' && index+1<scenes.length) go(index+1)
     else close()
   })
-  scrub.addEventListener('input',()=>go(scrub.valueAsNumber-1))
+  scrub.addEventListener('input',()=>go(scrub.valueAsNumber-1,{seeking:true}))
   function intervene(e) {
     if (host.hidden || host.contains(e.target) || e.target.closest('[data-do=guide]')) return
-    if (e.type==='keydown' && ['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key)) return
+    // A touch can become a page pan or a canceled turn. Wait for a choice, committed turn or edit.
+    if (e.type==='click' && !e.target.closest('button,input,select,summary,a,[data-edge]')) return
     if (active()) take()
     else if (!origin && e.type==='click') {host.hidden=true;render()}
     else if(origin && e.type==='click') {player.hidden=false;invitation.hidden=true;take(true)}
   }
-  for(const type of ['pointerdown','keydown','input','click']) root.addEventListener(type,intervene,true)
+  for(const type of ['decision-turn','input','change','click']) root.addEventListener(type,intervene,true)
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden && playing) pause()})
   window.addEventListener('blur',()=>{if(playing) pause()})
   motion.addEventListener('change',()=>{if(!host.hidden)pause()})
   return {
     open, close, pause, sample:()=>Boolean(origin),
     question:()=>active()?currentStep().tour.id:'',
-    openQuestion(id) {const first=firstScene(id);return first<0?open():go(first,false)},
-    escape() {if (host.hidden) return false;close();return true}
+    openQuestion(id) {const first=firstScene(id);return first<0?open():go(first)},
+    escape() {
+      if (host.hidden) return false
+      const id=active()?'more':'topics'
+      if (expanded(id) && command(id).offsetWidth) {
+        expand(id,false)
+        focus(command(id))
+      } else close()
+      return true
+    }
   }
 }

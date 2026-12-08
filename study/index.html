@@ -62,6 +62,8 @@
     (() => {
       function recoverCube() {
         document.querySelector('.opening-tiles')?.remove()
+        const backup = document.getElementById('entry-backup')
+        if (backup) backup.replaceWith(backup.content)
         const matrix = document.getElementById('first-matrix')
         if (!matrix) return
         // Keep the selected square available if the scene stopped partway through mounting.
@@ -113,53 +115,117 @@
     </header>
     <!-- Initial matrix -->
     <section id="first-matrix" aria-labelledby="first-question">
-      <div class="entry-intro">
-        <p>AI use cases</p>
-        <h2 id="first-question">Who checks the work?</h2>
-      </div>
-      <div class="entry-grid" role="radiogroup" aria-labelledby="first-question">
-        <div class="entry-columns"><strong>Determinism</strong><span>High</span><span>Low</span></div>
-        <div class="entry-rows"><strong>Verification effort</strong><span>High</span><span>Low</span></div>
-        <label class="gold">
-          <input type="radio" name="first-choice" value="audit" aria-describedby="hint-audit">
-          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M17 10A7 7 0 1 1 3 10 7 7 0 1 1 17 10ZM15 15 22 22M7 10 9 12 13 8"/></svg><strong>Audit the rule</strong>
-        </label>
-        <label class="coral">
-          <input type="radio" name="first-choice" value="lead" aria-describedby="hint-lead">
-          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 7A4 4 0 1 1 6 7 4 4 0 1 1 14 7ZM2 21Q2 14 10 14M13 18 16 21 22 14"/></svg><strong>A person decides</strong>
-        </label>
-        <label class="tiffany">
-          <input type="radio" name="first-choice" value="rules" aria-describedby="hint-rules">
-          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H7V9H3ZM17 15H21V19H17ZM3 17H12V7H17M7 7H12M17 4 20 7 17 10"/></svg><strong>Use rules</strong>
-        </label>
-        <label class="cobalt">
-          <input type="radio" name="first-choice" value="review" aria-describedby="hint-review" checked>
-          <svg class="entry-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 7A3 3 0 1 1 3 7 3 3 0 1 1 9 7ZM15 7A3 3 0 1 0 21 7 3 3 0 1 0 15 7ZM2 19V17Q2 13 7 13M22 19V17Q22 13 17 13M8 18 11 21 16 15"/></svg><strong>Review together</strong>
-        </label>
-      </div>
-      <div class="entry-notes">
-        <div data-reading="audit">
-          <h3>Audit the rule</h3>
-          <p id="hint-audit"><span class="visually">Determinism · High / Verification effort · High. </span>The steps are predictable. Keep evidence of each step so a reviewer can investigate a result that is hard to check.</p>
-          <a href="learn.html#choice-audit">Compare all four choices</a>
+      <div class="navigator"><strong>Use cases</strong></div>
+      <div class="field">
+        <div class="mast">
+          <div class="topic">AI use cases</div>
+          <h2 id="first-question">Who checks the work?</h2>
         </div>
-        <div data-reading="lead">
-          <h3>A person decides</h3>
-          <p id="hint-lead"><span class="visually">Determinism · Low / Verification effort · High. </span>Several answers could work, and checking one takes judgment. AI can organize the evidence. A person weighs the tradeoffs and chooses what to do.</p>
-          <a href="learn.html#choice-lead">Compare all four choices</a>
+        <div class="world">
+          <div class="grips">Choose a square</div>
+          <div class="map">
+            <div class="orbit" aria-hidden="true"></div>
+            <div class="rig solid entry-grid" role="radiogroup" aria-labelledby="first-question">
+              <div class="cubie fore" style="z-index:6">
+                <div class="block" style="--offset:translate3d(calc(var(--size) * -0.25),calc(var(--size) * -0.25),calc(var(--size) * 0.25))">
+                  <div class="plane front exterior active">
+                    <label class="sticker tile gold">
+                      <input type="radio" name="first-choice" value="audit" aria-label="Audit the rule" aria-describedby="conditions-audit hint-audit">
+                      <svg class="piece-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M17 10A7 7 0 1 1 3 10 7 7 0 1 1 17 10ZM15 15 22 22M7 10 9 12 13 8"/></svg>
+                      <span class="face-title"><strong>Audit the rule</strong></span><span class="amount"></span>
+                    </label>
+                  </div>
+                  <div class="plane top exterior tiffany" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="cubie fore" style="z-index:8">
+                <div class="block" style="--offset:translate3d(calc(var(--size) * 0.25),calc(var(--size) * -0.25),calc(var(--size) * 0.25))">
+                  <div class="plane front exterior active">
+                    <label class="sticker tile coral long">
+                      <input type="radio" name="first-choice" value="lead" aria-label="A person decides" aria-describedby="conditions-lead hint-lead">
+                      <svg class="piece-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 7A4 4 0 1 1 6 7 4 4 0 1 1 14 7ZM2 21Q2 14 10 14M13 18 16 21 22 14"/></svg>
+                      <span class="face-title"><strong>A person decides</strong></span><span class="amount"></span>
+                    </label>
+                  </div>
+                  <div class="plane right exterior cobalt" aria-hidden="true"><span class="edge-word">Models</span></div>
+                  <div class="plane top exterior gold" aria-hidden="true"><span class="edge-word">Evaluation</span></div>
+                </div>
+              </div>
+              <div class="cubie fore" style="z-index:5">
+                <div class="block" style="--offset:translate3d(calc(var(--size) * -0.25),calc(var(--size) * 0.25),calc(var(--size) * 0.25))">
+                  <div class="plane front exterior active">
+                    <label class="sticker tile tiffany">
+                      <input type="radio" name="first-choice" value="rules" aria-label="Use rules" aria-describedby="conditions-rules hint-rules">
+                      <svg class="piece-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H7V9H3ZM17 15H21V19H17ZM3 17H12V7H17M7 7H12M17 4 20 7 17 10"/></svg>
+                      <span class="face-title"><strong>Use rules</strong></span><span class="amount"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="cubie fore" style="z-index:7">
+                <div class="block" style="--offset:translate3d(calc(var(--size) * 0.25),calc(var(--size) * 0.25),calc(var(--size) * 0.25))">
+                  <div class="plane front exterior active">
+                    <label class="sticker tile cobalt">
+                      <input type="radio" name="first-choice" value="review" aria-label="Review together" aria-describedby="conditions-review hint-review" checked>
+                      <svg class="piece-symbol" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 7A3 3 0 1 1 3 7 3 3 0 1 1 9 7ZM15 7A3 3 0 1 0 21 7 3 3 0 1 0 15 7ZM2 19V17Q2 13 7 13M22 19V17Q22 13 17 13M8 18 11 21 16 15"/></svg>
+                      <span class="face-title"><strong>Review together</strong></span><span class="amount">$50,000 / month</span>
+                    </label>
+                  </div>
+                  <div class="plane right exterior tiffany" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="cubie" style="z-index:2">
+                <div class="block" style="--offset:translate3d(calc(var(--size) * -0.25),calc(var(--size) * -0.25),calc(var(--size) * -0.25))">
+                  <div class="plane top exterior cobalt" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="cubie" style="z-index:4">
+                <div class="block" style="--offset:translate3d(calc(var(--size) * 0.25),calc(var(--size) * -0.25),calc(var(--size) * -0.25))">
+                  <div class="plane right exterior coral" aria-hidden="true"></div>
+                  <div class="plane top exterior coral" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="cubie" style="z-index:3">
+                <div class="block" style="--offset:translate3d(calc(var(--size) * 0.25),calc(var(--size) * 0.25),calc(var(--size) * -0.25))">
+                  <div class="plane right exterior gold" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="rails"><div class="entry-axis" data-do="rows"><i class="direction">Rows · ↓</i><strong>Verification effort</strong><span class="first">High</span><span>Low</span></div><div class="entry-axis" data-do="cols"><i class="direction">Columns · →</i><strong>Determinism</strong><span class="first">High</span><span>Low</span></div></div>
+          </div>
         </div>
-        <div data-reading="rules">
-          <h3>Use rules</h3>
-          <p id="hint-rules"><span class="visually">Determinism · High / Verification effort · Low. </span>The steps are predictable and the result is easy to check. Apply the rule and send exceptions to a person.</p>
-          <a href="learn.html#choice-rules">Compare all four choices</a>
-        </div>
-        <div data-reading="review">
-          <h3>Review together</h3>
-          <p id="hint-review"><span class="visually">Determinism · Low / Verification effort · Low. </span>Several answers could work, and a person can check the details quickly. AI drafts a reply. The reviewer checks it before sending.</p>
-          <p>Checking 10,000 replies at 20 per paid hour takes about 500 hours a month.</p>
-          <a href="learn.html#choice-review">Compare all four choices</a>
-        </div>
-        <button type="button" data-retry hidden>Try the 3D view again</button>
+        <aside class="entry-notes">
+          <div data-reading="audit">
+            <small>Selected</small>
+            <h3>Audit the rule</h3>
+            <div class="conditions" id="conditions-audit">Determinism · High / Verification effort · High</div>
+            <p id="hint-audit">The steps are predictable. Keep evidence of each step so a reviewer can investigate a result that is hard to check.</p>
+            <a href="learn.html#choice-audit">Compare all four choices</a>
+          </div>
+          <div data-reading="lead">
+            <small>Selected</small>
+            <h3>A person decides</h3>
+            <div class="conditions" id="conditions-lead">Determinism · Low / Verification effort · High</div>
+            <p id="hint-lead">Several answers could work, and checking one takes judgment. AI can organize the evidence. A person weighs the tradeoffs and chooses what to do.</p>
+            <a href="learn.html#choice-lead">Compare all four choices</a>
+          </div>
+          <div data-reading="rules">
+            <small>Selected</small>
+            <h3>Use rules</h3>
+            <div class="conditions" id="conditions-rules">Determinism · High / Verification effort · Low</div>
+            <p id="hint-rules">The steps are predictable and the result is easy to check. Apply the rule and send exceptions to a person.</p>
+            <a href="learn.html#choice-rules">Compare all four choices</a>
+          </div>
+          <div data-reading="review">
+            <small>Selected</small>
+            <h3>Review together</h3>
+            <div class="conditions" id="conditions-review">Determinism · Low / Verification effort · Low</div>
+            <p id="hint-review">Several answers could work, and a person can check the details quickly. AI drafts a reply. The reviewer checks it before sending.</p>
+            <p>Checking 10,000 replies at 20 per paid hour takes about 500 hours a month.</p>
+            <a href="learn.html#choice-review">Compare all four choices</a>
+          </div>
+          <button type="button" data-retry hidden>Try the 3D view again</button>
+        </aside>
       </div>
     </section>
     <!-- End initial matrix -->

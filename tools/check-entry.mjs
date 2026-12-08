@@ -103,14 +103,23 @@ export async function checkStaticEntry(browser, url) {
     await scriptsOff.close()
   }
 
-  const recovery = await browser.newPage()
+  const recovery = await browser.newPage({viewport:{width:390,height:844}})
+  const position = locator => locator.evaluate(element => {
+    const {left,top,width,height} = element.getBoundingClientRect()
+    return [left+scrollX,top+scrollY,width,height]
+  })
   try {
     await recovery.route('**/assets/index-*.js',route => route.abort(),{times:1})
     await recovery.goto(new URL('?view=workspace&utm_source=signature',url).href)
-    await recovery.getByRole('radio',{name:'Audit the rule'}).check()
+    const choice = recovery.getByRole('radio',{name:'Audit the rule'})
+    await choice.check()
+    const opening = await position(choice)
     await recovery.getByText(/Keep evidence of each step/).waitFor()
     await recovery.getByRole('button',{name:'Try the 3D view again'}).click()
-    await recovery.locator('[data-square=audit][aria-pressed=true]').waitFor()
+    const square = recovery.locator('[data-square=audit][aria-pressed=true]')
+    await square.waitFor()
+    const settled = await position(square)
+    assert.ok(settled.every((value,i)=>Math.abs(value-opening[i])<1), 'Keep the chosen square in place when 3D controls arrive')
     await recovery.waitForURL(address => address.hash.startsWith('#scenario='))
   } finally {
     await recovery.close()
