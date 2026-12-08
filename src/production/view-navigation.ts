@@ -1,3 +1,4 @@
+import {loadScenario} from '../field/scenario'
 import {guideExample} from '../../study/field-location.mjs'
 import type {decisionScene} from '../../study/scene.mjs'
 import type {Session} from './session'
@@ -8,7 +9,9 @@ const toolFor={rules:'decision',engineering:'field',cost:'investment'} as const
 const routeTool=(r:ViewRoute)=>r.setup?'setup':r.view==='rules'||r.view==='engineering'||r.view==='cost'?toolFor[r.view]:null
 export function initialTool(url:URL) {
   const {route}=readView(url)
-  return !route.demo && routeTool(route)
+  const id=!route.demo && routeTool(route)
+  if(id==='field' && route.example)loadScenario(route.example)
+  return id
 }
 export interface ToolHost {
   prepare(id:string):void
@@ -71,8 +74,9 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
         const here=location()
         try{win.history.replaceState(win.history.state,'',viewAddress(here,route,here.hash).href)}catch {/* The decision remains available. */}
       }
-      displayView(route)
       const nextTool=routeTool(route)
+      if(nextTool==='field' && route.example)loadScenario(route.example)
+      displayView(route)
       if(nextTool!==previousTool || (nextTool && opener)){
         toolOpener=nextTool?(opener??buttonFor(nextTool,route)):undefined
         tools.reveal(nextTool,toolOpener)

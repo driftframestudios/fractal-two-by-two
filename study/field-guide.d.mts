@@ -13,7 +13,3 @@ export function guideReading(example:Example,topic:Topic):{
   scenario:ScenarioReading;topic:string;question:string;steps:Item[];tools:string;checks:Item[];sources:Resource[];anchor:string
 }
 export function engineeringPlan(example:Example,topic:Topic):EngineeringPlan
-export function cubeActivity(area:string,outcome?:string,method?:string):{
-  task:string;term:string;context:string;method:{name:string;fit:string;alternative:string;proof:string}
-  technology:{name:string;source:string;url:string}
-}|undefined
