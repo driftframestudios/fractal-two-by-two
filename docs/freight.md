@@ -24,7 +24,7 @@ The team already funds some of the checking time. **Cost and funding** values al
 
 ## Read the evidence on the cube
 
-Return to **Combine records**, open **Compare records** and select **Evidence**. The dispatcher has the original scan and the manifest. **Check** identifies the fields that must agree. **See implementation and checks** opens a shallow panel at the end of that path. **Back** returns to the activity.
+Choose **1 · Combine records** above the cube to return to the first decision. Select the **Combine records** square on the cube, open **Compare records** and choose **Evidence**. The dispatcher has the original scan and the manifest. **Check** identifies the fields that must agree. **See implementation and checks** opens a shallow panel at the end of that path. **Back** returns to the activity.
 
 On a phone, swipe a piece to turn a row or column. Swipe beside the cube to scroll. The buttons under **Turn a slice** do the same turns. The arrows beside **All areas** change questions. **Read the matrix** presents the options as a table.
 
