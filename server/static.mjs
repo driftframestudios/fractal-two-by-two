@@ -35,6 +35,14 @@ export async function staticSite(root, release) {
   try {home = await readFile(new URL('index.html',root),'utf8')}
   catch (error) {throw new Error('Run npm run build before npm start.',{cause:error})}
   const policy = scriptPolicy(home)
+  // Only the explicit check loads the local timer. Ordinary visits keep the same HTML and script policy.
+  let measured
+  async function phonePage() {
+    const fragment = await readFile(new URL('./phone-check.html',import.meta.url),'utf8')
+    const build = /^[0-9a-f]{40,64}$/.test(release.revision) ? release.revision.slice(0,12) : 'local'
+    const body = home.replace('</footer>',()=>fragment.replace('BUILD_ID',build)+'</footer>')
+    return {body,policy:scriptPolicy(body)}
+  }
   return async (pathname,request,response) => {
     if (!['GET','HEAD'].includes(request.method)) {
       response.writeHead(405,{Allow:'GET, HEAD'}).end()
@@ -47,14 +55,15 @@ export async function staticSite(root, release) {
       return
     }
     try {
-      const body = file === 'index.html' ? home :
+      const check = request.url==='/?check=phone' ? (measured ??= await phonePage()) : undefined
+      const body = file === 'index.html' ? check?.body ?? home :
         file === 'release.json' ? JSON.stringify(release) :
         await readFile(new URL(file,root))
       const immutable = bundled.test(file) && /-[\w-]{8}\.[^.]+$/.test(file)
       response.writeHead(200,{
         'Content-Type': media[extname(file)],
-        'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
-        'Content-Security-Policy': policy,
+        'Cache-Control': check ? 'no-store' : immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+        'Content-Security-Policy': check?.policy ?? policy,
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'X-Content-Type-Options': 'nosniff'
       }).end(request.method === 'HEAD' ? undefined : body)

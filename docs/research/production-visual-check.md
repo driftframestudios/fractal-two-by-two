@@ -1,6 +1,6 @@
 # Production cube and control review
 
-On December 7, 2026, Chrome 148.0.7778.98 exercised the production build at 1440 × 980 and in Pixel 7 emulation at 320 × 740 CSS pixels. The cold-load check used 390 × 844. Measurements below come from the local build, browser hit tests and actual keyboard, mouse or emulated touch input. There was no participant study or physical phone test.
+On December 7, 2026, Chrome 148.0.7778.98 exercised the production build at 1440 × 980 and in Pixel 7 emulation at 320 × 740 CSS pixels. The cold-load check used 390 × 844. The initial review used a local build, browser hit tests and keyboard, mouse or emulated touch input. The phone check below separates the hosted measurements from a visitor’s observations.
 
 ## Choice and pin · #6 and #27
 
@@ -21,6 +21,29 @@ A zero pace field displayed “Enter a review pace above zero.” A draft of 16 
 | Appearance and technical lab selects | The revised controls reserved 44 px at the end and 44 px in height. The appearance caret sat 20 px inside the end. Forced colors restored the native indicator. The selected tile retained its check mark and the focused tile its 3 px outline. |
 
 ## Renderer and cold load · #23
+
+### Phone check
+
+Keep the CSS cube and the square view. Both layouts lost the same part of the decision after a scroll. Framing the resting destination before animation restored it. A different 3D engine would still need that page behavior.
+
+On the hosted v0.4.0 build, a phone user found the layout clear and the movement a little slow. We [shortened button turns](cube-motion.md) while keeping direct touch as it was. The physical phone’s cold timing and first recognized choice remain open.
+
+1. Close earlier private tabs. In a new private session, open [Phone check](https://driftframestudios.com/?check=phone) in the foreground on the Node release containing this check. Note the first choice you can read and try.
+2. From **AI use cases**, advance to **Models** and return. Try a row or column dimension and cancel the change. Start to turn a piece and ease it back. Notice whether the original choice stays put.
+3. Open **Explore Models**, choose **Group batches**, then **Explore Delivery**. Go back twice. Try the route in **Square view**. Note any hidden label or point where you lose your place.
+4. Open **Phone check** in the footer and press **Copy results**. Include the phone model, browser, network and observations. The report stays in this tab. The address bar returns to the ordinary view, so use the original check link for another run.
+
+The [optional check](../../server/phone-check.html) samples the first frame where **Review together** fits and its center accepts a hit in the opening matrix or cube. When available, [first contentful paint](https://www.w3.org/TR/paint-timing/) sets a lower bound. A person reports actual recognition. The transfer estimate sums completed same-origin [navigation and resource transfers](https://www.w3.org/TR/resource-timing/#dom-performanceresourcetiming-transfersize) through the cube observation. Cached entries can report zero. The first control delay runs from the trusted [event timestamp](https://dom.spec.whatwg.org/#dom-event-timestamp) to the input handler. It excludes rendering and later interactions. A backgrounded tab or an unavailable value calls for another foreground run.
+
+### Hosted baseline and return journey
+
+Three cold visits to v0.4.0 used Chrome 148 at 390 × 844 with cache disabled, 4× CPU slowdown, 80 ms latency, 4 Mbps down and 1 Mbps up. First contentful paint and the first hit-tested choice bounded by that paint took about 660–760 ms. The cube target was ready in 1.05–1.12 s. Chrome reported about 167–168 kB transferred by then. Pointer dispatch took 7–13 ms. Each tap opened the requested activity by the second animation frame after the click, 59–63 ms later. These are emulated observations for this build and network profile.
+
+**Explore Delivery** left the top row 88 px above the viewport in Chrome. The center of the focused **Split the work** tile was out of reach. Back restored **Group batches** with its question still above the screen. WebKit at 320 × 740 and the reduced-motion square view reproduced the fault. After the fix, the area controls, question and choices stayed visible through both returns in Chrome and WebKit. The focused tile accepted a center hit. Keyboard navigation and reduced motion retained the same choices.
+
+At rest the opening cube target measured about 134 × 138 CSS pixels in Chrome and 115 × 118 in WebKit. The square targets measured 137 × 137 and 117 × 117 respectively. Changing the dimensions and returning to the original axes worked in both layouts. Canceling a touch turn in Chrome and pressing Escape during a WebKit drag preserved the prior choice.
+
+### Initial local comparison
 
 The same **Review together** label and both Low conditions remained selectable in each view. The observed target sizes are projected bounding boxes in CSS pixels.
 

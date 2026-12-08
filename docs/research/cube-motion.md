@@ -12,7 +12,7 @@ A visitor should be able to follow **Review together** into **Check a reply**, s
 | Choose another reading | The explanation updates immediately. On wide screens a line draws from the new piece to its text. Resizing only repositions the line. |
 | Open Human work | The rack controls rise in sequence. Focus and input remain available during the transition. |
 
-In a phone-sized Chrome capture the previous button movement covered about 81° in its first 100 ms. The [new button motion](../../study/solid.mjs) covers about 10° at that point, then reaches about 60° at 340 ms before settling at 760 ms. Those values describe this design. Direct manipulation, desktop turns and scenario playback keep their existing timing. A second tap takes over from the latest accepted face.
+The first button animation covered about 81° in 100 ms, which made it hard to follow a row. A phone user then found the 760 ms revision slow. The [current turn](../../study/solid.mjs) takes 600 ms. In 390 px Chrome and WebKit captures, the outgoing row, column and whole face traveled about 14° by 100 ms and 57° by 260 ms. The camera returns as the pieces start to rebound. A second tap takes over from the latest accepted face. Swipes, desktop turns, reduced motion and scenario playback keep their existing behavior.
 
 The [plane transforms](../../study/solid.css) apply the camera, slice and local offset together. Software-rendered WebKit exposed inside faces with nested rotations. Holding a frame during the turn lets us check the labels and the silhouettes in Chrome and WebKit. The [phone journey](../../tools/check-study.mjs) checks a departing label during travel and its replacement at rest.
 

@@ -244,6 +244,22 @@ try {
   assert.equal(await phone.locator('.focus-name h2').innerText(),'Audit the rule')
   await phone.locator('.parked [data-sibling=review]').tap()
   await phone.locator('[data-return]').tap()
+  // Return from a reading below the fold with the question and the full choice back in view.
+  await phone.locator('aside [data-do=child]').tap()
+  await phone.locator('.rig [data-square=group]').tap()
+  await phone.locator('.point-card [data-inside]').tap()
+  const faceInView=()=>phone.evaluate(()=>{
+    const focused=document.activeElement,box=focused.getBoundingClientRect()
+    return document.querySelector('.navigator').getBoundingClientRect().top>=-1 &&
+      [...document.querySelectorAll('.rig [data-square]')].every(tile=>{
+        const r=tile.getBoundingClientRect()
+        return r.top>=0 && r.bottom<=innerHeight
+      }) && focused.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
+  })
+  assert.ok(await faceInView(),'Delivery opens with the area navigation and focused choice in reach')
+  await phone.locator('aside [data-do=parent]').tap()
+  assert.ok(await faceInView() && await phone.locator('.rig [data-square=group]:focus').isVisible(),'Back returns to the visible Group batches choice')
+  await phone.locator('aside [data-do=parent]').tap()
   assert.equal(await guide.getAttribute('aria-expanded'),'false')
   assert.equal(guideRequested,false,'The opening face can appear before the Guide is requested')
   await guide.tap()

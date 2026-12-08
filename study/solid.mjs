@@ -14,6 +14,8 @@ const signs = [-1,1]
 const spaces = [1,-1].flatMap(z=>signs.flatMap(y=>signs.map(x=>[x,y,z])))
 const positionOf = ([x,y,z]) => (z === 1 ? 0 : 4) + (y === 1 ? 2 : 0) + (x === 1 ? 1 : 0)
 const includesPiece = (pos,axis,band) => !band || pos[axis === 'x' ? 0 : 1] === band
+// Finish the camera move as the tapped slice reaches its short rebound.
+const tapTurn = {duration:600, rebound:.82}
 const withoutMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function quarterTurn([x,y,z], axis, sign) {
@@ -223,7 +225,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     const sideIndex = move.half || axis === 'diagonal' ? 2 :
       axis === 'y' ? (move.sign > 0 ? 1 : 3) : (move.sign > 0 ? 4 : 5)
     const pose = angle => buttonTurn ? {'--turn-angle':angle+'deg'} : {transform:rotation(axis,angle)}
-    const timing = buttonTurn ? {duration:760} :
+    const timing = buttonTurn ? {duration:tapTurn.duration} :
       {duration:move.half ? 590 : 490, easing:'cubic-bezier(.18,.73,.23,1)'}
     if (buttonTurn && move.band) p.el.dataset.turning = move.band
     if (old) {
@@ -246,7 +248,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
     // shows the movement under the finger and keeps its quick release.
     animations.push(p.el.animate([
       {...pose((move.offset || 0)-deg),easing:buttonTurn ? 'cubic-bezier(.3,.06,.58,.96)' : 'linear'},
-      {...pose(move.sign*3.3),offset:buttonTurn ? .82 : .76,easing:buttonTurn ? 'ease-in-out' : 'linear'},
+      {...pose(move.sign*3.3),offset:buttonTurn ? tapTurn.rebound : .76,easing:buttonTurn ? 'ease-in-out' : 'linear'},
       pose(0)
     ],timing))
   }
@@ -288,7 +290,7 @@ export function mountSolid(rig, controls, {onTwist, onReset, onSettle, onEdge, o
           {'--turn-zoom':scale,offset:.31},
           {'--turn-zoom':scale,offset:.52,easing:'ease-in-out'},
           {'--turn-zoom':1}
-        ],{duration:620}))
+        ],{duration:tapTurn.duration * tapTurn.rebound}))
       }
       for (const [piece,{old,spin}] of carried) roll(piece,spin,old,buttonTurn,animations)
     } else if (motion && !withoutMotion()) {

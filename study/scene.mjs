@@ -63,6 +63,18 @@ const activeTile = () => get('.rig .tile[aria-pressed=true]') || get('.rig .tile
 function focusChoice() {
   const target = activeTile()
   target.focus({preventScroll:true})
+  // Frame the resting face before its pieces animate out from the previous choice.
+  const nav = get('.navigator')
+  if (nav.offsetWidth) {
+    const height = window.visualViewport?.height ?? innerHeight
+    const bottom = Math.max(...all('.rig [data-square]').map(tile=>tile.getBoundingClientRect().bottom))
+    for (const anchor of [nav,get('#decision-question'),get('.map')]) {
+      const top = anchor.getBoundingClientRect().top
+      if (bottom - top > height) continue
+      if (top < 0 || bottom > height) anchor.scrollIntoView({block:'start'})
+      return
+    }
+  }
   target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 const selectedInfo = () => matrix().cells.find(c => c.id === (inspecting ?? selection()))
@@ -683,9 +695,9 @@ function perform(key) {
       const command = key === 'parent' ? {type:'return'} : {type:'visit',outcome:selection()}
       browse(destination,side,true)
       accept(command)
+      focusChoice()
       mainCube.burst(transition.origin,key==='parent')
       transition.play?.()
-      focusChoice()
     }
   }
   if (key === 'present' || key === 'exit') {
