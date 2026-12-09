@@ -1,3 +1,4 @@
+import {costCopy,inputMessage,rejectedChange} from './recovery.ts'
 import {acceptRack,initialInvestment,initialWork,decodeInvestment} from './contract.mjs'
 import {project,projectSnapshot} from './projection.ts'
 import {lenses} from './funding.mjs'
@@ -56,7 +57,7 @@ export function createInvestmentStore(options={}) {
     const prior=accepted()
     if(!commands.length && same([prior.work,prior.investment],[next.work,next.investment])) return false
     const result=decision.commit([...commands,{type:'financials',work:next.work,investment:next.investment}],label)
-    if(result?.ok===false)throw new Error(result.error?.message??'The decision could not accept this change.')
+    if(result?.ok===false)throw rejectedChange(result.error)
     undoTarget=decision.getSnapshot()
     return true
   }
@@ -77,7 +78,7 @@ export function createInvestmentStore(options={}) {
       try {
         const next=acceptRack(cur,{...cur.work,...changes})
         if(write(next,'Apply Human work'))notice='Review assumptions applied.'
-      } catch(error){notice=error.message}
+      } catch(error){notice=inputMessage(error,costCopy.update)}
       publish()
     },
     setLens(id){if(Object.hasOwn(lenses,id)){viewLens=id;publish()}},
@@ -87,12 +88,12 @@ export function createInvestmentStore(options={}) {
       if(id===current.investment.lens)return false
       viewLens=null
       try {write({work:current.work,investment:{...current.investment,lens:id}},'Use interpretive lens')}
-      catch(error){viewLens=id;notice=error.message;publish();return false}
+      catch(error){viewLens=id;notice=inputMessage(error,costCopy.update);publish();return false}
       notice=pending?'Lens saved. Compare the pending preview with the latest revision.':'Lens saved in the accepted scenario.'
       publish();return true
     },
     setPersona(value){options.onPersonaChange?.(value);api.setContext({persona:value})},
-    edit(path,value,{raw,error,label='Edit scenario assumptions'}={}) {
+    edit(path,value,{raw,error,label=costCopy.label}={}) {
       if(!pending)begin('custom',label)
       if(raw!==undefined)pending.raw[path]=raw
       else delete pending.raw[path]
@@ -101,16 +102,16 @@ export function createInvestmentStore(options={}) {
         const saved=new Map(pending.ops)
         delete pending.errors[path];pending.ops.set(path,value)
         try {candidate(pending.base,pending.id,[...pending.ops])}
-        catch {pending.ops=saved;pending.errors[path]='This value produces a workload outside the supported range. Enter a smaller value or leave it open.'}
+        catch (cause) {pending.ops=saved;pending.errors[path]=inputMessage(cause,costCopy.edit)}
       }
       notice='';publish()
     },
-    editMany(entries,label='Edit scenario assumptions') {
+    editMany(entries,label=costCopy.label) {
       if(!pending)begin('custom',label)
       const saved=new Map(pending.ops)
       for(const [path,v] of entries){pending.ops.set(path,v);delete pending.raw[path];delete pending.errors[path]}
       try {candidate(pending.base,pending.id,[...pending.ops])}
-      catch {pending.ops=saved;pending.errors[entries[0][0]]='These values produce a workload outside the supported range.'}
+      catch (cause) {pending.ops=saved;pending.errors[entries[0][0]]=inputMessage(cause,costCopy.edit)}
       notice='';publish()
     },
     stage(id) {
@@ -134,7 +135,7 @@ export function createInvestmentStore(options={}) {
       const held=pending
       pending=null
       let changed
-      try {changed=write(p,p.label,p.target?.commands??[])} catch(error) {pending=held;notice=error.message;publish();return false}
+      try {changed=write(p,p.label,p.target?.commands??[])} catch(error) {pending=held;notice=inputMessage(error,costCopy.apply);publish();return false}
       if(p.full)viewLens=null
       notice=changed?'Changes applied to the scenario.':'The accepted assumptions are unchanged.'
       publish();return true

@@ -1,3 +1,4 @@
+import {inputMessage} from '../investment/recovery.ts'
 import {setupBudget} from '../investment/setup-budget.mjs'
 import {isSetup,matchesSetup,setupTurns} from './setup.ts'
 import {admitRule, mapRule, ruleForFrame} from './rules.ts'
@@ -5,7 +6,7 @@ import {admitScenarioRules} from './rule-commands.ts'
 import {catalog, cellFor, projectFrame} from './catalog.ts'
 import {boundedValue, parseBoundedJson, MAX_FILE} from './bounds.ts'
 import {canonicalPath, firstScenario, frameAt, pathAt, readWork} from './reducer.ts'
-import {defaultWork, failure, isRecord, MAX_PATH, success, type Frame, type JsonValue, type Layout, type Result, type Scenario, type Step, type Work} from './types.ts'
+import {defaultWork, failure, isRecord, MAX_PATH, success, type Frame, type Recovery, type JsonValue, type Layout, type Result, type Scenario, type Step, type Work} from './types.ts'
 
 export interface InvestmentCodec {
   initial(): unknown; decode(value: unknown): unknown
@@ -22,7 +23,7 @@ export const jsonEqual = (a: unknown,b: unknown) => JSON.stringify(a) === JSON.s
 export function acceptInvestment(raw: unknown, opts: StoreOptions, area: string): Result<JsonValue> {
   if (!opts.investment) return failure('investment',area,'investment','The investment reader is unavailable.','Keep this decision open and try again when the workbench is ready.')
   try {return success(boundedValue(opts.investment.decode(boundedValue(raw))))}
-  catch (e) {return failure('investment',area,'investment', e instanceof Error ? e.message : 'An investment field is invalid.', 'Correct the assumptions or open the last accepted decision.')}
+  catch (e) {return failure('investment',area,'investment', inputMessage(e,'We couldn’t read the cost assumptions.'), 'Correct the assumptions or open the last accepted decision.')}
 }
 export function acceptFinancials(rawWork: unknown, rawInvestment: unknown, opts: StoreOptions, area: string): Result<{work: Work; investment: JsonValue}> {
   const work=readWork(rawWork,area)
@@ -30,7 +31,7 @@ export function acceptFinancials(rawWork: unknown, rawInvestment: unknown, opts:
   const investment=acceptInvestment(rawInvestment,opts,area)
   if (!investment.ok) return investment
   try {opts.investment?.validatePair?.(work.value,investment.value)}
-  catch(e) {return failure('investment',area,'investment',e instanceof Error ? e.message : 'The rack and financial assumptions disagree.','Correct the review assumptions and apply the complete decision again.')}
+  catch(e) {return failure('investment',area,'investment',inputMessage(e,'We couldn’t verify the workload and cost assumptions.'),'Correct the review assumptions and apply the complete decision again.')}
   return success({work:work.value,investment:investment.value})
 }
 export function fromRack(s:Scenario, raw:unknown, opts: StoreOptions): Result<{work:Work;investment:JsonValue}> {
@@ -39,7 +40,7 @@ export function fromRack(s:Scenario, raw:unknown, opts: StoreOptions): Result<{w
   try {
     const merged=opts.investment!.acceptRack!({work:s.work,investment:s.investment},w.value)
     return acceptFinancials(merged.work,merged.investment,opts,s.area)
-  } catch(e) {return failure('investment',s.area,'investment',e instanceof Error ? e.message : 'The work assumptions are invalid.','Correct the review inputs and apply the change again.')}
+  } catch(e) {return failure('investment',s.area,'investment',inputMessage(e,'We couldn’t update the work assumptions.'),'Correct the review inputs and apply the change again.')}
 }
 export function initialWithOptions(opts: StoreOptions): Scenario {
   const s = firstScenario()
@@ -203,7 +204,10 @@ export function readScenario(text: string, opts: StoreOptions = {}): Admission {
   if (raw.catalog === catalog.version) return admit(raw,opts)
   // Re-admit each recoverable part; never substitute an outcome for an obsolete ID.
   if ((raw.catalog as number) > catalog.version) return failure('version','use','catalog','This decision needs a newer catalog reader.','Keep your decision or open the link in the newer application.')
-  const reasons: string[] = []
+  const findings = new Map<string,Recovery>()
+  function record(issue:Recovery) {
+    findings.set(JSON.stringify([issue.code,issue.area,issue.field]),issue)
+  }
   const candidate = {...raw}; delete candidate.memory
   let face=unpackFrame(candidate.face)
   if (!face.ok && isRecord(candidate.face)) {
@@ -211,7 +215,7 @@ export function readScenario(text: string, opts: StoreOptions = {}): Admission {
     // Work out which current conditions survive independently of the incoming route.
     for (const field of ['pair','order','choice']) {
       if (face.ok || face.error.field !== field) continue
-      reasons.push(face.error.message)
+      record(face.error)
       if (field==='pair' && typeof keep.area==='string' && catalog.areas.has(keep.area)) {
         keep.pair=catalog.areas.get(keep.area)!.primary; delete keep.order; delete keep.choice; delete keep.at
       } else if (field==='order') {delete keep.order}
@@ -221,21 +225,27 @@ export function readScenario(text: string, opts: StoreOptions = {}): Admission {
   }
   if (face.ok) {
     const route=unpackPath(candidate.trail,face.value.area)
-    if (!route.ok) {reasons.push(route.error.message);delete candidate.trail}
+    if (!route.ok) {record(route.error);delete candidate.trail}
   }
   let r=admit(candidate,opts)
   if (!r.ok && candidate.assumptions!==undefined && (r.error.field.startsWith('assumptions') || ['work','investment'].includes(r.error.code))) {
-    reasons.push(r.error.message);delete candidate.assumptions;r=admit(candidate,opts)
+    record(r.error);delete candidate.assumptions;r=admit(candidate,opts)
   }
-  if (!r.ok && r.error.field==='role') {reasons.push(r.error.message);delete candidate.role;r=admit(candidate,opts)}
+  if (!r.ok && r.error.field==='role') {record(r.error);delete candidate.role;r=admit(candidate,opts)}
   if (!r.ok && r.error.code==='rule' && isRecord(candidate.rules)) {
     const keep={...candidate.rules}
     for (const id of Object.keys(keep)) {
       if (r.ok || (r.error.field!=='rules.'+id && !r.error.field.startsWith('rules.'+id+'.'))) continue
-      reasons.push(r.error.message);delete keep[id];candidate.rules=keep;r=admit(candidate,opts)
+      record(r.error);delete keep[id];candidate.rules=keep;r=admit(candidate,opts)
     }
   }
-  if (!r.ok && !reasons.includes(r.error.message)) reasons.push(r.error.message)
+  if (!r.ok) record(r.error)
+  const reasons = Array.from(findings.values(),issue=>{
+    if (!issue.field.startsWith('rules.')) return issue.message
+    const pair = issue.field.split('.')[1]
+    const question = catalog.pairs.get(pair)?.prompt ?? 'Unavailable rule'
+    return question+' · '+issue.message
+  })
   const message='This link uses an earlier catalog. '+(reasons.join(' ') || 'Review the saved choice and its conditions before opening it.')
   return {...failure('version',r.ok ? r.value.area : 'use','catalog',message,'Open the recoverable decision or start again.'),...(r.ok ? {recoverable:r.value} : {})}
 }
