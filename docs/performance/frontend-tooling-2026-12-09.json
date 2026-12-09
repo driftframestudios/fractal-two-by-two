@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-09",
+  "baseline": "294d658",
+  "node": "22.23.5",
+  "npm": "10.9.9",
+  "platform": "arm64 macOS 26.7.3",
+  "versions": {
+    "current": {
+      "vite": "6.4.6",
+      "rollup": "4.70.0"
+    },
+    "tailwind": {
+      "vite": "6.4.6",
+      "tailwind": "4.3.5"
+    },
+    "rolldown": {
+      "vite": "8.4.2",
+      "rolldown": "1.4.0"
+    }
+  },
+  "browser": {
+    "files": {
+      "current": {
+        "opening": 19374,
+        "fieldCss": 1783,
+        "guide": "assets/guide-D-ivRgzi.js",
+        "tools": "assets/tools-D4xNAq_r.js"
+      },
+      "tailwind": {
+        "opening": 19371,
+        "fieldCss": 1946,
+        "guide": "assets/guide-D-ivRgzi.js",
+        "tools": "assets/tools-BRMiV7BY.js"
+      },
+      "extracted": {
+        "opening": 21143,
+        "fieldCss": 1885,
+        "guide": "assets/guide-CgZ3KFO7.js",
+        "tools": "assets/tools-D_mYffyl.js"
+      }
+    },
+    "measurements": {
+      "vite6": {
+        "usable": [1155, 1157, 1174, 1139, 1144, 1153, 1159],
+        "readingStart": [787, 791, 810, 773, 780, 801, 778],
+        "panelStart": [788, 792, 812, 774, 781, 802, 779]
+      },
+      "vite6Tailwind": {
+        "usable": [1166, 1190, 1153, 1147, 1161, 1154, 1144],
+        "readingStart": [780, 785, 786, 783, 788, 774, 774],
+        "panelStart": [780, 786, 787, 784, 789, 775, 774]
+      },
+      "vite8Zip": {
+        "usable": [1195, 1215, 1211, 1186, 1197, 1216, 1192],
+        "readingStart": [776, 799, 788, 779, 788, 794, 786],
+        "panelStart": [776, 800, 789, 780, 789, 794, 787]
+      }
+    },
+    "chrome": "148.0.7778.98",
+    "initialScenarioAsset": "/assets/guide-service-5f2df0a860dfd6d1.json"
+  },
+  "toolTimingsMs": {
+    "current": {
+      "ready": [123, 95, 96, 94, 95, 96, 93],
+      "html": [156, 126, 126, 126, 126, 126, 125],
+      "entry": [162, 127, 128, 128, 127, 128, 126],
+      "build": [786, 745, 734, 740, 740, 719, 716]
+    },
+    "rolldown": {
+      "ready": [157, 115, 117, 119, 118, 119, 114],
+      "html": [184, 141, 145, 148, 145, 145, 139],
+      "entry": [193, 149, 153, 155, 153, 154, 146],
+      "build": [366, 349, 350, 348, 354, 352, 326]
+    }
+  },
+  "picker": {
+    "current-phone": {
+      "width": 356,
+      "scroll": 356,
+      "focus": "solid",
+      "offset": "3px",
+      "border": "1px",
+      "borderColor": "rgb(138, 244, 228)",
+      "gap": "8px",
+      "label": "Manufacturing quality"
+    },
+    "current-wide": {
+      "width": 377,
+      "scroll": 377,
+      "focus": "solid",
+      "offset": "3px",
+      "border": "1px",
+      "borderColor": "rgb(138, 244, 228)",
+      "gap": "8px",
+      "label": "Manufacturing quality"
+    },
+    "current-forced": {
+      "width": 375,
+      "scroll": 375,
+      "focus": "solid",
+      "offset": "3px",
+      "border": "2px",
+      "borderColor": "rgba(5, 0, 73, 0.8)",
+      "gap": "8px",
+      "label": "Manufacturing quality"
+    },
+    "tailwind-phone": {
+      "width": 356,
+      "scroll": 356,
+      "focus": "solid",
+      "offset": "3px",
+      "border": "1px",
+      "borderColor": "rgb(138, 244, 228)",
+      "gap": "8px",
+      "label": "Manufacturing quality"
+    },
+    "tailwind-wide": {
+      "width": 377,
+      "scroll": 377,
+      "focus": "solid",
+      "offset": "3px",
+      "border": "1px",
+      "borderColor": "rgb(138, 244, 228)",
+      "gap": "8px",
+      "label": "Manufacturing quality"
+    },
+    "tailwind-forced": {
+      "width": 375,
+      "scroll": 375,
+      "focus": "solid",
+      "offset": "3px",
+      "border": "2px",
+      "borderColor": "rgba(5, 0, 73, 0.8)",
+      "gap": "8px",
+      "label": "Manufacturing quality"
+    }
+  }
+}

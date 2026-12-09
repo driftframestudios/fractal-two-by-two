@@ -1,6 +1,6 @@
 # Adjustable 2×2 performance record
 
-[Download the samples and budgets](performance.v1.json).
+[Download the samples and budgets](performance.v1.json). See the [Tailwind and Vite comparison](../decisions/frontend-tooling.md) for the December 9 tooling trial.
 
 ## What changed on the live site in v0.5.4
 
