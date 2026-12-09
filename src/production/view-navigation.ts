@@ -5,6 +5,13 @@ import type {Session} from './session'
 import {baseView,choiceReading,guideQuestions,readView,readingView,returnView,viewAddress,type ViewRoute} from './view-url.ts'
 import {currentView,displayView,onViewRequest,requestView} from './view-state.ts'
 
+const routeCopy={
+  method:'This method is unavailable for the accepted choice. Open its Engineering guide to explore related topics.',
+  choice:'This close-up is unavailable for the accepted choice. Choose a square and one of its activities.',
+  history:'The browser kept the previous address. Open Rules and sharing to save your decision.',
+  share:'The browser kept the original address. Use Rules and sharing to send the decision.',
+} as const
+
 const toolFor={rules:'decision',engineering:'field',cost:'investment'} as const
 const routeTool=(r:ViewRoute)=>r.setup?'setup':r.view==='rules'||r.view==='engineering'||r.view==='cost'?toolFor[r.view]:null
 export function initialTool(url:URL) {
@@ -45,7 +52,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
         const actual=scene.engineeringReading(route.method)
         if(!actual) {
           route=baseView(route);rewrite=true
-          note('This method is unavailable for the accepted choice. Open its Engineering guide to explore related topics.')
+          note(routeCopy.method)
         } else if(!route.topic || !route.example) {
           const topic=route.topic??actual.topic, {area,outcomeId}=scene.describe()
           route={...route,topic,example:route.example??guideExample(topic,area,outcomeId,route.method)};rewrite=true
@@ -68,7 +75,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
       }
       if(!show(route)) {
         route=baseView(route);show(route);rewrite=true
-        note('This close-up is unavailable for the accepted choice. Choose a square and one of its activities.')
+        note(routeCopy.choice)
       }
       if(rewrite) {
         const here=location()
@@ -105,7 +112,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
       if (route.demo && opener && !replace) state.adjustableDemo=true
       else delete state.adjustableDemo
       win.history[replace?'replaceState':'pushState'](state,'',url.href)
-    } catch {note('The browser kept the previous address. Open Rules and sharing to save your decision.')}
+    } catch {note(routeCopy.history)}
     apply(route,opener)
   }
   const choiceRoute=(shown:ReturnType<typeof scene.visibleView>):ViewRoute=>({view:'choice',projection:shown.projection,...(shown.presenting?{stage:'showcase' as const}:{}),...shown.choice})
@@ -116,7 +123,7 @@ export function mountViewNavigation(root:HTMLElement,scene:typeof decisionScene,
     note(notice)
     if(clean.href!==here.href){
       try{win.history.replaceState(win.history.state,'',clean.href)}
-      catch {note('The browser kept the original address. Use Rules and sharing to send the decision.')}
+      catch {note(routeCopy.share)}
     }
     if (initial && !notice && !clean.search && !entryHash.startsWith('#scenario=')) {
       const opening=scene.visibleView()

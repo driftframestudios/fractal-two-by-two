@@ -1,3 +1,4 @@
+import {diagnose,requestDeadline} from '../production/recovery.ts'
 import type {Example} from '../../study/field-location.mjs'
 import type {ScenarioReading} from '../../study/field-guide.mjs'
 import {decodeReading} from './reading-contract.ts'
@@ -7,6 +8,7 @@ export const scenarios=__GUIDE_MENU__
 
 type Cause = {code:'http';status:number} | {code:'timeout'|'network'|'json'|'reading'}
 function failed(cause:Cause, retry:boolean) {
+  diagnose('scenario',cause.code,cause.code==='http'?cause.status:undefined)
   const action = cause.code==='reading' || cause.code==='json' || (cause.code==='http' && cause.status===404)
     ? 'choose' : 'retry'
   return {state:'failed',cause,action,retry} as const
@@ -24,7 +26,7 @@ export function watchReadings(fn:()=>void){
 async function requestReading(id:Example,retry:boolean):Promise<Entry> {
   let raw:unknown
   try {
-    const response=await fetch(scenarios[id].url,{cache:retry?'reload':'default',signal:AbortSignal.timeout(12000)})
+    const response=await fetch(scenarios[id].url,{cache:retry?'reload':'default',signal:AbortSignal.timeout(requestDeadline)})
     if(!response.ok)return failed({code:'http',status:response.status},retry)
     raw=await response.json()
   } catch (error) {

@@ -156,3 +156,10 @@ button[aria-expanded=true]::before { transform:rotate(135deg); vertical-align:.2
     &:active { scale:.965; transition-duration:65ms }
   }
 }
+
+#production-tools [aria-labelledby="hosted-workspace-heading"] {
+  overflow-wrap:anywhere;
+  & button { min-block-size:var(--s44); max-inline-size:100%; white-space:normal; margin-block:var(--s4) }
+  & [role="alert"] { border-inline-start:var(--s4) solid currentColor; padding-inline-start:var(--s12) }
+}
+#production-tools :is(button,summary,select,[tabindex="-1"]) { scroll-margin-block:var(--s16) }

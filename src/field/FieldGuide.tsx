@@ -1,3 +1,4 @@
+import {actions} from '../production/recovery.ts'
 import {useEffect,useId,useRef,useSyncExternalStore} from 'react'
 import type {DecisionReading} from '../../study/engineering/reading-library.mjs'
 import type {EngineeringPlan,Resource,ScenarioReading} from '../../study/field-guide.mjs'
@@ -107,11 +108,11 @@ export function FieldGuide(props:Props) {
           <h3 id={uid} tabIndex={-1}>{scenarios[example].area}</h3>
           {entry?.state==='failed' ? <>
             <p role="alert">{readingCopy[entry.action]}</p>
-            <button type="button" onClick={()=>{retrying.current=example;loadScenario(example,true)}}>Try again</button>
+            <button type="button" onClick={()=>{retrying.current=example;loadScenario(example,true)}}>{actions.retry}</button>
             <a className="reading-fallback" href={`/learn.html#field-${example}-${topic}`} target="_blank" rel="noopener noreferrer">Open learning page</a>
             {entry.retry && <>
               <p>{readingCopy.reopen}</p>
-              <button type="button" onClick={()=>window.location.reload()}>Reopen view</button>
+              <button type="button" onClick={()=>window.location.reload()}>{actions.reopen}</button>
             </>}
           </> : <p role="status">{readingCopy.loading}</p>}
         </div>}
