@@ -30,7 +30,8 @@
 .field-guide :is(dd,p) {margin-top:var(--s4)}
 .field-guide .engineering-cards,.field-guide .engineering-layout nav {display:none}
 .engineering-label {margin-top:var(--s12);font-size:.9rem;font-weight:630}
-.engineering-label select {width:100%;min-width:0;padding:var(--s8) var(--s12);border-radius:var(--s8);border:1px solid var(--line);font:inherit;color:var(--ink);background-color:var(--panel)}
+.reading-fallback {display:inline-block;margin:var(--s12);color:var(--link)}
+.engineering-label select {width:100%;min-width:0;padding:var(--s8) var(--s32) var(--s8) var(--s12);border-radius:var(--s8);border:1px solid var(--line);font:inherit;color:var(--ink);background-color:var(--panel)}
 .engineering-label option {color:CanvasText;background:Canvas}
 .engineering-mobile {display:grid;gap:var(--s4)}
 .engineering-chooser {display:grid;grid-template-columns:var(--s44) minmax(0,1fr) var(--s44);gap:var(--s8);align-items:start}
