@@ -15,10 +15,11 @@ export interface ViewRoute extends ChoiceReading {
 }
 export const workspace=():ViewRoute=>({view:'workspace',projection:'cube'})
 const inList=<T extends string>(s:unknown,list:readonly T[]):s is T=>typeof s==='string' && list.includes(s as T)
+const unavailableView='This view is unavailable. Workspace is open with your accepted decision.'
 const routeKeys=['view','case','projection','stage','pane','topic','example','setup','demo','method','question','from','activity','level','facet','labels','technical','faces','terms'] as const
 export function readView(url:URL):{route:ViewRoute;notice?:string} {
   const p=url.searchParams
-  const fallback=()=>({route:workspace(),notice:'This view is unavailable. Workspace is open with your accepted decision.'})
+  const fallback=()=>({route:workspace(),notice:unavailableView})
   if(url.search.length>2048 || routeKeys.some(k=>p.getAll(k).length>1))return fallback()
   const legacy=p.get('view')==='lab'
   const view=legacy?'engineering':p.get('view')??'workspace',projection=p.get('projection')??'cube'

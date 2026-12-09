@@ -107,12 +107,16 @@ async function parameters(request, options) {
   return {operationName, variables:{...variables,scenario}}
 }
 
+const storageCodes = new Set(['ER_LOCK_DEADLOCK','ER_LOCK_WAIT_TIMEOUT','ER_CHECK_CONSTRAINT_VIOLATED',
+  'ER_ACCESS_DENIED_ERROR','ER_NO_SUCH_TABLE','ECONNREFUSED','ETIMEDOUT','PROTOCOL_CONNECTION_LOST'])
+
 export function workspaceHttp({origin:pinned, store, scenarioOptions = {}, onDatabaseError = () => {}}) {
   const resolve = operation => async (_parent, args, {workspaceOrigin,token,setCookie}) => {
     let result
     try {result = await store.execute(operation,{origin:workspaceOrigin,token},args)}
     catch (error) {
-      onDatabaseError(typeof error.code === 'string' ? error.code : 'WORKSPACE_ERROR')
+      try {onDatabaseError(storageCodes.has(error?.code) ? error.code : 'WORKSPACE_ERROR')}
+      catch { /* Storage recovery also works with logging disabled. */ }
       return {kind:'unavailable'}
     }
     if (result.token) setCookie(result.token,'Expires=' + new Date(result.expiresAt).toUTCString())

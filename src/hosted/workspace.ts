@@ -1,3 +1,4 @@
+import {diagnose,requestDeadline} from '../production/recovery.ts'
 import {isRecord} from '../decision/types.ts'
 
 export interface Save {
@@ -54,14 +55,22 @@ export async function workspace(operationName:Operation, variables?:Save):Promis
     const response = await fetch('/api/workspace',{
       method:'POST', credentials:'same-origin',
       headers:{'Content-Type':'application/json','X-Adjustable-Workspace':'1'},
-      body:JSON.stringify({operationName,variables}), signal:AbortSignal.timeout(12000)
+      body:JSON.stringify({operationName,variables}), signal:AbortSignal.timeout(requestDeadline)
     })
     if (operationName === 'Save' && response.status === 422) {
       const body:unknown = await response.json()
       if (isRecord(body) && Array.isArray(body.errors) && body.errors[0]?.message === 'INVALID_SCENARIO') return {kind:'invalid'}
     }
-    return response.ok ? decode(operationName,await response.json(),variables) : unavailable
-  } catch {
+    if (!response.ok) {
+      diagnose(operationName,'http',response.status)
+      return unavailable
+    }
+    const result=decode(operationName,await response.json(),variables)
+    if (result.kind==='unavailable') diagnose(operationName,'response')
+    return result
+  } catch (error) {
+    const timeout=error instanceof DOMException && error.name==='TimeoutError'
+    diagnose(operationName,timeout?'timeout':error instanceof SyntaxError?'json':'network')
     return unavailable
   }
 }

@@ -113,6 +113,8 @@ try {
   // Keep the guide module unavailable through module preloading and the subsequent import.
   await retryTab.context().route(labAsset,route=>available ? route.continue() :
     route.fulfill({status:503,contentType:'text/javascript',headers:{'Cache-Control':'no-store'},body:''}))
+  // A failed stylesheet can still expose a sheet object. Retry must restore its rules.
+  await retryTab.route(/\/assets\/FieldPanel-[\w-]+\.css$/,route=>route.abort())
   const offline=retryTab.waitForResponse(r=>labAsset(new URL(r.url())) && r.status()===503)
   await retryTab.goto(new URL('?view=lab&case=access',address).href)
   await offline
@@ -120,7 +122,10 @@ try {
   await again.waitFor()
   available=true
   await again.click()
-  await retryTab.locator('[data-field-case=access]').waitFor()
+  const recovered=retryTab.locator('[data-field-case=access]')
+  await recovered.waitFor()
+  assert.ok(await recovered.locator('.engineering-cards [aria-pressed=true]').isVisible())
+  assert.ok(await recovered.locator('.engineering-chooser').isHidden(),'Desktop retry restores one scenario picker.')
   assert.equal(new URL(retryTab.url()).search,'?view=engineering&topic=access&example=procurement')
   await retryTab.locator('#production-tools > section > button').click()
   await retryTab.locator('.lab-tools [data-tool=field]').click()

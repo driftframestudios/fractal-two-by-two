@@ -53,9 +53,15 @@ For a review copy, select **Actions → Decision cube → Run workflow** on the 
 
 Vite serves `study/index.html` at `/` and bundles the same scene that runs under `/study/`. The root holds the initial question, reading link and footprint while the interactive scene starts. Keep those routes available when updating the entry or generated pages.
 
-Register a React tool in [tools.tsx](../src/production/tools.tsx) with an ID, a label and a loader returning a default component. Trigger it from the live scene with `new CustomEvent('decision-tool', {bubbles: true, detail: {id, opener: button}})`. Dispatch from the scene or one of its controls. The shell loads React on the first request and the registration loads that tool. Start independent code and data requests together inside the tool loader. It receives an attempt number starting at zero. Use a fresh module address on retry if a failed request can remain in the browser's module cache.
+Register a React tool in [tools.tsx](../src/production/tools.tsx) with an ID, a label and a loader returning a default component. Trigger it from the live scene with `new CustomEvent('decision-tool', {bubbles: true, detail: {id, opener: button}})`. Dispatch from the scene or one of its controls. The shell loads React on the first request and the registration loads that tool. Start independent code and data requests together inside the tool loader. It receives an attempt number starting at zero and an abort signal for timeout or panel replacement. Use a fresh module address on retry if a failed request can remain in the browser's module cache.
 
 The component receives `scene`, the live stage element, and `close()`, which returns focus to the opener. Connect accepted changes through the scene owner's API. Keep component state for drafts and ephemeral controls. Use the same registration ID from Workspace and Showcase.
+
+## Trace a failed request
+
+Enable debug messages in the browser console and filter for **Adjustable 2×2**. A local entry names the operation and stage, with an HTTP status when available. A failed Save at the response stage means the browser lacks confirmation. Retry the same save to check its receipt. A stylesheet failure calls for a retry against the running build. When the manifest identifies a different build, preserve your work before reopening.
+
+Use synthetic decisions to reproduce faults. The [diagnostic helper](../src/production/recovery.ts) accepts fixed categories and a numeric status. Keep decision links, cookies, response bodies and exception text out of reports. Browser-generated network messages can still include URLs.
 
 ## Check and hand back
 

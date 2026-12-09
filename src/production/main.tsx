@@ -1,6 +1,13 @@
+import {actions,diagnose,requestDeadline,untilAborted} from './recovery'
 import {fieldPanel} from './field-loader'
 import type {OpenTool, mountTools} from './tools'
 import type {ToolHost} from './view-navigation'
+
+const startupCopy={
+  navigation:'The cube is ready. Open Rules and sharing to retry the saved decision.',
+  opening:'Opening decision tools…',
+  failed:'Decision tools couldn’t open. Your current choice is still available.'
+} as const
 
 const scene = document.getElementById('decision-stage')
 
@@ -19,11 +26,13 @@ if (scene) {
       ])
       if(host && navigation) navigation.mountViewNavigation(scene,decisionScene,active,host,entryHash)
     } catch {
-      scene.querySelector('[role=status]')!.textContent='The cube is ready. Open Rules and sharing to retry the saved decision.'
+      diagnose('navigation','response')
+      const status=scene.querySelector('[role=status]')
+      if (status) status.textContent=startupCopy.navigation
     }
-  }).catch(error=>{
+  }).catch(()=>{
     window.dispatchEvent(new Event('decision-startup-error'))
-    console.error(error)
+    diagnose('scene','import')
   })
 }
 
@@ -38,8 +47,8 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
   const retry = document.createElement('button')
   const close = document.createElement('button')
   retry.type = close.type = 'button'
-  retry.textContent = 'Try again'
-  close.textContent = 'Close'
+  retry.textContent = actions.retry
+  close.textContent = actions.close
   host.append(message, retry, close)
   host.hidden = true
   function theme() {
@@ -72,7 +81,7 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
     if (!host.isConnected) scene.after(host)
     host.hidden = false
     message.setAttribute('role', 'status')
-    message.replaceChildren(document.createElement('turning-cube'), 'Opening decision tools…')
+    message.replaceChildren(document.createElement('turning-cube'), startupCopy.opening)
     retry.hidden = true
 
     close.focus()
@@ -82,14 +91,17 @@ function startToolHost(scene: HTMLElement):ToolHost|undefined {
     if (attempts > 0) url.searchParams.set('retry', String(attempts))
     attempts++
     loading = true
-    void (prepared ?? load(url)).then(module => {
+    const signal=AbortSignal.timeout(requestDeadline)
+    void untilAborted(prepared ?? load(url),signal).then(module => {
       activate = module.mountTools(scene, host)
       host.hidden = true
       if (pending) activate(pending)
       pending = undefined
     }).catch(() => {
+      if (!pending) return
+      diagnose('tools',signal.aborted?'timeout':'import')
       message.setAttribute('role', 'alert')
-      message.textContent = 'Decision tools couldn’t open. Your current choice is still available.'
+      message.textContent = startupCopy.failed
       retry.hidden = false
     }).finally(() => { prepared = undefined; loading = false })
   }
