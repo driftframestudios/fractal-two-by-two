@@ -3,6 +3,7 @@ import type {DecisionStore} from '../decision/store.ts'
 
 import {initialPanel,progress,settle,workspace,type Operation,type Save} from './workspace.ts'
 
+const awaitingLoad = new WeakSet<DecisionStore>()
 const pendingSaves = new WeakMap<DecisionStore, Save>()
 
 function exportDecision(store: DecisionStore) {
@@ -34,7 +35,8 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
     const pending = pendingSaves.get(store)
     void workspace('Status').then(result => {
       if (!current || mountedStore.current !== store) return
-      const next = settle(initialPanel,result,pending)
+      const next = settle({...initialPanel,needsLoad:awaitingLoad.has(store)},result,pending)
+      if (!next.needsLoad) awaitingLoad.delete(store)
       if (!next.pending && pendingSaves.get(store) === pending) pendingSaves.delete(store)
       setPanel(next)
       active.current = false
@@ -64,6 +66,8 @@ export function HostedWorkspace({store}: {store: DecisionStore}) {
         }
       }
       const next = settle(panel,result,observed,load)
+      if (next.needsLoad) awaitingLoad.add(store)
+      else awaitingLoad.delete(store)
       if (!next.pending && pendingSaves.get(store) === observed) pendingSaves.delete(store)
       setPanel(next)
     } finally {

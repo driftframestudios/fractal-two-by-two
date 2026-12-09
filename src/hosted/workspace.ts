@@ -103,6 +103,7 @@ export function settle(panel:Panel, reply:Reply, pending?:Save, load?:'changed'|
     case 'unavailable':
       return {...panel,pending,notice:pending ? messages.uncertain : notice,problem:true}
     case 'ready':
+      if (panel.needsLoad) return {current,pending,needsLoad:true,notice:messages.stale,problem:true}
       return {current,pending,needsLoad:false,notice:pending ? messages.uncertain : notice,problem:!!pending}
     case 'expired': case 'none': case 'reset': case 'full':
       return {needsLoad:false,notice,problem:kind==='expired' || kind==='full'}

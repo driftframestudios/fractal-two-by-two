@@ -201,7 +201,7 @@ async function keepSaveRetry(page,{sameCommand}) {
   }}}})
   await page.route(endpoint,async route => {
     const {operationName,variables} = operations(route.request())
-    if (operationName === 'Status') return route.fulfill(savedAt('ready',first ? 1 : 0))
+    if (operationName === 'Status') return route.fulfill(savedAt('ready',second && sameCommand ? 2 : first ? 1 : 0))
     assert.equal(operationName,'Save')
     if (!first) {
       first = variables
@@ -251,7 +251,12 @@ async function keepSaveRetry(page,{sameCommand}) {
   await retry.click()
   const confirmed = sameCommand ? 'A newer decision remains in storage.' : 'Your decision was saved.'
   await page.getByRole('status').filter({hasText:confirmed}).waitFor()
-  if (sameCommand) assert.ok(await save.isDisabled())
+  if (sameCommand) {
+    await closeStorage(page)
+    await openStorage(page)
+    await page.getByRole('alert').filter({hasText:'A newer decision is saved'}).waitFor()
+    assert.ok(await save.isDisabled())
+  }
   await closeStorage(page)
   await page.unroute(endpoint)
 }
@@ -311,8 +316,8 @@ try {
     await newcomer.getByRole('button',{name:'Back to Models'}).click()
     assert.equal(await newcomer.locator('.rig [data-square=group][aria-pressed=true]').getAttribute('data-square'),'group')
     await dismissPendingLoad(newcomer,decision.scenario)
-    await keepSaveRetry(newcomer,{sameCommand:true})
     await keepSaveRetry(newcomer,{sameCommand:false})
+    await keepSaveRetry(newcomer,{sameCommand:true})
     await checkStaticEntry(browser,url)
 
     // The optional check uses this ZIP’s script policy and keeps the visitor's link shareable.
