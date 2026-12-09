@@ -4,6 +4,7 @@ import {createDecisionStore} from '../src/decision/store.ts'
 import {readScenario} from '../src/decision/exchange.ts'
 import {frameAt} from '../src/decision/reducer.ts'
 import {initialInvestment,decodeInvestment,acceptRack,validatePair} from '../src/investment/contract.mjs'
+import {createInvestmentStore} from '../src/investment/store.mjs'
 import {fundingComparison} from '../src/investment/funding.mjs'
 import {setups} from '../study/engineering/setups.mjs'
 
@@ -35,9 +36,12 @@ test('Broken routes and deeply nested input leave the accepted decision intact; 
   assert.equal(readScenario('['.repeat(70)+'0'+']'.repeat(70)).error.code,'limit')
   const old=JSON.parse(store.exportScenario())
   old.catalog=0;old.face.choice='retired-choice';old.face.at=[['volume','low'],['latency','now']]
+  old.rules={delivery:null,model:null}
   const r=store.openScenario(JSON.stringify(old))
   assert.equal(r.error.code,'version')
   assert.match(r.error.message,/retired-choice/)
+  assert.match(r.error.message,/review and reverse this change/)
+  assert.match(r.error.message,/How quickly does an answer need to arrive/)
   assert.equal(store.getSnapshot(),saved)
   assert.ok(store.recover().ok)
   assert.equal(frameAt(store.getSnapshot()).outcome,undefined)
@@ -112,4 +116,25 @@ test('A payment approval carries all three choices, shares costs by consent and 
   assert.equal(receiver.openScenario(JSON.stringify(incomplete)).ok,false)
   assert.equal(receiver.getSnapshot(),shared)
   assert.equal(author.undo().value,before)
+})
+
+test('A failed cost update keeps the draft editable and Undo reaches the original estimate',()=>{
+  const decisionStore=createDecisionStore({investment:{initial:initialInvestment,decode:decodeInvestment,acceptRack,validatePair}})
+  const store=createInvestmentStore({decisionStore})
+  const saved=decisionStore.getSnapshot(), commit=decisionStore.commit
+  store.edit('human.unit','minutes')
+  store.edit('human.entry',1e-20)
+  assert.match(store.getSnapshot().preview.errors['human.entry'],/Checks per paid hour/)
+  store.edit('human.entry',4)
+  decisionStore.commit=()=>{throw new Error('private transport details')}
+  assert.equal(store.apply(),false)
+  assert.match(store.getSnapshot().notice,/draft is still available/)
+  assert.doesNotMatch(store.getSnapshot().notice,/private transport details/)
+  assert.equal(store.getSnapshot().preview.work.pace,15)
+  assert.equal(decisionStore.getSnapshot(),saved)
+  decisionStore.commit=commit
+  assert.ok(store.apply())
+  assert.equal(store.getSnapshot().work.pace,15)
+  store.undo()
+  assert.equal(decisionStore.getSnapshot(),saved)
 })

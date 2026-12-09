@@ -1,3 +1,4 @@
+import {InputIssue} from './recovery.ts'
 // Visitor-owned assumptions. USD amounts carry their period in their field definition.
 // Small receiving adapter for the Apache-2.0 Studio contract, source and differences in REUSE.md.
 import {setups} from '../../study/engineering/setups.mjs'
@@ -71,7 +72,7 @@ function admit(template,raw,path='') {
     if (raw !== VERSION) throw new TypeError('Unsupported investment version')
   } else if (typeof template === 'number' || template === null) {
     const error=fieldError(path,raw)
-    if (error) throw new TypeError(path+' • '+error)
+    if (error) throw new InputIssue(error)
   } else if (typeof template === 'string') {
     if (typeof raw !== 'string' || raw.length > 1200 || (choices[path] && !choices[path].includes(raw))) throw new TypeError('Check '+path)
   } else if (typeof raw !== typeof template) throw new TypeError('Check '+path)
@@ -80,15 +81,16 @@ function admit(template,raw,path='') {
 export function decodeInvestment(raw) {
   const i=admit(initialInvestment(),raw),setup=setupFor(i)
   if (setup?.choice.all && i.operating.reviewShare!==100)
-    throw new TypeError('This policy requires a check for every '+setup.singular+'. Change the policy on the cube to adjust the share.')
+    throw new InputIssue('This policy requires a check for every '+setup.singular+'. Change the policy on the cube to adjust the share.')
   return i
 }
+const workLabels={rate:'Hourly rate in dollars',pace:'Checks per paid hour',monthly:'Checks per month'}
 export function decodeWork(raw) {
   if (!record(raw)) throw new TypeError('Missing rack values')
   const work={}
   for (const key of ['rate','pace','monthly']) {
     const error=fieldError('work.'+key,raw[key])
-    if (error) throw new TypeError('Check '+key)
+    if (error) throw new InputIssue(workLabels[key]+' · '+error)
     work[key]=raw[key]
   }
   return work
@@ -125,9 +127,9 @@ export function validatePair(work,investment) {
   const rack=decodeWork(work),i=decodeInvestment(investment)
   const equivalent=(a,b)=>a===b || (a!==null && b!==null && Math.abs(a-b)<=Number.EPSILON*8*Math.max(1,Math.abs(a),Math.abs(b)))
   if(!equivalent(rack.monthly,reviews(i.operating)))
-    throw new TypeError(setupFor(i)?'Monthly checks must match the incoming volume and the share checked.':'Replies checked per month differ from incoming requests times the share checked. Reopen matching workload assumptions.')
+    throw new InputIssue(setupFor(i)?'Monthly checks must match the incoming volume and the share checked.':'Replies checked per month differ from incoming requests times the share checked. Reopen matching workload assumptions.')
   if(!equivalent(rack.pace,effectivePace(i.human,rack)))
-    throw new TypeError('The paid-hour pace differs from the entered time basis. Reopen the matching Human work assumptions.')
+    throw new InputIssue('The paid-hour pace differs from the entered time basis. Reopen the matching Human work assumptions.')
 }
 export function normalizeEditing(work,investment) {
   const inputs=decodeInvestment(investment), rack=decodeWork(work)
