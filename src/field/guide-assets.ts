@@ -1,3 +1,4 @@
+import {decodeReading} from './reading-contract.ts'
 import {createHash} from 'node:crypto'
 import type {Plugin} from 'vite'
 import {scenarioIds} from '../../study/field-location.mjs'
@@ -8,7 +9,9 @@ export function guideAssets():Plugin {
   const files=new Map<string,string>()
   const menu=Object.fromEntries(scenarioIds.map(id=>{
     const scenario=scenarioReading(id)
-    const body=JSON.stringify(scenario)
+    const result=decodeReading(id,scenario)
+    if ('field' in result) throw new Error(`Invalid Engineering guide reading at ${id}.${result.field}`)
+    const body=JSON.stringify(result.reading)
     const hash=createHash('sha256').update(body).digest('hex').slice(0,16)
     const url='/assets/guide-'+id+'-'+hash+'.json'
     files.set(url,body)

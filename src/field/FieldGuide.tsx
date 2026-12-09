@@ -25,6 +25,12 @@ function References({items,labels=false}:{items:Resource[];labels?:boolean}) {
 function Requirements({rows}:{rows:[string,string][]}) {
   return <dl>{rows.map(([name,text])=><div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
 }
+const readingCopy = {
+  choose:'This reading is unavailable. Choose another scenario or open the learning page.',
+  retry:'Try loading this scenario again or choose another one.',
+  reopen:'Reopening this link loads the latest version and clears unfinished edits and the plan in your report.',
+  loading:'Loading scenario…'
+} as const
 const topicIds=Object.keys(topicNames).filter(isTopic)
 const symbols:Record<Example,string>={
   custody:'M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
@@ -70,7 +76,14 @@ export function FieldGuide(props:Props) {
   const uid=useId()
   const guide=useRef<HTMLElement>(null)
   const entry=useSyncExternalStore(watchReadings,()=>readingFor(example))
-  const scenario=typeof entry==='object'?entry:undefined
+  const scenario=entry?.state==='ready' ? entry.reading : undefined
+  const retrying=useRef<Example>()
+  useEffect(()=>{
+    if(retrying.current===example && entry?.state!=='loading' && document.activeElement===document.body) {
+      guide.current?.querySelector<HTMLElement>('.engineering-intro h3')?.focus()
+    }
+    if(entry?.state!=='loading' || retrying.current!==example)retrying.current=undefined
+  },[example,entry])
   function chooseTopic(id:Topic) {
     change({topic:id})
     const question=guide.current?.querySelector('article h4')
@@ -90,15 +103,16 @@ export function FieldGuide(props:Props) {
     {scenario
       ? <Reading {...props} scenario={scenario} uid={uid} chooseTopic={chooseTopic}/>
       : <div className="engineering-intro">
-          <h3 id={uid}>{scenarios[example].area}</h3>
-          {entry==='failed' || entry==='retry-failed' ? <>
-            <p role="alert">The scenario couldn’t load. Try again or choose another scenario.</p>
-            <button type="button" onClick={()=>loadScenario(example,true)}>Try again</button>
-            {entry==='retry-failed' && <>
-              <p>Reopening this link loads the latest version and clears unfinished edits and the plan in your report.</p>
+          <h3 id={uid} tabIndex={-1}>{scenarios[example].area}</h3>
+          {entry?.state==='failed' ? <>
+            <p role="alert">{readingCopy[entry.action]}</p>
+            <button type="button" onClick={()=>{retrying.current=example;loadScenario(example,true)}}>Try again</button>
+            <a className="reading-fallback" href={`/learn.html#field-${example}-${topic}`} target="_blank" rel="noopener noreferrer">Open learning page</a>
+            {entry.retry && <>
+              <p>{readingCopy.reopen}</p>
               <button type="button" onClick={()=>window.location.reload()}>Reopen view</button>
             </>}
-          </> : <p role="status">Loading scenario…</p>}
+          </> : <p role="status">{readingCopy.loading}</p>}
         </div>}
   </section>
 }
@@ -111,7 +125,7 @@ function Reading({scenario,topic,method,local,area,outcome,selected,select,previ
   const chosen=selected?.id===anchor
   return <>
     <div className="engineering-intro">
-      <h3 id={uid}>{scenario.question}</h3><p>{scenario.context}</p>
+      <h3 id={uid} tabIndex={-1}>{scenario.question}</h3><p>{scenario.context}</p>
       <div className="engineering-actions">
         <span>Decision owner · {scenario.owner}</span>
         <button type="button" data-show-cube="" onClick={e=>show(e.currentTarget)}>Show on cube</button>
