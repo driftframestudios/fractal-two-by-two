@@ -44,6 +44,6 @@ export function loadScenario(id:Example,retry=false) {
     for(const fn of listeners)fn()
   }
   const request=requestReading(id,retry)
-  void request.then(publish)
+  void request.then(publish,()=>publish(failed({code:'reading'},retry)))
   publish({state:'loading'})
 }

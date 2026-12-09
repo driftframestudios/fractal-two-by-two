@@ -3,7 +3,11 @@ import type {ScenarioReading} from '../../study/field-guide.mjs'
 import {isRecord} from '../decision/types.ts'
 
 const text = (v:unknown):v is string => typeof v === 'string' && v.trim().length > 0
-const link = (v:unknown) => text(v) && URL.canParse(v) && new URL(v).protocol === 'https:'
+function link(v:unknown) {
+  if (!text(v)) return false
+  try {return new URL(v).protocol === 'https:'}
+  catch {return false}
+}
 
 // Name the first unusable field for the author. The browser shows only recovery actions.
 export function decodeReading(id:Example, raw:unknown):{reading:ScenarioReading}|{field:string} {
