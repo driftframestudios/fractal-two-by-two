@@ -65,21 +65,31 @@ async function restoreSheet(path:string,attempt:number,signal:AbortSignal) {
 
 // Browsers remember failed imports. Retry only an entry belonging to the running build.
 export function panelLoader(name:PanelFile,first:()=>ReturnType<ProductionTool['load']>,moduleUrl:string):ProductionTool['load'] {
-  let recovered:Awaited<ReturnType<typeof first>>|undefined
+  let ready:Awaited<ReturnType<typeof first>>|undefined
+  let started=false, retry=0
   return async (attempt,signal)=>{
-    if (!attempt) return recovered ?? first()
+    if (!attempt && ready) return ready
+    // A remount resets the panel counter. Vite still remembers a failed CSS preload.
+    if (!started) {
+      started=true
+      const loaded=await first()
+      signal.throwIfAborted()
+      ready=loaded
+      return loaded
+    }
+    const request=++retry
     let url:URL
     if (import.meta.env.DEV) url=new URL(name+'.tsx',moduleUrl)
     else {
       const entry=await currentEntry(name,new URL(moduleUrl).pathname,signal)
       url=new URL('/'+entry.file,location.origin)
-      for (const file of entry.css) await restoreSheet('/'+file,attempt,signal)
+      for (const file of entry.css) await restoreSheet('/'+file,request,signal)
     }
     signal.throwIfAborted()
-    url.searchParams.set('retry',String(attempt))
+    url.searchParams.set('retry',String(request))
     const loaded=await import(/* @vite-ignore */ url.href)
     signal.throwIfAborted()
-    recovered=loaded
+    ready=loaded
     return loaded
   }
 }
