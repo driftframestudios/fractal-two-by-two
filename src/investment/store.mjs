@@ -1,7 +1,7 @@
 import {costCopy,inputMessage,rejectedChange} from './recovery.ts'
 import {acceptRack,initialInvestment,initialWork,decodeInvestment} from './contract.mjs'
-import {operatingReceipt,bridge} from './model.mjs'
-import {fundingComparison,lenses} from './funding.mjs'
+import {project,projectSnapshot} from './projection.ts'
+import {lenses} from './funding.mjs'
 import {candidate,cubeEffect,example,materialErrors,presets,readPath} from './proposals.mjs'
 
 const clone=v=>structuredClone(v)
@@ -30,8 +30,6 @@ export function createInvestmentStore(options={}) {
     knownAccepted={scenario:s,value}
     return value
   }
-  const project=a=>({...a,rack:{...a.work},receipt:operatingReceipt(a.work,a.investment),
-    risk:bridge(a.investment.risk),funding:fundingComparison(a.work,a.investment)})
   function preview() {
     if(!pending)return null
     const {base,ops,raw,errors,id,label}=pending
@@ -50,7 +48,8 @@ export function createInvestmentStore(options={}) {
     const current=decision.getSnapshot()
     const context={...ctx,setup:current.setup,exampleFigures:current.exampleFigures,
       setupSelections:current.setup?current.selections:undefined}
-    snapshot={...project(a),context,preview:preview(),panel,notice,canUndo:undoTarget===current,frozen:frozenReport,lens:viewLens??a.investment.lens}
+    snapshot=projectSnapshot(a,{context,preview:preview(),panel,notice,canUndo:undoTarget===current,
+      frozen:frozenReport,lens:viewLens??a.investment.lens})
     listeners.forEach(fn=>fn())
   }
   const unsub=decision.subscribe(publish)
