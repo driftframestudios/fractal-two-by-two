@@ -195,13 +195,13 @@ async function keepSaveRetry(page,{sameCommand}) {
   const heldFirst = new Promise(resolve => {finishFirst = resolve})
   const heldSecond = new Promise(resolve => {interruptSecond = resolve})
   const operations = request => request.url().endsWith('/api/workspace') ? request.postDataJSON() : undefined
-  const savedAt = (kind,revision) => ({json:{data:{workspace:{
-    kind,revision,receiptRevision:kind==='ready' ? null : revision,
+  const savedAt = (kind,revision,receiptRevision = revision) => ({json:{data:{workspace:{
+    kind,revision,receiptRevision:kind==='ready' ? null : receiptRevision,
     expiresAt:new Date(Date.now()+3600000).toISOString(),scenario:null
   }}}})
   await page.route(endpoint,async route => {
     const {operationName,variables} = operations(route.request())
-    if (operationName === 'Status') return route.fulfill(savedAt('ready',first ? 1 : 0))
+    if (operationName === 'Status') return route.fulfill(savedAt('ready',second && sameCommand ? 2 : first ? 1 : 0))
     assert.equal(operationName,'Save')
     if (!first) {
       first = variables
@@ -220,10 +220,11 @@ async function keepSaveRetry(page,{sameCommand}) {
         assert.notEqual(second.commandId,first.commandId)
       }
       await heldSecond
+      if (sameCommand) return route.fulfill(savedAt('saved',0,null))
       return route.abort()
     }
     assert.deepEqual(variables,second,'Retry preserves the interrupted command and its scenario')
-    return route.fulfill(sameCommand ? savedAt('replayed',1) : savedAt('saved',2))
+    return route.fulfill(sameCommand ? savedAt('replayed',2,1) : savedAt('saved',2))
   })
 
   await openStorage(page)
@@ -248,8 +249,14 @@ async function keepSaveRetry(page,{sameCommand}) {
   interruptSecond()
   await page.getByRole('alert').filter({hasText:'The save result is uncertain.'}).waitFor()
   await retry.click()
-  const confirmed = sameCommand ? 'The earlier save succeeded.' : 'Your decision was saved.'
+  const confirmed = sameCommand ? 'A newer decision remains in storage.' : 'Your decision was saved.'
   await page.getByRole('status').filter({hasText:confirmed}).waitFor()
+  if (sameCommand) {
+    await closeStorage(page)
+    await openStorage(page)
+    await page.getByRole('alert').filter({hasText:'A newer decision is saved'}).waitFor()
+    assert.ok(await save.isDisabled())
+  }
   await closeStorage(page)
   await page.unroute(endpoint)
 }
@@ -309,8 +316,8 @@ try {
     await newcomer.getByRole('button',{name:'Back to Models'}).click()
     assert.equal(await newcomer.locator('.rig [data-square=group][aria-pressed=true]').getAttribute('data-square'),'group')
     await dismissPendingLoad(newcomer,decision.scenario)
-    await keepSaveRetry(newcomer,{sameCommand:true})
     await keepSaveRetry(newcomer,{sameCommand:false})
+    await keepSaveRetry(newcomer,{sameCommand:true})
     await checkStaticEntry(browser,url)
 
     // The optional check uses this ZIP’s script policy and keeps the visitor's link shareable.
