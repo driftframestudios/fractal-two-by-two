@@ -132,15 +132,20 @@ test('The receiving HTTP app saves, retries, and recovers work on a disposable M
       ADD CONSTRAINT interrupted_receipt CHECK (command_id <> 'proof-interrupted-004')`)
     assert.equal((await send(server,'Save',{cookie,variables:interrupted})).workspace.kind,'unavailable')
     await proof.query('ALTER TABLE adjustable_workspace_receipts DROP CHECK interrupted_receipt')
-    await stop(server)
-    await installWorkspaceSchema(setup)
-    server = await start()
     const reopened = (await send(server,'Load',{cookie})).workspace
     assert.equal(reopened.revision,2)
     const restored=pilot.openScenario(reopened.scenario).value
     assert.deepEqual(restored.setup,pilotSetup)
     assert.deepEqual(restored.selections,{data:'combine',retrieval:'filter',access:'approve'})
     assert.equal(restored.work.pace,18)
+
+    const retry = (await send(server,'Save',{cookie,variables:interrupted})).workspace
+    assert.deepEqual([retry.kind,retry.revision,retry.receiptRevision],['saved',3,3])
+    await stop(server)
+    await installWorkspaceSchema(setup)
+    server = await start()
+    const replay = (await send(server,'Save',{cookie,variables:interrupted})).workspace
+    assert.deepEqual([replay.kind,replay.revision,replay.receiptRevision],['replayed',3,3])
 
     const separate = 'https://alternate.test'
     alternate = await start({APP_ORIGIN:separate})

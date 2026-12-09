@@ -21,7 +21,7 @@ function result(kind, row, extra = {}) {
 export function workspaceStore(pool, {clock = Date.now} = {}) {
   async function transaction(run, lockName) {
     const connection = await pool.getConnection()
-    let admissionLocked = false
+    let admissionLocked = false, discard = false
     try {
       if (lockName) {
         const [[row]] = await connection.execute('SELECT GET_LOCK(?, 3) AS acquired',[lockName])
@@ -35,11 +35,12 @@ export function workspaceStore(pool, {clock = Date.now} = {}) {
         return value
       } catch (error) {
         try {await connection.rollback()}
-        catch {connection.destroy()}
+        catch {discard = true}
         throw error
       }
     } finally {
-      try {
+      if (discard) connection.destroy()
+      else try {
         if (admissionLocked) await connection.execute('SELECT RELEASE_LOCK(?)',[lockName])
         connection.release()
       } catch {connection.destroy()}

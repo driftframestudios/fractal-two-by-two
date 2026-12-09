@@ -195,8 +195,8 @@ async function keepSaveRetry(page,{sameCommand}) {
   const heldFirst = new Promise(resolve => {finishFirst = resolve})
   const heldSecond = new Promise(resolve => {interruptSecond = resolve})
   const operations = request => request.url().endsWith('/api/workspace') ? request.postDataJSON() : undefined
-  const savedAt = (kind,revision) => ({json:{data:{workspace:{
-    kind,revision,receiptRevision:kind==='ready' ? null : revision,
+  const savedAt = (kind,revision,receiptRevision = revision) => ({json:{data:{workspace:{
+    kind,revision,receiptRevision:kind==='ready' ? null : receiptRevision,
     expiresAt:new Date(Date.now()+3600000).toISOString(),scenario:null
   }}}})
   await page.route(endpoint,async route => {
@@ -220,10 +220,11 @@ async function keepSaveRetry(page,{sameCommand}) {
         assert.notEqual(second.commandId,first.commandId)
       }
       await heldSecond
+      if (sameCommand) return route.fulfill(savedAt('saved',0,null))
       return route.abort()
     }
     assert.deepEqual(variables,second,'Retry preserves the interrupted command and its scenario')
-    return route.fulfill(sameCommand ? savedAt('replayed',1) : savedAt('saved',2))
+    return route.fulfill(sameCommand ? savedAt('replayed',2,1) : savedAt('saved',2))
   })
 
   await openStorage(page)
@@ -248,8 +249,9 @@ async function keepSaveRetry(page,{sameCommand}) {
   interruptSecond()
   await page.getByRole('alert').filter({hasText:'The save result is uncertain.'}).waitFor()
   await retry.click()
-  const confirmed = sameCommand ? 'The earlier save succeeded.' : 'Your decision was saved.'
+  const confirmed = sameCommand ? 'A newer decision remains in storage.' : 'Your decision was saved.'
   await page.getByRole('status').filter({hasText:confirmed}).waitFor()
+  if (sameCommand) assert.ok(await save.isDisabled())
   await closeStorage(page)
   await page.unroute(endpoint)
 }
